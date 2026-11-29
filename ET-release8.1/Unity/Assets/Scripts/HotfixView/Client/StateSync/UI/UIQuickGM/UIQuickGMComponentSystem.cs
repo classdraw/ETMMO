@@ -28,10 +28,12 @@ namespace ET.Client
             self.m_goP1 = m_bindComponent.GetGameObject(3);
             self.m_btnP1SetHPSPFull = m_bindComponent.GetComponent<Button>(4);
             self.m_btnP1SetHPSPFull.onClick.AddListener(() => { self.OnP1SetHPSPFull(); });
-            self.m_goP2 = m_bindComponent.GetGameObject(5);
-            self.m_btnClickOpen = m_bindComponent.GetComponent<Button>(6);
+            self.m_btnP1LevelUpOne = m_bindComponent.GetComponent<Button>(5);
+            self.m_btnP1LevelUpOne.onClick.AddListener(() => { self.OnP1LevelUpOne(); });
+            self.m_goP2 = m_bindComponent.GetGameObject(6);
+            self.m_btnClickOpen = m_bindComponent.GetComponent<Button>(7);
             self.m_btnClickOpen.onClick.AddListener(() => { self.OnClickOpen(); });
-            self.m_btnClickClose = m_bindComponent.GetComponent<Button>(7);
+            self.m_btnClickClose = m_bindComponent.GetComponent<Button>(8);
             self.m_btnClickClose.onClick.AddListener(() => { self.OnClickClose(); });
             
             self.m_isExpanded = false;
@@ -69,6 +71,11 @@ namespace ET.Client
         public static void OnP1SetHPSPFull(this UIQuickGMComponent self)
         {
             BattleHelper.GMSetHPSPFull(self.Root()).Coroutine();
+        }
+
+        public static void OnP1LevelUpOne(this UIQuickGMComponent self)
+        {
+            BattleHelper.GMLevelUp(self.Root(), 1).Coroutine();
         }
 
         public static void OnClickOpen(this UIQuickGMComponent self)

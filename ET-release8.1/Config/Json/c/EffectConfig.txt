@@ -2,4 +2,5 @@
 [22001, {"_t":"EffectConfig","_id":22001,"Type":1,"Title":"受击特效1","Model":"Effect_Hit1","BindBone":0,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":500}],
 [22002, {"_t":"EffectConfig","_id":22002,"Type":1,"Title":"受击特效2","Model":"Effect_Hit2","BindBone":0,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":500}],
 [22003, {"_t":"EffectConfig","_id":22003,"Type":1,"Title":"晕眩buff1","Model":"Effect_Buff_Stun1","BindBone":1,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":-1}],
+[22004, {"_t":"EffectConfig","_id":22004,"Type":1,"Title":"升级特效1","Model":"Effect_LevelUp1","BindBone":2,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":800}],
 ]}
