@@ -28,7 +28,10 @@ namespace ET.Client
                 return;
             }
             
-            unit.CreateAndAddBuff(message.BuffData);
+            if (unit.CreateAndAddBuff(message.BuffData) == null)
+            {
+                return;
+            }
 
             BuffAdd buffAdd = new BuffAdd();
             buffAdd.Unit = unit;

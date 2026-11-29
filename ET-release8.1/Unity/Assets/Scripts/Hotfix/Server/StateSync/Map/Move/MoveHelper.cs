@@ -43,6 +43,17 @@ namespace ET.Server
         // 可以多次调用，多次调用的话会取消上一次的协程
         public static async ETTask FindPathMoveToAsync(this Unit unit, float3 target)
         {
+            if (unit.IsForbidMove())
+            {
+                MoveComponent move = unit.GetComponent<MoveComponent>();
+                if (move != null && !move.IsArrived())
+                {
+                    unit.Stop(2);
+                }
+
+                return;
+            }
+
             PathfindingComponent pathfindingComponent = unit.GetComponent<PathfindingComponent>();
             if (pathfindingComponent == null)
             {
