@@ -749,7 +749,7 @@ message M2C_CastEmptyBullet // IMessage
 //CD
 message M2C_CoolDownChange // IMessage
 {
-	repeated int32 CastConfigIds = 1;//技能配表
+	repeated int32 SkillConfigIds = 1;//SkillConfig.Id
 	repeated int64 CoolDownTimes = 2;//技能cd结束时间
 	repeated int64 CoolDownStartTimes = 3;//技能cd开始时间
 }

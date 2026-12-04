@@ -3,7 +3,7 @@ using System;
 namespace ET.Server
 {
     /// <summary>
-    /// 各 Function 实现。castId 为 Cast 配置 Id，L 为该施法的技能等级。
+    /// 各 Function 实现。skillConfigId 为 SkillConfig.Id，L 为该技能等级。
     /// 100、101、300 返回 <see cref="ErrorCode"/>；500 返回伤害数值。
     /// </summary>
     public static class SkillFunctionCode
@@ -13,11 +13,11 @@ namespace ET.Server
         /// 消耗：args[1]+L 点血；长度≥4 时再扣 args[2]+args[3]*L 蓝。先校验血蓝均够，再一并扣除；任一不够则不扣并返回对应 ErrorCode。
         /// SkillConfig的1的ConsumeFunc
         /// </summary>
-        public static int Function100(Unit unit, int castId, float[] args, bool applyConsume = true)
+        public static int Function100(Unit unit, int skillConfigId, float[] args, bool applyConsume = true, int skillConfigLevel = 0)
         {
             if (args == null || args.Length < 2)
             {
-                Log.Warning($"[SkillFunction] Function100 参数不足 castId={castId}");
+                Log.Warning($"[SkillFunction] Function100 参数不足 skillId={skillConfigId}");
                 return ErrorCode.ERR_CastArgsError;
             }
 
@@ -27,7 +27,7 @@ namespace ET.Server
                 return ErrorCode.ERR_CastSkillError;
             }
 
-            int level = skillStatus.GetSkillLevel(castId);
+            int level = ResolveSkillConfigLevel(skillStatus, skillConfigId, skillConfigLevel);
             int hpCost = (int)(args[1] + level);
             int spCost = 0;
             bool consumeSp = args.Length >= 4;
@@ -82,11 +82,11 @@ namespace ET.Server
         /// 技能未配 ConsumeFunc（空表或首项≤0）时由 <see cref="SkillFunctionHelper"/> 跳过，不会进入本方法。
         /// SkillConfig 的 ConsumeFunc
         /// </summary>
-        public static int Function101(Unit unit, int castId, float[] args, bool applyConsume = true)
+        public static int Function101(Unit unit, int skillConfigId, float[] args, bool applyConsume = true, int skillConfigLevel = 0)
         {
             if (args == null || args.Length < 3)
             {
-                Log.Warning($"[SkillFunction] Function101 参数不足 castId={castId}");
+                Log.Warning($"[SkillFunction] Function101 参数不足 skillId={skillConfigId}");
                 return ErrorCode.ERR_CastArgsError;
             }
 
@@ -96,7 +96,7 @@ namespace ET.Server
                 return ErrorCode.ERR_CastSkillError;
             }
 
-            int level = skillStatus.GetSkillLevel(castId);
+            int level = ResolveSkillConfigLevel(skillStatus, skillConfigId, skillConfigLevel);
             int spCost = (int)(args[1] + args[2] * level);
 
             NumericComponent numeric = unit.GetComponent<NumericComponent>();
@@ -116,7 +116,7 @@ namespace ET.Server
             if (curSp < spCost)
             {
                 Log.Console(
-                    $"[Skill] 蓝量不足 castId={castId} level={level} need={spCost} cur={curSp} (Function101 仅校验，未扣蓝)");
+                    $"[Skill] 蓝量不足 skillId={skillConfigId} level={level} need={spCost} cur={curSp} (Function101 仅校验，未扣蓝)");
                 return ErrorCode.ERR_CastPreSpNotEnough;
             }
 
@@ -137,11 +137,11 @@ namespace ET.Server
         /// 血量百分比须大于等于 args[1]（如 20 表示 ≥20%）。
         /// SkillConfig的1的CheckFunc
         /// </summary>
-        public static int Function300(Unit unit, int castId, float[] args)
+        public static int Function300(Unit unit, int skillConfigId, float[] args)
         {
             if (args == null || args.Length < 2)
             {
-                Log.Warning($"[SkillFunction] Function300 参数不足 castId={castId}");
+                Log.Warning($"[SkillFunction] Function300 参数不足 skillId={skillConfigId}");
                 return ErrorCode.ERR_CastArgsError;
             }
 
@@ -173,11 +173,11 @@ namespace ET.Server
         /// ActionsConfig的77001的ActionsParam
         /// ActionsConfig的77002的ActionsParam
         /// </summary>
-        public static int Function500(Unit unit, int castId, int[] args, int castConfigLevel = 0)
+        public static int Function500(Unit unit, int skillConfigId, int[] args, int skillConfigLevel = 0)
         {
             if (args == null || args.Length < 5)
             {
-                Log.Warning($"[SkillFunction] Function500 参数不足 castId={castId}");
+                Log.Warning($"[SkillFunction] Function500 参数不足 skillId={skillConfigId}");
                 return 0;
             }
 
@@ -188,9 +188,9 @@ namespace ET.Server
             }
 
             int level;
-            if (castConfigLevel >= SkillStatusComponentSystem.DefaultSkillLevel)
+            if (skillConfigLevel >= SkillStatusComponentSystem.DefaultSkillLevel)
             {
-                level = castConfigLevel;
+                level = skillConfigLevel;
             }
             else
             {
@@ -200,7 +200,7 @@ namespace ET.Server
                     return 0;
                 }
 
-                level = skillStatus.GetSkillLevel(castId);
+                level = ResolveSkillConfigLevel(skillStatus, skillConfigId, skillConfigLevel);
             }
             int atk = numeric.GetAsInt(NumericType.Atk);
             int percent = args[3] + args[4] * level;
@@ -209,9 +209,15 @@ namespace ET.Server
 
 
         #endregion
-        
-        
-        
-        
+
+        private static int ResolveSkillConfigLevel(SkillStatusComponent skillStatus, int skillConfigId, int skillConfigLevel)
+        {
+            if (skillConfigLevel >= SkillStatusComponentSystem.DefaultSkillLevel)
+            {
+                return skillConfigLevel;
+            }
+
+            return skillStatus.GetSkillLevel(skillConfigId);
+        }
     }
 }

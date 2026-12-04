@@ -3343,7 +3343,7 @@ namespace ET
         /// 技能配表
         /// </summary>
         [MemoryPackOrder(0)]
-        public List<int> CastConfigIds { get; set; } = new();
+        public List<int> SkillConfigIds { get; set; } = new();
 
         /// <summary>
         /// 技能cd结束时间
@@ -3364,7 +3364,7 @@ namespace ET
                 return;
             }
 
-            this.CastConfigIds.Clear();
+            this.SkillConfigIds.Clear();
             this.CoolDownTimes.Clear();
             this.CoolDownStartTimes.Clear();
 

@@ -12,18 +12,19 @@ namespace ET.Server
                 return;
             }
 
-            // 协议字段为外围 SkillConfig.Id，入库等级按 CastId
             int skillConfigId = request.CastConfigId;
             if (!SkillConfigCategory.Instance.Contain(skillConfigId))
             {
-                response.Error = ErrorCode.ERR_CastArgsError;
-                return;
-            }
-
-            if (!SkillConfigHelper.TryGetCastConfigId(skillConfigId, out int castConfigId))
-            {
-                response.Error = ErrorCode.ERR_CastArgsError;
-                return;
+                if (SkillConfigLookup.TryGetSkillIdByCastId(skillConfigId, out int mappedSkillId))
+                {
+                    Log.Console($"[GM] 学技能入参为 CastId={skillConfigId}，已映射为 SkillConfig.Id={mappedSkillId}（等级与消耗均按 skillId 存读）");
+                    skillConfigId = mappedSkillId;
+                }
+                else
+                {
+                    response.Error = ErrorCode.ERR_CastArgsError;
+                    return;
+                }
             }
 
             if (request.Level < 1)
@@ -32,7 +33,7 @@ namespace ET.Server
                 return;
             }
 
-            skillStatus.SetSkillLevel(castConfigId, request.Level);
+            skillStatus.SetSkillLevel(skillConfigId, request.Level);
             await ETTask.CompletedTask;
         }
     }

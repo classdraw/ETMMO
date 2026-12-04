@@ -18,7 +18,7 @@ namespace ET.Server
             long remainMs = GetRemainMs(buff);
             StateSyncDebugLog.LogBuff(
                 $"[Buff] 单位 {owner.Id} 新增 buffId={buff.Id} configId={buff.ConfigId} layer={buff.Layer} " +
-                $"剩余={remainMs}ms ConfigLevel={buff.ConfigLevel} castConfigId={buff.AddCastConfigId} 来源Unit={buff.AddUnitId}");
+                $"剩余={remainMs}ms SkillLevel={buff.SkillLevel} castConfigId={buff.AddCastConfigId} 来源Unit={buff.AddUnitId}");
         }
 
         public static void LogUpdate(Buff buff, Unit owner)
@@ -36,7 +36,7 @@ namespace ET.Server
             long remainMs = GetRemainMs(buff);
             StateSyncDebugLog.LogBuff(
                 $"[Buff] 单位 {owner.Id} 刷新 buffId={buff.Id} configId={buff.ConfigId} layer={buff.Layer} " +
-                $"剩余={remainMs}ms ConfigLevel={buff.ConfigLevel}");
+                $"剩余={remainMs}ms SkillLevel={buff.SkillLevel}");
         }
 
         public static void LogRemove(Buff buff, Unit owner)
@@ -53,7 +53,7 @@ namespace ET.Server
 
             StateSyncDebugLog.LogBuff(
                 $"[Buff] 单位 {owner.Id} 移除 buffId={buff.Id} configId={buff.ConfigId} layer={buff.Layer} " +
-                $"ConfigLevel={buff.ConfigLevel} castConfigId={buff.AddCastConfigId}");
+                $"SkillLevel={buff.SkillLevel} castConfigId={buff.AddCastConfigId}");
         }
 
         public static void LogNumericChange(Buff buff, Unit target, int actionConfigId, int numericType, long before, long after,

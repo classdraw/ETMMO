@@ -8,7 +8,8 @@ namespace ET.Server
     [FriendOf(typeof(SkillStatusComponent))]
     public static class CastHelper
     {
-        public static Cast Create(this Unit caster,int castConfigId,long inputUnitId,float3 inputPos)
+        /// <param name="skillConfigIdHint">已知的 SkillConfig.Id（玩家入口/父 Cast 继承）；0 则按 castConfigId 反查。</param>
+        public static Cast Create(this Unit caster, int castConfigId, long inputUnitId, float3 inputPos, int skillConfigIdHint = 0)
         {
             var castComponent = caster.GetComponent<CastComponent>();
             if (castComponent==null)
@@ -20,7 +21,57 @@ namespace ET.Server
             cast.Caster = caster;
             cast.InputUnitId = inputUnitId;
             cast.InputPos = inputPos;
+            cast.SkillConfigId = ResolveSkillConfigId(caster, castConfigId, skillConfigIdHint);
             return cast;
+        }
+
+        /// <summary>hint（须属于该 skill 的 CastId）→ 施法者已学 skill → 配表（一 Cast 一 Skill）。</summary>
+        public static int ResolveSkillConfigId(Unit caster, int castConfigId, int skillConfigIdHint = 0)
+        {
+            if (skillConfigIdHint > 0 && TryValidateSkillCastBinding(skillConfigIdHint, castConfigId))
+            {
+                return skillConfigIdHint;
+            }
+
+            if (skillConfigIdHint > 0)
+            {
+                Log.Error(
+                    $"[Cast] SkillConfigId hint={skillConfigIdHint} 与 castConfigId={castConfigId} 不匹配或 skill 不存在，改走反查");
+            }
+
+            if (caster != null && !caster.IsDisposed)
+            {
+                SkillStatusComponent skillStatus = caster.GetComponent<SkillStatusComponent>();
+                if (skillStatus != null && !skillStatus.IsDisposed
+                    && skillStatus.TryGetLearnedSkillIdByCastId(castConfigId, out int learnedSkillId))
+                {
+                    return learnedSkillId;
+                }
+            }
+
+            if (SkillConfigLookup.TryGetSkillIdByCastId(castConfigId, out int mappedSkillId))
+            {
+                return mappedSkillId;
+            }
+
+            return 0;
+        }
+
+        /// <summary>hint 须为合法 Skill，且 castConfigId 在其 CastId 列表中（或 castConfigId 未指定时仅校验 skill 存在）。</summary>
+        public static bool TryValidateSkillCastBinding(int skillConfigId, int castConfigId)
+        {
+            if (skillConfigId <= 0 || !SkillConfigCategory.Instance.Contain(skillConfigId))
+            {
+                return false;
+            }
+
+            if (castConfigId <= 0)
+            {
+                return true;
+            }
+
+            SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+            return SkillConfigLookup.SkillConfigContainsCastId(skillConfig, castConfigId);
         }
 
         /// <summary>
@@ -76,16 +127,12 @@ namespace ET.Server
 
             return ErrorCode.ERR_Success;
         }
+
         /// <summary>
-        /// 常规输入创建技能
+        /// 常规输入创建技能（子弹、AI、Action 等裸 Cast）。
         /// </summary>
-        /// <param name="caster"></param>
-        /// <param name="castConfigId"></param>
-        /// <param name="inputUnitId"></param>
-        /// <param name="inputPos"></param>
-        /// <param name="needStop"></param>
-        /// <param name="checkLearned">玩家 C2M/GM 为 true；子弹、Action、AI 为 false。</param>
-        public static int CreateAndCast(this Unit caster,int castConfigId,long inputUnitId,float3 inputPos,bool needStop,List<long> targets = null,bool checkLearned = false)
+        /// <param name="skillConfigIdHint">父 Cast 继承或外部已知的 SkillConfig.Id。</param>
+        public static int CreateAndCast(this Unit caster,int castConfigId,long inputUnitId,float3 inputPos,bool needStop,List<long> targets = null,bool checkLearned = false,int skillConfigIdHint = 0)
         {
             SkillStatusComponent skillStatus = caster.GetComponent<SkillStatusComponent>();
             if (skillStatus == null || skillStatus.IsDisposed)
@@ -93,7 +140,14 @@ namespace ET.Server
                 return ErrorCode.ERR_CastSkillError;
             }
 
-            int err = skillStatus.CanCastSkill(castConfigId, checkLearned);
+            int skillConfigId = ResolveSkillConfigId(caster, castConfigId, skillConfigIdHint);
+            if (skillConfigId <= 0)
+            {
+                Log.Error($"[Cast] CreateAndCast 失败：CastId={castConfigId} 未绑定 SkillConfig，须配表保证一 Cast 一 Skill");
+                return ErrorCode.ERR_CastConfigError;
+            }
+
+            int err = skillStatus.CanCastSkill(skillConfigId, checkLearned);
             if (err != ErrorCode.ERR_Success)
             {
                 return err;
@@ -106,10 +160,17 @@ namespace ET.Server
 
             int coolDownMs = CastConfigCategory.Instance.Get(castConfigId).CoolDown;
 
-            Cast cast = caster.Create(castConfigId,inputUnitId, inputPos);
+            Cast cast = caster.Create(castConfigId,inputUnitId, inputPos, skillConfigId);
             if (cast==null)
             {
                 return ErrorCode.ERR_CastSkillError;
+            }
+
+            if (cast.SkillConfigId <= 0)
+            {
+                Log.Error($"[Cast] CreateAndCast Cast 实例无 SkillConfigId castConfigId={castConfigId}");
+                cast.Dispose();
+                return ErrorCode.ERR_CastConfigError;
             }
 
             if (targets != null && targets.Count > 0)
@@ -117,7 +178,6 @@ namespace ET.Server
                 cast.Targets.AddRange(targets);
             }
 
-            //需求就是开始释放前停止移动，不会施法动画位移会受到stop影响！！！AI别乱改
             if (needStop)
             {
                 caster.Stop(1);
@@ -128,23 +188,17 @@ namespace ET.Server
                 return err;
             }
 
-            // 瞬发技能可能在 CastBeginAsync 内已 CastFinish/Dispose，不可再读 cast.Config
-            skillStatus.SetCoolDown(castConfigId, coolDownMs);
+            skillStatus.SetCoolDown(skillConfigId, coolDownMs);
             return ErrorCode.ERR_Success;
         }
 
         /// <summary>
-        /// 玩家/GM 外围施法：入参为 <see cref="SkillConfig"/> Id；内部解析 <see cref="SkillConfig.CastId"/> 后走原有 Cast 流程。
+        /// 玩家/GM 外围施法：入参为 <see cref="SkillConfig"/> Id；内部解析 Cast 后走 Cast 流程。
         /// </summary>
         public static int CreateAndCastBySkill(this Unit caster, int skillConfigId, long inputUnitId, float3 inputPos, bool needStop,
             List<long> targets = null, bool checkLearned = false)
         {
             if (!SkillConfigCategory.Instance.Contain(skillConfigId))
-            {
-                return ErrorCode.ERR_CastArgsError;
-            }
-
-            if (!SkillConfigHelper.TryGetCastConfigId(skillConfigId, out int castConfigId))
             {
                 return ErrorCode.ERR_CastArgsError;
             }
@@ -155,28 +209,51 @@ namespace ET.Server
                 return ErrorCode.ERR_CastSkillError;
             }
 
-            int err = skillStatus.CanCastSkill(castConfigId, checkLearned);
+            int err = SkillConfigHelper.TryResolveCastOnSkillInput(caster, skillConfigId, inputUnitId, out int castConfigId);
             if (err != ErrorCode.ERR_Success)
             {
                 return err;
             }
 
+            if (!TryValidateSkillCastBinding(skillConfigId, castConfigId))
+            {
+                Log.Error($"[Skill] 解析 Cast 不属于 skillId={skillConfigId} castConfigId={castConfigId}");
+                return ErrorCode.ERR_CastConfigError;
+            }
+
+            err = skillStatus.CanCastSkill(skillConfigId, checkLearned);
+            if (err != ErrorCode.ERR_Success)
+            {
+                Log.Console($"[Skill] CreateAndCastBySkill 失败 skillId={skillConfigId} castConfigId={castConfigId} step=CanCastSkill err={err}");
+                return err;
+            }
+
             SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+            int skillLevel = skillStatus.GetSkillLevel(skillConfigId);
             if (SkillFunctionHelper.IsFuncConfigured(skillConfig.CheckFunc))
             {
-                err = SkillFunctionHelper.ValidateCheckFunc(caster, castConfigId, skillConfig.CheckFunc);
+                err = SkillFunctionHelper.ValidateCheckFunc(caster, skillConfigId, skillConfig.CheckFunc);
                 if (err != ErrorCode.ERR_Success)
                 {
+                    Log.Console($"[Skill] CreateAndCastBySkill 失败 skillId={skillConfigId} castConfigId={castConfigId} step=CheckFunc err={err}");
                     return err;
                 }
             }
 
             int coolDownMs = CastConfigCategory.Instance.Get(castConfigId).CoolDown;
 
-            Cast cast = caster.Create(castConfigId, inputUnitId, inputPos);
+            Cast cast = caster.Create(castConfigId, inputUnitId, inputPos, skillConfigId);
             if (cast == null)
             {
+                Log.Console($"[Skill] CreateAndCastBySkill 失败 skillId={skillConfigId} castConfigId={castConfigId} step=CreateCast");
                 return ErrorCode.ERR_CastSkillError;
+            }
+
+            if (cast.SkillConfigId <= 0)
+            {
+                Log.Error($"[Skill] CreateAndCastBySkill Cast 无 SkillConfigId skillId={skillConfigId} castConfigId={castConfigId}");
+                cast.Dispose();
+                return ErrorCode.ERR_CastConfigError;
             }
 
             if (targets != null && targets.Count > 0)
@@ -188,22 +265,26 @@ namespace ET.Server
             if (err != ErrorCode.ERR_Success)
             {
                 cast.Dispose();
+                Log.Console($"[Skill] CreateAndCastBySkill 失败 skillId={skillConfigId} castConfigId={castConfigId} step=RefreshTargets err={err}");
                 return err;
             }
 
             if (SkillFunctionHelper.IsFuncConfigured(skillConfig.ConsumeFunc))
             {
-                err = SkillFunctionHelper.ValidateConsumeFunc(caster, castConfigId, skillConfig.ConsumeFunc);
+                err = SkillFunctionHelper.ValidateConsumeFunc(caster, skillConfigId, skillConfig.ConsumeFunc, skillLevel);
                 if (err != ErrorCode.ERR_Success)
                 {
                     cast.Dispose();
+                    Log.Console(
+                        $"[Skill] CreateAndCastBySkill 失败 skillId={skillConfigId} castConfigId={castConfigId} step=ConsumeValidate level={skillLevel} err={err}");
                     return err;
                 }
 
-                err = SkillFunctionHelper.ApplyConsumeFunc(caster, castConfigId, skillConfig.ConsumeFunc);
+                err = SkillFunctionHelper.ApplyConsumeFunc(caster, skillConfigId, skillConfig.ConsumeFunc, skillLevel);
                 if (err != ErrorCode.ERR_Success)
                 {
                     cast.Dispose();
+                    Log.Console($"[Skill] CreateAndCastBySkill 失败 skillId={skillConfigId} castConfigId={castConfigId} step=ConsumeApply level={skillLevel} err={err}");
                     return err;
                 }
             }
@@ -217,12 +298,12 @@ namespace ET.Server
             if (err != ErrorCode.ERR_Success)
             {
                 cast.Dispose();
+                Log.Console($"[Skill] CreateAndCastBySkill 失败 skillId={skillConfigId} castConfigId={castConfigId} step=Cast err={err}");
                 return err;
             }
 
-            skillStatus.SetCoolDown(castConfigId, coolDownMs);
+            skillStatus.SetCoolDown(skillConfigId, coolDownMs);
             return ErrorCode.ERR_Success;
         }
     }
 }
-

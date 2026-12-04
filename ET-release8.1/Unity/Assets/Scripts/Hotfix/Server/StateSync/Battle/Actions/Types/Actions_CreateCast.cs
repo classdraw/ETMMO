@@ -50,7 +50,7 @@ namespace ET.Server
                 return;
             }
 
-            unit.CreateAndCast(castConfigId, inputUnitId, inputPos, false, targets);
+            unit.CreateAndCast(castConfigId, inputUnitId, inputPos, false, targets, skillConfigIdHint: cast.SkillConfigId);
         }
     }
 }

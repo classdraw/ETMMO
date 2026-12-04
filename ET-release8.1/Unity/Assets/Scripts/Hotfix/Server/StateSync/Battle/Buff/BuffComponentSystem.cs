@@ -41,40 +41,32 @@ namespace ET.Server
             }
         }
 
-        private static BuffCreateInfo CreateBuffInfo(this ET.Server.BuffComponent self, int configId, long addUnitId, int addCastConfigId, int firstLayer = 0)
+        private static BuffCreateInfo CreateBuffInfo(this ET.Server.BuffComponent self, int configId, long addUnitId, int addCastConfigId,
+            int skillLevel, int firstLayer = 0)
         {
             BuffCreateInfo buffCreateInfo = self.GetComponent<BuffTempComponent>().AddChild<BuffCreateInfo, int>(configId);
             buffCreateInfo.ConfigId = configId;
             buffCreateInfo.AddUnitId = addUnitId;
             buffCreateInfo.AddCastConfigId = addCastConfigId;
-            buffCreateInfo.ConfigLevel = ResolveCastConfigLevel(self, addUnitId, addCastConfigId);
+            buffCreateInfo.SkillLevel = NormalizeSkillLevel(skillLevel);
             buffCreateInfo.FirstLayer = firstLayer;
             return buffCreateInfo;
         }
 
-        private static int ResolveCastConfigLevel(BuffComponent self, long addUnitId, int addCastConfigId)
+        private static int NormalizeSkillLevel(int skillLevel)
         {
-            if (addCastConfigId <= 0 || addUnitId <= 0)
-            {
-                return SkillStatusComponentSystem.DefaultSkillLevel;
-            }
-
-            Unit addUnit = self.Scene().GetComponent<UnitComponent>()?.Get(addUnitId);
-            SkillStatusComponent skillStatus = addUnit?.GetComponent<SkillStatusComponent>();
-            if (skillStatus == null || skillStatus.IsDisposed)
-            {
-                return SkillStatusComponentSystem.DefaultSkillLevel;
-            }
-
-            int level = skillStatus.GetSkillLevel(addCastConfigId);
-            return level >= SkillStatusComponentSystem.DefaultSkillLevel
-                ? level
+            return skillLevel >= SkillStatusComponentSystem.DefaultSkillLevel
+                ? skillLevel
                 : SkillStatusComponentSystem.DefaultSkillLevel;
         }
 
-        public static bool CreateAndAdd(this ET.Server.BuffComponent self, int configId, long addUnitId, int addCastConfigId, int firstLayer = 0)
+        /// <param name="skillLevel">挂上时快照的技能等级 L；未传或 &lt;1 时默认为 1。Cast 挂 Buff 时应传入施法者 GetSkillLevel。</param>
+        public static bool CreateAndAdd(this ET.Server.BuffComponent self, int configId, long addUnitId, int addCastConfigId,
+            int skillLevel = 0, int firstLayer = 0)
         {
-            using (BuffCreateInfo buffCreateInfo = self.CreateBuffInfo(configId, addUnitId, addCastConfigId, firstLayer))
+            skillLevel = NormalizeSkillLevel(skillLevel);
+
+            using (BuffCreateInfo buffCreateInfo = self.CreateBuffInfo(configId, addUnitId, addCastConfigId, skillLevel, firstLayer))
             {
                 return self.Add(buffCreateInfo);
             }
@@ -123,7 +115,7 @@ namespace ET.Server
             handledBuff = null;
             BuffConfig buffConfig = BuffConfigCategory.Instance.Get(buffCreateInfo.ConfigId);
             int configId = buffCreateInfo.ConfigId;
-            int totalTime = BuffConfigHelper.CalcTotalTimeMs(buffConfig, buffCreateInfo.ConfigLevel);
+            int totalTime = BuffConfigHelper.CalcTotalTimeMs(buffConfig, buffCreateInfo.SkillLevel);
             BuffCoverType coverType = (BuffCoverType)buffConfig.ConverType;
             Buff oldBuff = self.FindCoverTarget(configId, coverType, buffCreateInfo);
 
@@ -373,8 +365,8 @@ namespace ET.Server
             buff.Owner = owner;
             buff.AddUnitId = buffCreateInfo.AddUnitId;
             buff.AddCastConfigId = buffCreateInfo.AddCastConfigId;
-            buff.ConfigLevel = buffCreateInfo.ConfigLevel > 0
-                ? buffCreateInfo.ConfigLevel
+            buff.SkillLevel = buffCreateInfo.SkillLevel > 0
+                ? buffCreateInfo.SkillLevel
                 : SkillStatusComponentSystem.DefaultSkillLevel;
             buff.Init(self.GetFirstAddLayer(buffCreateInfo,buffConfig));
             self.RegisterBuff(buff);

@@ -88,7 +88,7 @@ namespace ET
     public struct CoolDownChange
     {
         public Unit Unit;
-        public int CastConfigId;
+        public int SkillConfigId;
         public long CoolDownEndTime;
         public long CoolDownStartTime;
     }

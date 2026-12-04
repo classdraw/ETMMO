@@ -2,7 +2,7 @@ namespace ET.Client
 {
     public static class SkillConfigHelper
     {
-        public static bool TryGetCastConfigId(int skillConfigId, out int castConfigId)
+        public static bool TryGetPrimaryCastConfigId(int skillConfigId, out int castConfigId)
         {
             castConfigId = 0;
             if (!SkillConfigCategory.Instance.Contain(skillConfigId))
@@ -10,7 +10,13 @@ namespace ET.Client
                 return false;
             }
 
-            castConfigId = SkillConfigCategory.Instance.Get(skillConfigId).CastId;
+            int[] castIds = SkillConfigCategory.Instance.Get(skillConfigId).CastId;
+            if (castIds == null || castIds.Length == 0)
+            {
+                return false;
+            }
+
+            castConfigId = castIds[0];
             return CastConfigCategory.Instance.Contain(castConfigId);
         }
     }

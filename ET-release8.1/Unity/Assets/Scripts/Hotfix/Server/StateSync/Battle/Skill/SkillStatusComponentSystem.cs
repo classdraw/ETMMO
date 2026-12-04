@@ -20,8 +20,8 @@ namespace ET.Server
             self.CoolDownStartTimes.Clear();
         }
 
-        /// <param name="castConfigId">CastConfig.Id。</param>
-        public static int CanCastSkill(this SkillStatusComponent self, int castConfigId, bool checkLearned = false)
+        /// <param name="skillConfigId">SkillConfig.Id；0 表示裸 Cast（子弹/AI），不校验学会与 Skill CD。</param>
+        public static int CanCastSkill(this SkillStatusComponent self, int skillConfigId, bool checkLearned = false)
         {
             Unit unit = self.GetParent<Unit>();
             if (unit == null || unit.IsDisposed)
@@ -45,13 +45,18 @@ namespace ET.Server
                 return ErrorCode.ERR_CastPreForbidSkill;
             }
 
-            if (checkLearned && (!self.SkillLevels.TryGetValue(castConfigId, out int lv) || lv < DefaultSkillLevel))
+            if (skillConfigId <= 0)
+            {
+                return ErrorCode.ERR_Success;
+            }
+
+            if (checkLearned && (!self.SkillLevels.TryGetValue(skillConfigId, out int lv) || lv < DefaultSkillLevel))
             {
                 return ErrorCode.ERR_CastPreSkillNotLearned;
             }
 
             //判断冷却状态
-            if (self.CoolDowns.TryGetValue(castConfigId, out long tarTime))
+            if (self.CoolDowns.TryGetValue(skillConfigId, out long tarTime))
             {
                 long nowTime = TimeInfo.Instance.ServerFrameTime();
                 if (nowTime <= tarTime)
@@ -64,18 +69,18 @@ namespace ET.Server
         }
 
         /// <summary>写入技能 CD 与 CD 开始时间，行为技能与附属技能均生效。</summary>
-        /// <param name="castConfigId">CastConfig.Id。</param>
-        public static void SetCoolDown(this SkillStatusComponent self, int castConfigId, int coolDownMs)
+        /// <param name="skillConfigId">SkillConfig.Id。</param>
+        public static void SetCoolDown(this SkillStatusComponent self, int skillConfigId, int coolDownMs)
         {
-            if (coolDownMs <= 0)
+            if (skillConfigId <= 0 || coolDownMs <= 0)
             {
                 return;
             }
 
             long now = TimeInfo.Instance.ServerFrameTime();
-            self.CoolDowns[castConfigId] = now + coolDownMs;
-            self.CoolDownStartTimes[castConfigId] = now;
-            CoolDownNoticeHelper.SendCoolDownChange(self.GetParent<Unit>(), castConfigId, self.CoolDowns[castConfigId], now);
+            self.CoolDowns[skillConfigId] = now + coolDownMs;
+            self.CoolDownStartTimes[skillConfigId] = now;
+            CoolDownNoticeHelper.SendCoolDownChange(self.GetParent<Unit>(), skillConfigId, self.CoolDowns[skillConfigId], now);
         }
 
         /// <summary>
@@ -120,24 +125,89 @@ namespace ET.Server
             self.CurrentSkillStatus = SkillStatusType.New;
         }
 
-        public static int GetSkillLevel(this SkillStatusComponent self, int castConfigId)
+        public static int GetSkillLevel(this SkillStatusComponent self, int skillConfigId)
         {
-            return self.SkillLevels.TryGetValue(castConfigId, out int level) && level >= DefaultSkillLevel ? level : 0;
+            if (skillConfigId <= 0)
+            {
+                return 0;
+            }
+
+            return self.SkillLevels.TryGetValue(skillConfigId, out int level) && level >= DefaultSkillLevel ? level : 0;
         }
 
-        public static void SetSkillLevel(this SkillStatusComponent self, int castConfigId, int level)
+        /// <summary>
+        /// 在已学技能（<see cref="SkillStatusComponent.SkillLevels"/>）中反查：哪个 skillId 的 CastId 数组包含 <paramref name="castConfigId"/>。
+        /// </summary>
+        public static bool TryGetLearnedSkillIdByCastId(this SkillStatusComponent self, int castConfigId, out int skillConfigId)
         {
+            skillConfigId = 0;
+            if (self == null || self.IsDisposed || castConfigId <= 0)
+            {
+                return false;
+            }
+
+            int matchCount = 0;
+            foreach (System.Collections.Generic.KeyValuePair<int, int> kv in self.SkillLevels)
+            {
+                if (kv.Value < DefaultSkillLevel)
+                {
+                    continue;
+                }
+
+                int learnedSkillId = kv.Key;
+                if (!SkillConfigCategory.Instance.Contain(learnedSkillId))
+                {
+                    continue;
+                }
+
+                SkillConfig skillConfig = SkillConfigCategory.Instance.Get(learnedSkillId);
+                if (!SkillConfigLookup.SkillConfigContainsCastId(skillConfig, castConfigId))
+                {
+                    continue;
+                }
+
+                if (matchCount > 0)
+                {
+                    Log.Error(
+                        $"[Skill] 单位 {self.GetParent<Unit>()?.Id} 已学技能中 CastId={castConfigId} 对应多个 skillId（{skillConfigId} 与 {learnedSkillId}）");
+                }
+
+                skillConfigId = learnedSkillId;
+                matchCount++;
+            }
+
+            return matchCount == 1;
+        }
+
+        /// <summary>玩家技能 Cast：用 <see cref="ET.Server.Cast.SkillConfigId"/> + <see cref="GetSkillLevel"/>。</summary>
+        public static int GetSkillLevelForCast(this SkillStatusComponent self, Cast cast)
+        {
+            if (self == null || self.IsDisposed || cast == null || cast.IsDisposed || cast.SkillConfigId <= 0)
+            {
+                return 0;
+            }
+
+            return self.GetSkillLevel(cast.SkillConfigId);
+        }
+
+        public static void SetSkillLevel(this SkillStatusComponent self, int skillConfigId, int level)
+        {
+            if (skillConfigId <= 0)
+            {
+                return;
+            }
+
             if (level < DefaultSkillLevel)
             {
                 level = DefaultSkillLevel;
             }
 
-            if (self.SkillLevels.TryGetValue(castConfigId, out int oldLevel) && oldLevel == level)
+            if (self.SkillLevels.TryGetValue(skillConfigId, out int oldLevel) && oldLevel == level)
             {
                 return;
             }
 
-            self.SkillLevels[castConfigId] = level;
+            self.SkillLevels[skillConfigId] = level;
             Unit unit = self.GetParent<Unit>();
             unit?.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(SkillStatusComponent));
         }

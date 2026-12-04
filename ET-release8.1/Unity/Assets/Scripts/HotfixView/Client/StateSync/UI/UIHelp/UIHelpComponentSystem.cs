@@ -236,7 +236,7 @@ namespace ET.Client
 		}
 		
 		
-		// 学技能：输入 SkillConfig.Id,等级（如 1,1）；服务端 SkillLevels 存 CastId,等级（如 66001,1）
+		// 学技能：输入 SkillConfig.Id,等级（如 1,5）；服务端 SkillLevels / CD 均 keyed by SkillConfig.Id
 		public static void OnP2SetSkillLevel(this UIHelpComponent self)
 		{
 			var val = self.m_inputAll.text;

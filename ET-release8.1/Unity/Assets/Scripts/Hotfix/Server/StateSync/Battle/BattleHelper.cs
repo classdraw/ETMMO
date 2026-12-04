@@ -21,8 +21,8 @@ namespace ET.Server
                 return;
             }
 
-            int castId = GetCastConfigId(actions);
-            int damage = CalcDamage(attacker, castId, param, actions);
+            int skillConfigId = ResolveSkillConfigId(actions);
+            int damage = CalcDamage(attacker, skillConfigId, param, actions);
             if (damage == 0)
             {
                 return;
@@ -62,20 +62,51 @@ namespace ET.Server
 
         /// <summary>
         /// 命中、结束动作同步执行，此时 Cast 还在。子弹和 Buff 在 Cast 销毁后结算是正常的，伤害仍然要打。
-        /// Cast 上取 ConfigId；Buff 上取创建时记下的 AddCastConfigId。子弹没有施法配置 Id。
+        /// Cast：优先 <see cref="Cast.SkillConfigId"/>，否则按已学/配表反查。
+        /// Buff：仅追溯公式用 skillId（<see cref="Buff.AddCastConfigId"/> + 来源单位已学/配表）；等级用 <see cref="Buff.SkillLevel"/> 快照，不读 SkillStatus。
         /// </summary>
-        private static int GetCastConfigId(Actions actions)
+        private static int ResolveSkillConfigId(Actions actions)
         {
             Cast cast = actions.CastSelf;
-            if (cast != null)
+            if (cast != null && !cast.IsDisposed)
             {
-                return cast.ConfigId;
+                if (cast.SkillConfigId > 0)
+                {
+                    return cast.SkillConfigId;
+                }
+
+                Unit caster = cast.Caster;
+                SkillStatusComponent skillStatus = caster?.GetComponent<SkillStatusComponent>();
+                if (skillStatus != null && !skillStatus.IsDisposed
+                    && skillStatus.TryGetLearnedSkillIdByCastId(cast.ConfigId, out int learnedSkillId))
+                {
+                    return learnedSkillId;
+                }
+
+                if (SkillConfigLookup.TryGetSkillIdByCastId(cast.ConfigId, out int skillConfigId))
+                {
+                    return skillConfigId;
+                }
             }
 
             Buff buff = actions.BuffSelf;
-            if (buff != null)
+            if (buff != null && buff.AddCastConfigId > 0)
             {
-                return buff.AddCastConfigId;
+                if (buff.AddUnitId > 0)
+                {
+                    Unit addUnit = buff.Scene()?.GetComponent<UnitComponent>()?.Get(buff.AddUnitId);
+                    SkillStatusComponent addSkillStatus = addUnit?.GetComponent<SkillStatusComponent>();
+                    if (addSkillStatus != null && !addSkillStatus.IsDisposed
+                        && addSkillStatus.TryGetLearnedSkillIdByCastId(buff.AddCastConfigId, out int learnedSkillId))
+                    {
+                        return learnedSkillId;
+                    }
+                }
+
+                if (SkillConfigLookup.TryGetSkillIdByCastId(buff.AddCastConfigId, out int buffSkillId))
+                {
+                    return buffSkillId;
+                }
             }
 
             return 0;
@@ -87,16 +118,24 @@ namespace ET.Server
         /// 伤害 ActionsParam：A 属性，B <see cref="DamageAttackType"/>，C Func 编号，其后为 Func 参数。A/B/C 必填。
         /// 整段参数作为 args 传入，函数编号取下标 2。返回 int 即伤害，负数扣血。
         /// </summary>
-        private static int CalcDamage(Unit attacker, int castId, int[] param, Actions actions)
+        private static int CalcDamage(Unit attacker, int skillConfigId, int[] param, Actions actions)
         {
-            int castConfigLevel = 0;
+            int skillConfigLevel = 0;
             Buff buff = actions?.BuffSelf;
-            if (buff != null && buff.AddCastConfigId == castId)
+            if (buff != null && buff.SkillLevel >= SkillStatusComponentSystem.DefaultSkillLevel)
             {
-                castConfigLevel = buff.ConfigLevel;
+                skillConfigLevel = buff.SkillLevel;
+            }
+            else if (skillConfigId > 0)
+            {
+                SkillStatusComponent skillStatus = attacker.GetComponent<SkillStatusComponent>();
+                if (skillStatus != null && !skillStatus.IsDisposed)
+                {
+                    skillConfigLevel = skillStatus.GetSkillLevel(skillConfigId);
+                }
             }
 
-            return SkillFunctionHelper.RunFunc(attacker, castId, param, DamageFuncKeyIndex, castConfigLevel);
+            return SkillFunctionHelper.RunFunc(attacker, skillConfigId, param, DamageFuncKeyIndex, skillConfigLevel);
         }
 
         /// <summary>

@@ -15,7 +15,7 @@ namespace ET.Server
                 return;
             }
 
-            if (!TryGetBuffContext(actions, actionsRunType, out long addUnitId, out int addCastConfigId))
+            if (!TryGetBuffContext(actions, actionsRunType, out long addUnitId, out int addCastConfigId, out int skillLevel))
             {
                 return;
             }
@@ -52,15 +52,17 @@ namespace ET.Server
                 actions.CollectActionTargets(actionsRunType, targets);
                 foreach (Unit target in targets)
                 {
-                    ApplyHitFly(target, forwardDir, dir, buffId, addUnitId, addCastConfigId, snapNavMesh);
+                    ApplyHitFly(target, forwardDir, dir, buffId, addUnitId, addCastConfigId, skillLevel, snapNavMesh);
                 }
             }
         }
 
-        private static bool TryGetBuffContext(Actions actions, ActionsRunType actionsRunType, out long addUnitId, out int addCastConfigId)
+        private static bool TryGetBuffContext(Actions actions, ActionsRunType actionsRunType, out long addUnitId, out int addCastConfigId,
+            out int skillLevel)
         {
             addUnitId = 0;
             addCastConfigId = 0;
+            skillLevel = 0;
 
             if (actionsRunType == ActionsRunType.BuffTick)
             {
@@ -72,6 +74,12 @@ namespace ET.Server
 
                 addUnitId = buff.AddUnitId;
                 addCastConfigId = buff.AddCastConfigId;
+                skillLevel = buff.SkillLevel;
+                if (skillLevel < SkillStatusComponentSystem.DefaultSkillLevel)
+                {
+                    skillLevel = SkillStatusComponentSystem.DefaultSkillLevel;
+                }
+
                 return true;
             }
 
@@ -88,10 +96,23 @@ namespace ET.Server
             }
 
             addCastConfigId = cast.ConfigId;
+            if (cast.SkillConfigId <= 0)
+            {
+                return false;
+            }
+
+            SkillStatusComponent skillStatus = caster?.GetComponent<SkillStatusComponent>();
+            skillLevel = skillStatus?.GetSkillLevel(cast.SkillConfigId) ?? 0;
+            if (skillLevel < SkillStatusComponentSystem.DefaultSkillLevel)
+            {
+                skillLevel = SkillStatusComponentSystem.DefaultSkillLevel;
+            }
+
             return true;
         }
 
-        private static void ApplyHitFly(Unit unit, float3 forwardDir, float dir, int buffId, long addUnitId, int addCastConfigId, bool snapNavMesh)
+        private static void ApplyHitFly(Unit unit, float3 forwardDir, float dir, int buffId, long addUnitId, int addCastConfigId, int skillLevel,
+            bool snapNavMesh)
         {
             float3 unitPos = unit.Position;
             float3 newPos = unitPos + forwardDir * dir;
@@ -100,7 +121,7 @@ namespace ET.Server
 
             if (buffId != 0)
             {
-                unit.GetComponent<BuffComponent>()?.CreateAndAdd(buffId, addUnitId, addCastConfigId);
+                unit.GetComponent<BuffComponent>()?.CreateAndAdd(buffId, addUnitId, addCastConfigId, skillLevel);
             }
         }
     }

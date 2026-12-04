@@ -57,25 +57,26 @@ namespace ET.Client
                 return;
             }
 
-            int count = message.CastConfigIds.Count;
+            int count = message.SkillConfigIds.Count;
             for (int i = 0; i < count; i++)
             {
-                int castConfigId = message.CastConfigIds[i];
+                int skillConfigId = message.SkillConfigIds[i];
                 long coolDownEndTime = message.CoolDownTimes[i];
                 long coolDownStartTime = message.CoolDownStartTimes[i];
-                self.CoolDownEndTimes[castConfigId] = coolDownEndTime;
-                self.CoolDownStartTimes[castConfigId] = coolDownStartTime;
+                self.CoolDownEndTimes[skillConfigId] = coolDownEndTime;
+                self.CoolDownStartTimes[skillConfigId] = coolDownStartTime;
             }
         }
 
-        public static bool IsCoolDown(this ClientSkillStatusComponent self, int castConfigId)
+        /// <param name="skillConfigId">SkillConfig.Id。</param>
+        public static bool IsCoolDown(this ClientSkillStatusComponent self, int skillConfigId)
         {
-            if (self == null || self.IsDisposed)
+            if (self == null || self.IsDisposed || skillConfigId <= 0)
             {
                 return false;
             }
 
-            if (!self.CoolDownEndTimes.TryGetValue(castConfigId, out long coolDownEndTime))
+            if (!self.CoolDownEndTimes.TryGetValue(skillConfigId, out long coolDownEndTime))
             {
                 return false;
             }

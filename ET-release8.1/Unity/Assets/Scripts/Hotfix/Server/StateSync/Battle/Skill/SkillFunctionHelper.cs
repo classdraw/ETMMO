@@ -15,13 +15,13 @@ namespace ET.Server
         }
 
         /// <summary>执行 Function 并返回原始 int。keyIndex 为函数编号在 args 中的下标，不做 ErrorCode 判断。</summary>
-        /// <param name="castConfigLevel">Buff 等上下文已快照的施法等级；&lt;1 时由 Function 内从 SkillStatus 读取。</param>
-        public static int RunFunc(Unit unit, int castId, int[] funcArgs, int keyIndex, int castConfigLevel = 0)
+        /// <param name="skillConfigLevel">Buff 等上下文已快照的施法等级；&lt;1 时由 Function 内从 SkillStatus 读取。</param>
+        public static int RunFunc(Unit unit, int skillConfigId, int[] funcArgs, int keyIndex, int skillConfigLevel = 0)
         {
-            return Invoke(unit, castId, funcArgs, keyIndex, 0, castConfigLevel);
+            return Invoke(unit, skillConfigId, funcArgs, keyIndex, 0, skillConfigLevel);
         }
 
-        private static int RunFunc(Unit unit, int castId, float[] funcArgs, string logTag)
+        private static int RunFunc(Unit unit, int skillConfigId, float[] funcArgs, string logTag)
         {
             if (!IsFuncConfigured(funcArgs))
             {
@@ -34,16 +34,16 @@ namespace ET.Server
             }
 
             int functionKey = (int)funcArgs[0];
-            int err = Invoke(unit, castId, funcArgs, 0, ErrorCode.ERR_CastSkillError);
+            int err = Invoke(unit, skillConfigId, funcArgs, 0, ErrorCode.ERR_CastSkillError);
             if (err != ErrorCode.ERR_Success)
             {
-                Log.Console($"[Skill{logTag}] 失败 unitId={unit.Id} castId={castId} func={functionKey} err={err}");
+                Log.Console($"[Skill{logTag}] 失败 unitId={unit.Id} skillId={skillConfigId} func={functionKey} err={err}");
             }
 
             return err;
         }
 
-        private static int Invoke(Unit unit, int castId, float[] funcArgs, int keyIndex, int fallback)
+        private static int Invoke(Unit unit, int skillConfigId, float[] funcArgs, int keyIndex, int fallback)
         {
             if (funcArgs == null || keyIndex < 0 || funcArgs.Length <= keyIndex)
             {
@@ -56,10 +56,10 @@ namespace ET.Server
             }
 
             int functionKey = (int)funcArgs[keyIndex];
-            return Evaluate(functionKey, unit, castId, funcArgs, fallback);
+            return Evaluate(functionKey, unit, skillConfigId, funcArgs, fallback);
         }
 
-        private static int Invoke(Unit unit, int castId, int[] funcArgs, int keyIndex, int fallback, int castConfigLevel = 0)
+        private static int Invoke(Unit unit, int skillConfigId, int[] funcArgs, int keyIndex, int fallback, int skillConfigLevel = 0)
         {
             if (funcArgs == null || keyIndex < 0 || funcArgs.Length <= keyIndex)
             {
@@ -71,28 +71,29 @@ namespace ET.Server
                 return fallback;
             }
 
-            return Evaluate(funcArgs[keyIndex], unit, castId, funcArgs, fallback, castConfigLevel);
+            return Evaluate(funcArgs[keyIndex], unit, skillConfigId, funcArgs, fallback, skillConfigLevel);
         }
 
         /// <summary><see cref="SkillConfig.CheckFunc"/>，仅校验不消耗；未配置则直接成功。</summary>
-        public static int ValidateCheckFunc(Unit unit, int castId, float[] checkFunc)
+        public static int ValidateCheckFunc(Unit unit, int skillConfigId, float[] checkFunc)
         {
-            return RunFunc(unit, castId, checkFunc, "CheckFunc");
+            return RunFunc(unit, skillConfigId, checkFunc, "CheckFunc");
         }
 
         /// <summary>仅校验 <see cref="SkillConfig.ConsumeFunc"/> 是否足够，不扣资源。</summary>
-        public static int ValidateConsumeFunc(Unit unit, int castId, float[] consumeFunc)
+        /// <param name="skillConfigLevel">已解析的 SkillConfig 等级；&lt;1 时 Function 内按 skillConfigId 读取。</param>
+        public static int ValidateConsumeFunc(Unit unit, int skillConfigId, float[] consumeFunc, int skillConfigLevel = 0)
         {
-            return InvokeConsumeFunc(unit, castId, consumeFunc, applyConsume: false);
+            return InvokeConsumeFunc(unit, skillConfigId, consumeFunc, applyConsume: false, skillConfigLevel);
         }
 
         /// <summary>执行 <see cref="SkillConfig.ConsumeFunc"/>，成功则真实扣资源；未配置则直接成功。</summary>
-        public static int ApplyConsumeFunc(Unit unit, int castId, float[] consumeFunc)
+        public static int ApplyConsumeFunc(Unit unit, int skillConfigId, float[] consumeFunc, int skillConfigLevel = 0)
         {
-            return InvokeConsumeFunc(unit, castId, consumeFunc, applyConsume: true);
+            return InvokeConsumeFunc(unit, skillConfigId, consumeFunc, applyConsume: true, skillConfigLevel);
         }
 
-        private static int InvokeConsumeFunc(Unit unit, int castId, float[] consumeFunc, bool applyConsume)
+        private static int InvokeConsumeFunc(Unit unit, int skillConfigId, float[] consumeFunc, bool applyConsume, int skillConfigLevel)
         {
             if (!IsFuncConfigured(consumeFunc))
             {
@@ -105,30 +106,30 @@ namespace ET.Server
             }
 
             int key = (int)consumeFunc[0];
-            int err = EvaluateConsume(key, unit, castId, consumeFunc, applyConsume);
+            int err = EvaluateConsume(key, unit, skillConfigId, consumeFunc, applyConsume, skillConfigLevel);
             if (err != ErrorCode.ERR_Success)
             {
-                Log.Console($"[SkillConsume] 失败 unitId={unit.Id} castId={castId} func={key} apply={applyConsume} err={err}");
+                Log.Console($"[SkillConsume] 失败 unitId={unit.Id} skillId={skillConfigId} level={skillConfigLevel} func={key} apply={applyConsume} err={err}");
             }
 
             return err;
         }
 
-        private static int EvaluateConsume(int key, Unit unit, int castId, float[] args, bool applyConsume)
+        private static int EvaluateConsume(int key, Unit unit, int skillConfigId, float[] args, bool applyConsume, int skillConfigLevel)
         {
             switch (key)
             {
                 case 100:
-                    return SkillFunctionCode.Function100(unit, castId, args, applyConsume);
+                    return SkillFunctionCode.Function100(unit, skillConfigId, args, applyConsume, skillConfigLevel);
                 case 101:
-                    return SkillFunctionCode.Function101(unit, castId, args, applyConsume);
+                    return SkillFunctionCode.Function101(unit, skillConfigId, args, applyConsume, skillConfigLevel);
                 default:
-                    return RunFunc(unit, castId, args, "ConsumeFunc");
+                    return RunFunc(unit, skillConfigId, args, "ConsumeFunc");
             }
         }
 
-        /// <summary>castId 为 Cast 配置 Id；返回值即 ErrorCode。</summary>
-        public static int Evaluate(int key, Unit unit, int castId, float[] args, int defaultError = ErrorCode.ERR_CastSkillError)
+        /// <summary>skillConfigId 为 SkillConfig.Id；返回值即 ErrorCode。</summary>
+        public static int Evaluate(int key, Unit unit, int skillConfigId, float[] args, int defaultError = ErrorCode.ERR_CastSkillError)
         {
             if (unit == null || unit.IsDisposed)
             {
@@ -141,11 +142,11 @@ namespace ET.Server
             switch (key)
             {
                 case 100:
-                    return SkillFunctionCode.Function100(unit, castId, args);
+                    return SkillFunctionCode.Function100(unit, skillConfigId, args);
                 case 101:
-                    return SkillFunctionCode.Function101(unit, castId, args);
+                    return SkillFunctionCode.Function101(unit, skillConfigId, args);
                 case 300:
-                    return SkillFunctionCode.Function300(unit, castId, args);
+                    return SkillFunctionCode.Function300(unit, skillConfigId, args);
                 default:
                     Log.Error($"[SkillFunction] Evaluate 未实现: key={key}");
                     return defaultError;
@@ -153,7 +154,7 @@ namespace ET.Server
         }
 
         /// <summary>直接返回 Function 的 int，args 使用调用方原数组。</summary>
-        public static int Evaluate(int key, Unit unit, int castId, int[] args, int defaultError = 0, int castConfigLevel = 0)
+        public static int Evaluate(int key, Unit unit, int skillConfigId, int[] args, int defaultError = 0, int skillConfigLevel = 0)
         {
             if (unit == null || unit.IsDisposed)
             {
@@ -166,7 +167,7 @@ namespace ET.Server
             switch (key)
             {
                 case 500:
-                    return SkillFunctionCode.Function500(unit, castId, args, castConfigLevel);
+                    return SkillFunctionCode.Function500(unit, skillConfigId, args, skillConfigLevel);
                 default:
                     Log.Error($"[SkillFunction] Evaluate 未实现: key={key}");
                     return defaultError;

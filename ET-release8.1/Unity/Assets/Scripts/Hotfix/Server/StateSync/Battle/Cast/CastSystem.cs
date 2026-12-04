@@ -20,6 +20,7 @@ namespace ET.Server
         private static void Destroy(this ET.Server.Cast self)
         {
             self.ConfigId = 0;
+            self.SkillConfigId = 0;
             self.Caster = null;
             self.Targets.Clear();
             self.InputUnitId = 0;
@@ -35,6 +36,13 @@ namespace ET.Server
         /// </summary>
         public static int Cast(this Cast cast, bool refreshTargets = true)
         {
+            if (cast.SkillConfigId <= 0)
+            {
+                Log.Error($"[Cast] Cast() 拒绝：castConfigId={cast.ConfigId} 无 SkillConfigId");
+                cast.Dispose();
+                return ErrorCode.ERR_CastConfigError;
+            }
+
             if (refreshTargets)
             {
                 int err = cast.RefreshTargets();
@@ -386,7 +394,11 @@ namespace ET.Server
                 if (buffId!=0)
                 {
                     Unit caster = cast.Caster;
-                    caster.GetComponent<BuffComponent>()?.CreateAndAdd(buffId,caster.Id,cast.ConfigId);
+                    int skillLevel = GetSkillLevelSnapshotForCast(caster, cast);
+                    if (caster.GetComponent<BuffComponent>()?.CreateAndAdd(buffId, caster.Id, cast.ConfigId, skillLevel) == false)
+                    {
+                        Log.Warning($"[Cast] SelfHitBuff 未挂上 buffId={buffId} castConfigId={cast.ConfigId} skillLevel={skillLevel}");
+                    }
                 }
             }
         }
@@ -420,7 +432,12 @@ namespace ET.Server
                             continue;
                         }
                     
-                        target.GetComponent<BuffComponent>()?.CreateAndAdd(buffId,caster.Id,cast.ConfigId);
+                        int skillLevel = GetSkillLevelSnapshotForCast(caster, cast);
+                        if (target.GetComponent<BuffComponent>()?.CreateAndAdd(buffId, caster.Id, cast.ConfigId, skillLevel) == false)
+                        {
+                            Log.Warning(
+                                $"[Cast] HitBuff 未挂上 buffId={buffId} targetId={target.Id} castConfigId={cast.ConfigId} skillLevel={skillLevel}");
+                        }
                     }
 
                 }
@@ -590,6 +607,25 @@ namespace ET.Server
             }
 
             return true;
+        }
+
+        private static int GetSkillLevelSnapshotForCast(Unit caster, Cast cast)
+        {
+            if (caster == null || caster.IsDisposed || cast == null || cast.IsDisposed || cast.SkillConfigId <= 0)
+            {
+                return SkillStatusComponentSystem.DefaultSkillLevel;
+            }
+
+            SkillStatusComponent skillStatus = caster.GetComponent<SkillStatusComponent>();
+            if (skillStatus == null || skillStatus.IsDisposed)
+            {
+                return SkillStatusComponentSystem.DefaultSkillLevel;
+            }
+
+            int level = skillStatus.GetSkillLevel(cast.SkillConfigId);
+            return level >= SkillStatusComponentSystem.DefaultSkillLevel
+                ? level
+                : SkillStatusComponentSystem.DefaultSkillLevel;
         }
     }
 }

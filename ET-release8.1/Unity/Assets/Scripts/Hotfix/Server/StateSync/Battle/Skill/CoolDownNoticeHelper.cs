@@ -5,15 +5,15 @@ namespace ET.Server
     [FriendOf(typeof(SkillStatusComponent))]
     public static class CoolDownNoticeHelper
     {
-        public static void SendCoolDownChange(Unit owner, int castConfigId, long coolDownEndTime, long coolDownStartTime)
+        public static void SendCoolDownChange(Unit owner, int skillConfigId, long coolDownEndTime, long coolDownStartTime)
         {
-            if (owner == null || owner.IsDisposed || owner.IsRobot())
+            if (owner == null || owner.IsDisposed || owner.IsRobot() || skillConfigId <= 0)
             {
                 return;
             }
 
             M2C_CoolDownChange message = M2C_CoolDownChange.Create();
-            message.CastConfigIds.Add(castConfigId);
+            message.SkillConfigIds.Add(skillConfigId);
             message.CoolDownTimes.Add(coolDownEndTime);
             message.CoolDownStartTimes.Add(coolDownStartTime);
             MapMessageHelper.SendClient(owner, message, NoticeClientType.Self);
@@ -32,20 +32,25 @@ namespace ET.Server
 
             foreach (KeyValuePair<int, long> kv in skillStatusComponent.CoolDowns)
             {
-                int castConfigId = kv.Key;
+                int skillConfigId = kv.Key;
+                if (skillConfigId <= 0)
+                {
+                    continue;
+                }
+
                 long coolDownEndTime = kv.Value;
                 if (now > coolDownEndTime)
                 {
                     continue;
                 }
 
-                skillStatusComponent.CoolDownStartTimes.TryGetValue(castConfigId, out long coolDownStartTime);
-                message.CastConfigIds.Add(castConfigId);
+                skillStatusComponent.CoolDownStartTimes.TryGetValue(skillConfigId, out long coolDownStartTime);
+                message.SkillConfigIds.Add(skillConfigId);
                 message.CoolDownTimes.Add(coolDownEndTime);
                 message.CoolDownStartTimes.Add(coolDownStartTime);
             }
 
-            if (message.CastConfigIds.Count == 0)
+            if (message.SkillConfigIds.Count == 0)
             {
                 message.Dispose();
                 return;

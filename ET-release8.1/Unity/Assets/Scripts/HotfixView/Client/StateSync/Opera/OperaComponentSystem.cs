@@ -128,7 +128,7 @@ namespace ET.Client
             
         private static async ETTask Test2(this OperaComponent self)
         {
-            await BattleHelper.GMCastSimple(self.Root(), 2);
+            await BattleHelper.GMCastSimple(self.Root(), 3);
         }
 
         private static async ETTask Test3(this OperaComponent self)

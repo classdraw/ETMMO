@@ -1,3 +1,4 @@
+using System;
 using Unity.Mathematics;
 
 namespace ET.Client
@@ -26,14 +27,8 @@ namespace ET.Client
                 return;
             }
 
-            if (!SkillConfigHelper.TryGetCastConfigId(skillConfigId, out int castConfigId))
-            {
-                Log.Console($"SkillId {skillConfigId} 的 CastId 无效!!!");
-                return;
-            }
-
-            CastConfig castConfig = CastConfigCategory.Instance.Get(castConfigId);
-            if (!TryBuildGMTestCastInput(root, playerUnit, castConfig, out long targetId, out float3 inputPos, out string failReason))
+            SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+            if (!TryBuildGMTestCastInput(root, playerUnit, skillConfig, out long targetId, out float3 inputPos, out string failReason))
             {
                 Log.Console(failReason);
                 return;
@@ -74,29 +69,50 @@ namespace ET.Client
         }
 
         /// <summary>
-        /// 按 CastConfig.SelectType 构造 GM 施法输入（与 C2M_CastInput 语义一致：TargetId 即 InputUnitId）。
-        /// Self / ExternalTarget / Position 不要求 TargetId；EnemyTarget / FriendlyTarget 需要有效目标 Unit。
+        /// 按 SkillConfig.DisplaySelectType 构造 GM 施法输入（与 C2M_CastInput 一致：TargetId 即 InputUnitId）。
         /// </summary>
-        private static bool TryBuildGMTestCastInput(Scene root, Unit playerUnit, CastConfig castConfig, out long targetId,
+        private static bool TryBuildGMTestCastInput(Scene root, Unit playerUnit, SkillConfig skillConfig, out long targetId,
         out float3 inputPos, out string failReason)
         {
             targetId = 0;
             inputPos = playerUnit.Position;
             failReason = null;
 
-            switch ((SelectType)castConfig.SelectType)
+            switch ((DisplaySelectType)skillConfig.DisplaySelectType)
             {
-                case SelectType.Self:
-                case SelectType.ExternalTarget:
-                case SelectType.Position:
+                case DisplaySelectType.Self:
                     return true;
-                case SelectType.EnemyTarget:
-                case SelectType.FriendlyTarget:
+                case DisplaySelectType.FriendlyTarget:
                 {
-                    Unit targetUnit = GetNearestMonsterUnit(playerUnit);
+                    Unit targetUnit = GetNearestAllyPlayerUnit(playerUnit);
                     if (targetUnit == null || targetUnit.IsDisposed)
                     {
-                        failReason = "附近没有怪物!!!";
+                        failReason = "附近没有友方玩家!!!";
+                        return false;
+                    }
+
+                    targetId = targetUnit.Id;
+                    return true;
+                }
+                case DisplaySelectType.EnemyTarget:
+                {
+                    Unit targetUnit = GetNearestHostileBattleUnit(playerUnit);
+                    if (targetUnit == null || targetUnit.IsDisposed)
+                    {
+                        failReason = "附近没有敌人!!!";
+                        return false;
+                    }
+
+                    targetId = targetUnit.Id;
+                    return true;
+                }
+                case DisplaySelectType.All:
+                case DisplaySelectType.CampBranch:
+                {
+                    Unit targetUnit = GetNearestBattleUnit(playerUnit);
+                    if (targetUnit == null || targetUnit.IsDisposed)
+                    {
+                        failReason = "附近没有可施法目标!!!";
                         return false;
                     }
 
@@ -104,7 +120,7 @@ namespace ET.Client
                     return true;
                 }
                 default:
-                    failReason = $"未知 SelectType: {castConfig.SelectType}";
+                    failReason = $"未知 DisplaySelectType: {skillConfig.DisplaySelectType}";
                     return false;
             }
         }
@@ -263,22 +279,53 @@ namespace ET.Client
         /// </summary>
         public static Unit GetNearestMonsterUnit(Scene root)
         {
-            return GetNearestMonsterUnit(UnitHelper.GetMyUnitFromClientScene(root));
+            return GetNearestHostileBattleUnit(UnitHelper.GetMyUnitFromClientScene(root));
+        }
+
+        /// <summary>GM：最近敌对战斗单位（通常为怪）。</summary>
+        public static Unit GetNearestHostileBattleUnit(Unit sourceUnit, int maxRadiusMm = 0)
+        {
+            return GetNearestUnitWhere(sourceUnit, unit =>
+                    CampHelper.IsHostile(sourceUnit, unit) && unit.IsBattleUnit(), maxRadiusMm);
+        }
+
+        /// <summary>GM：最近友方玩家（含自己；场内无其他玩家时为自己）。</summary>
+        public static Unit GetNearestAllyPlayerUnit(Unit sourceUnit, int maxRadiusMm = 0)
+        {
+            Unit otherPlayer = GetNearestUnitWhere(sourceUnit, unit =>
+                    unit.Id != sourceUnit.Id && unit.IsPlayer() && CampHelper.IsAlly(sourceUnit, unit) && unit.IsBattleUnit(),
+                maxRadiusMm);
+            if (otherPlayer != null)
+            {
+                return otherPlayer;
+            }
+
+            return sourceUnit;
+        }
+
+        /// <summary>GM：最近任意战斗单位（不含自己）。All / CampBranch 用。</summary>
+        public static Unit GetNearestBattleUnit(Unit sourceUnit, int maxRadiusMm = 0)
+        {
+            return GetNearestUnitWhere(sourceUnit, unit => unit.IsBattleUnit(), maxRadiusMm);
         }
 
         /// <summary>
-        /// 获取距离指定单位最近的怪物 Unit。
+        /// 获取距离指定单位最近的怪物 Unit（兼容旧调用）。
         /// </summary>
-        /// <param name="sourceUnit">参照单位，通常为玩家自身</param>
-        /// <param name="maxRadiusMm">搜索半径（毫米），0 表示不限制</param>
         public static Unit GetNearestMonsterUnit(Unit sourceUnit, int maxRadiusMm = 0)
         {
-            if (sourceUnit == null || sourceUnit.IsDisposed)
+            return GetNearestUnitWhere(sourceUnit, unit =>
+                    unit.IsMonster() && CampHelper.IsHostile(sourceUnit, unit) && unit.IsBattleUnit(), maxRadiusMm);
+        }
+
+        private static Unit GetNearestUnitWhere(Unit sourceUnit, Func<Unit, bool> match, int maxRadiusMm = 0)
+        {
+            if (sourceUnit == null || sourceUnit.IsDisposed || match == null)
             {
                 return null;
             }
 
-            UnitComponent unitComponent = sourceUnit.Scene().GetComponent<UnitComponent>();
+            UnitComponent unitComponent = sourceUnit.Scene()?.GetComponent<UnitComponent>();
             if (unitComponent == null)
             {
                 return null;
@@ -287,20 +334,16 @@ namespace ET.Client
             Unit nearest = null;
             float nearestDistSqr = float.MaxValue;
             float3 sourcePos = sourceUnit.Position;
+            float radiusSqr = maxRadiusMm > 0 ? (maxRadiusMm / 1000f) * (maxRadiusMm / 1000f) : 0f;
 
             foreach (Entity entity in unitComponent.Children.Values)
             {
-                if (entity is not Unit unit)
+                if (entity is not Unit unit || unit.IsDisposed || unit.Id == sourceUnit.Id)
                 {
                     continue;
                 }
 
-                if (unit.Id == sourceUnit.Id || !unit.IsMonster() || !IsAliveUnit(unit))
-                {
-                    continue;
-                }
-
-                if (!CampHelper.IsHostile(sourceUnit, unit))
+                if (!IsAliveUnit(unit) || !match(unit))
                 {
                     continue;
                 }
@@ -308,14 +351,9 @@ namespace ET.Client
                 float dx = sourcePos.x - unit.Position.x;
                 float dz = sourcePos.z - unit.Position.z;
                 float distSqr = dx * dx + dz * dz;
-
-                if (maxRadiusMm > 0)
+                if (radiusSqr > 0f && distSqr > radiusSqr)
                 {
-                    float radius = maxRadiusMm / 1000f;
-                    if (distSqr > radius * radius)
-                    {
-                        continue;
-                    }
+                    continue;
                 }
 
                 if (distSqr < nearestDistSqr)

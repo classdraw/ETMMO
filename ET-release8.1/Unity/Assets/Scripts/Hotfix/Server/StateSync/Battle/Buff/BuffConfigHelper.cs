@@ -4,10 +4,10 @@ namespace ET.Server
     public static class BuffConfigHelper
     {
         /// <summary>
-        /// 持续时长（毫秒）：TotalTime[0]=A，TotalTime[1]=B（可省略视为 0）→ A + ConfigLevel × B。
+        /// 持续时长（毫秒）：TotalTime[0]=A，TotalTime[1]=B（可省略视为 0）→ A + SkillLevel × B。
         /// 配置为空表示永久（0）。
         /// </summary>
-        public static int CalcTotalTimeMs(BuffConfig config, int configLevel)
+        public static int CalcTotalTimeMs(BuffConfig config, int skillLevel)
         {
             if (config == null)
             {
@@ -22,12 +22,12 @@ namespace ET.Server
 
             int a = param[0];
             int b = param.Length > 1 ? param[1] : 0;
-            if (configLevel < SkillStatusComponentSystem.DefaultSkillLevel)
+            if (skillLevel < SkillStatusComponentSystem.DefaultSkillLevel)
             {
-                configLevel = SkillStatusComponentSystem.DefaultSkillLevel;
+                skillLevel = SkillStatusComponentSystem.DefaultSkillLevel;
             }
 
-            long duration = (long)a + (long)configLevel * b;
+            long duration = (long)a + (long)skillLevel * b;
             if (duration <= 0)
             {
                 return 0;

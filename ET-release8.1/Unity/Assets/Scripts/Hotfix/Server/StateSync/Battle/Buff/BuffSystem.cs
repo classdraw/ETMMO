@@ -65,7 +65,7 @@ namespace ET.Server
             self.Owner = null;
             self.AddUnitId = 0;
             self.AddCastConfigId = 0;
-            self.ConfigLevel = 0;
+            self.SkillLevel = 0;
             self.CreateTime = 0;
             self.TickTime = 0;
             self.TickBeginTime = 0;
@@ -87,9 +87,9 @@ namespace ET.Server
         {
             self.AddComponent<ActionsTempComponent>();
             self.Owner = self.GetParent<BuffComponent>()?.GetParent<Unit>();
-            if (self.ConfigLevel <= 0)
+            if (self.SkillLevel <= 0)
             {
-                self.ConfigLevel = SkillStatusComponentSystem.DefaultSkillLevel;
+                self.SkillLevel = SkillStatusComponentSystem.DefaultSkillLevel;
             }
 
             if (self.ExpireTime > 0)
@@ -111,7 +111,7 @@ namespace ET.Server
             self.TickBeginTime = 0;
             self.Layer = ClampLayer(firstAddLayer, self.Config.LayerLimit);
             self.SetTickTime(self.Config.TickTime);
-            int durationMs = BuffConfigHelper.CalcTotalTimeMs(self.Config, self.ConfigLevel);
+            int durationMs = BuffConfigHelper.CalcTotalTimeMs(self.Config, self.SkillLevel);
             self.SetExpireTime(durationMs > 0 ? now + durationMs : 0);
         }
 
@@ -193,7 +193,7 @@ namespace ET.Server
             {
                 AddUnitId = self.AddUnitId,
                 AddCastConfigId = self.AddCastConfigId,
-                ConfigLevel = self.ConfigLevel,
+                SkillLevel = self.SkillLevel,
                 TickTime = self.TickTime,
                 TickBeginTime = self.TickBeginTime,
                 Layer = self.Layer,
@@ -207,7 +207,7 @@ namespace ET.Server
             {
                 self.AddUnitId = 0;
                 self.AddCastConfigId = 0;
-                self.ConfigLevel = SkillStatusComponentSystem.DefaultSkillLevel;
+                self.SkillLevel = SkillStatusComponentSystem.DefaultSkillLevel;
                 self.TickTime = 0;
                 self.TickBeginTime = 0;
                 self.Layer = 0;
@@ -217,8 +217,8 @@ namespace ET.Server
             BuffExtraData extraData = MongoHelper.Deserialize<BuffExtraData>(bytes);
             self.AddUnitId = extraData.AddUnitId;
             self.AddCastConfigId = extraData.AddCastConfigId;
-            self.ConfigLevel = extraData.ConfigLevel > 0
-                ? extraData.ConfigLevel
+            self.SkillLevel = extraData.SkillLevel > 0
+                ? extraData.SkillLevel
                 : SkillStatusComponentSystem.DefaultSkillLevel;
             self.TickTime = extraData.TickTime;
             self.TickBeginTime = extraData.TickBeginTime;

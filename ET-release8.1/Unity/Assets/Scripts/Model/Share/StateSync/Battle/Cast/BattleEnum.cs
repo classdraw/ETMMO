@@ -17,6 +17,15 @@ namespace ET
         Position=3,//坐标 客户端传入
         ExternalTarget=4,//外部传入目标
     }
+    //前端选逻辑处理，服务器input入口判断
+    public enum DisplaySelectType:byte
+    {
+        Self=0,//自身
+        FriendlyTarget=1,//友方目标 一个cast
+        EnemyTarget=2,//敌方目标 一个cast
+        All=3,//都可以 一个cast都会执行 可能打自己人
+        CampBranch=4,//阵营分支，有两个cast  自己人是第一个人  敌人是第二个cast
+    }
     
     public enum ShapeType:byte
     {

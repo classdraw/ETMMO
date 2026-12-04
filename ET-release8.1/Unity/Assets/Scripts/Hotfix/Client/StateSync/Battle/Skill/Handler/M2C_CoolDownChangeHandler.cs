@@ -6,7 +6,7 @@ namespace ET.Client
     {
         protected override async ETTask Run(Scene root, M2C_CoolDownChange message)
         {
-            if (message.CastConfigIds == null || message.CastConfigIds.Count == 0)
+            if (message.SkillConfigIds == null || message.SkillConfigIds.Count == 0)
             {
                 return;
             }
@@ -27,18 +27,18 @@ namespace ET.Client
                 ?? unit.AddComponent<ClientSkillStatusComponent>();
             clientSkillStatusComponent.ApplyCoolDownChange(message);
 
-            int count = message.CastConfigIds.Count;
+            int count = message.SkillConfigIds.Count;
             for (int i = 0; i < count; i++)
             {
-                int castConfigId = message.CastConfigIds[i];
+                int skillConfigId = message.SkillConfigIds[i];
                 long coolDownEndTime = message.CoolDownTimes[i];
                 long coolDownStartTime = message.CoolDownStartTimes[i];
-                Log.Console($"[CoolDown] 玩家 {unit.Id} 技能 CastId={castConfigId} CD变更 StartTime={coolDownStartTime} EndTime={coolDownEndTime}");
+                Log.Console($"[CoolDown] 玩家 {unit.Id} 技能 SkillId={skillConfigId} CD变更 StartTime={coolDownStartTime} EndTime={coolDownEndTime}");
 
                 CoolDownChange coolDownChange = new CoolDownChange
                 {
                     Unit = unit,
-                    CastConfigId = castConfigId,
+                    SkillConfigId = skillConfigId,
                     CoolDownEndTime = coolDownEndTime,
                     CoolDownStartTime = coolDownStartTime,
                 };

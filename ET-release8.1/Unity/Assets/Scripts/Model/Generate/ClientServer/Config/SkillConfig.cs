@@ -61,8 +61,21 @@ namespace ET
 	{
 		/// <summary>Id</summary>
 		public int Id { get; set; }
+		/// <summary>目标选择方式</summary>
+		public int DisplaySelectType { get; set; }
 		/// <summary>施法表id</summary>
-		public int CastId { get; set; }
+		public int[] _CastId;
+		
+		[BsonIgnore]
+		public int[] CastId
+		{
+			get
+			{
+				if(_CastId == null)
+					_CastId = new int[] { };
+				return _CastId;
+			}
+		}
 		/// <summary>名字</summary>
 		public string Title { get; set; }
 		/// <summary>最大等级</summary>

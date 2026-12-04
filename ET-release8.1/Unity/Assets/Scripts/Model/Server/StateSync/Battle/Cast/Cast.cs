@@ -9,6 +9,10 @@ namespace ET.Server
     {
         public int ConfigId;//cast表id
 
+        /// <summary>本次施法对应的 SkillConfig.Id；成功释放前由 <see cref="ET.Server.CastHelper"/> 写入，释放时须 &gt; 0。</summary>
+        [BsonIgnore]
+        public int SkillConfigId;
+
         [BsonIgnore]
         public CastConfig Config
         {
