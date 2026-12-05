@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ET;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
 using GameLogic;
@@ -14,7 +15,7 @@ namespace ET.Client
     {
         [EntitySystem]
 		private static void Awake(this UIHelpComponent self)
-		{
+		{ 
 			UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
 			self.m_goPanel = m_bindComponent.GetGameObject(0);
 			self.m_btnTap1 = m_bindComponent.GetComponent<Button>(1);
@@ -63,8 +64,11 @@ namespace ET.Client
 			self.m_btnP3removeItem = m_bindComponent.GetComponent<Button>(25);
 			self.m_btnP3removeItem.onClick.AddListener(() => { self.OnP3removeItem(); });
 			self.m_goP4 = m_bindComponent.GetGameObject(26);
-			self.m_btnGM = m_bindComponent.GetComponent<Button>(27);
+			self.m_btnP4CreateMonster = m_bindComponent.GetComponent<Button>(27);
+			self.m_btnP4CreateMonster.onClick.AddListener(() => { self.OnP4CreateMonster(); });
+			self.m_btnGM = m_bindComponent.GetComponent<Button>(28);
 			self.m_btnGM.onClick.AddListener(() => { self.OnGM(); });
+
 		
 			self.m_GOs.Clear();
 			self.m_GOs.Add(self.m_goP1);
@@ -396,6 +400,94 @@ namespace ET.Client
 			}
 
 			KnapsackHelper.RequestRemoveItem(self.Root(), KnapsackContainerType.Inventory, item.Id).Coroutine();
+		}
+
+		#endregion
+
+		#region  P4
+		/// <summary>仅作朝向提示；落点由服务端按玩家坐标与前后偏移计算。</summary>
+		private const float P4CreateMonsterOffset = 1f;
+
+		/// <summary>输入 MonsterConfigId 或 MonsterConfigId,阵营Id（阵营省略=与主角相同）。CampB(2)刷前方，其余刷后方。</summary>
+		public static void OnP4CreateMonster(this UIHelpComponent self)
+		{
+			if (!TryParseP4CreateMonsterInput(self.m_inputAll.text, out int monsterConfigId, out int factionId))
+			{
+				return;
+			}
+
+			Scene scene = self.Root().CurrentScene();
+			if (scene == null)
+			{
+				Log.Warning("GM 创建怪物：CurrentScene 为空");
+				return;
+			}
+
+			Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(scene);
+			if (myUnit == null)
+			{
+				Log.Warning("GM 创建怪物：未找到主角单位");
+				return;
+			}
+
+			bool spawnInFront = factionId == (int)CampType.CampB;
+			float3 position = CalcP4SpawnHintPosition(myUnit, spawnInFront);
+			MonsterHelper.GMCreateMonster(self.Root(), position, monsterConfigId, spawnInFront, factionId).Coroutine();
+		}
+
+		private static bool TryParseP4CreateMonsterInput(string raw, out int monsterConfigId, out int factionId)
+		{
+			monsterConfigId = 0;
+			factionId = 0;
+			if (string.IsNullOrWhiteSpace(raw))
+			{
+				Log.Warning("GM 创建怪物：请填写 MonsterConfig Id 或 Id,阵营（如 99999,1）");
+				return false;
+			}
+
+			string val = raw.Trim();
+			int comma = val.IndexOf(',');
+			if (comma >= 0)
+			{
+				if (!int.TryParse(val.Substring(0, comma).Trim(), out monsterConfigId) || monsterConfigId <= 0)
+				{
+					Log.Warning("GM 创建怪物：怪物 Id 须为大于 0 的整数");
+					return false;
+				}
+
+				if (!int.TryParse(val.Substring(comma + 1).Trim(), out factionId) || factionId < 0)
+				{
+					Log.Warning("GM 创建怪物：阵营 Id 须为不小于 0 的整数");
+					return false;
+				}
+
+				return true;
+			}
+
+			if (!int.TryParse(val, out monsterConfigId) || monsterConfigId <= 0)
+			{
+				Log.Warning("GM 创建怪物：怪物 Id 须为大于 0 的整数");
+				return false;
+			}
+
+			return true;
+		}
+
+		private static float3 CalcP4SpawnHintPosition(Unit myUnit, bool spawnInFront)
+		{
+			float3 forward = myUnit.Forward;
+			if (math.lengthsq(forward) < 1e-6f)
+			{
+				forward = new float3(0f, 0f, 1f);
+			}
+			else
+			{
+				forward = math.normalize(new float3(forward.x, 0f, forward.z));
+			}
+
+			return spawnInFront
+				? myUnit.Position + forward * P4CreateMonsterOffset
+				: myUnit.Position - forward * P4CreateMonsterOffset;
 		}
 
 		#endregion

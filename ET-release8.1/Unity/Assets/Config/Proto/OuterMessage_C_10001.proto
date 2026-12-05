@@ -884,6 +884,23 @@ message M2C_GMAddBaseExp // ILocationResponse
 	string Message = 3;
 	int32 LevelsGained = 4;
 }
+// ResponseType M2C_GMCreateMonster
+message C2M_GMCreateMonster // ILocationRequest
+{
+	int32 RpcId = 1;
+	int32 MonsterConfigId = 2;
+	Unity.Mathematics.float3 Position = 3;
+	bool IsHostile = 4;
+	int32 FactionId = 5;// 0=与 GM 玩家同阵营；>0 指定阵营 Id（如 1/2）
+}
+
+message M2C_GMCreateMonster // ILocationResponse
+{
+	int32 RpcId = 1;
+	int32 Error = 2;
+	string Message = 3;
+	int64 UnitId = 4;
+}
 // ResponseType M2C_CommitAttributePoints
 message C2M_CommitAttributePoints // ILocationRequest
 {

@@ -158,8 +158,6 @@ namespace ET.Server
                 return ErrorCode.ERR_CastArgsError;
             }
 
-            int coolDownMs = CastConfigCategory.Instance.Get(castConfigId).CoolDown;
-
             Cast cast = caster.Create(castConfigId,inputUnitId, inputPos, skillConfigId);
             if (cast==null)
             {
@@ -188,7 +186,7 @@ namespace ET.Server
                 return err;
             }
 
-            skillStatus.SetCoolDown(skillConfigId, coolDownMs);
+            ApplySkillCoolDownAfterBehaviorCast(skillStatus, skillConfigId, cast);
             return ErrorCode.ERR_Success;
         }
 
@@ -239,8 +237,6 @@ namespace ET.Server
                     return err;
                 }
             }
-
-            int coolDownMs = CastConfigCategory.Instance.Get(castConfigId).CoolDown;
 
             Cast cast = caster.Create(castConfigId, inputUnitId, inputPos, skillConfigId);
             if (cast == null)
@@ -302,8 +298,21 @@ namespace ET.Server
                 return err;
             }
 
-            skillStatus.SetCoolDown(skillConfigId, coolDownMs);
+            ApplySkillCoolDownAfterBehaviorCast(skillStatus, skillConfigId, cast);
             return ErrorCode.ERR_Success;
+        }
+
+        /// <summary>行为技能释放成功后写入 <see cref="SkillConfig.CoolDown"/>；附属 Cast 不写 CD。</summary>
+        private static void ApplySkillCoolDownAfterBehaviorCast(SkillStatusComponent skillStatus, int skillConfigId, Cast cast)
+        {
+            if (skillStatus == null || skillStatus.IsDisposed || cast == null || cast.IsDisposed
+                || !CastSkillKind.IsBehaviorSkill(cast.Config))
+            {
+                return;
+            }
+
+            int coolDownMs = SkillConfigCategory.Instance.Get(skillConfigId).CoolDown;
+            skillStatus.SetCoolDown(skillConfigId, coolDownMs);
         }
     }
 }

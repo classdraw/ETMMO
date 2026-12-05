@@ -10,7 +10,7 @@ namespace ET
 
         /// <summary>移动 / 寻路 / Stop 等。</summary>
         [StaticField]
-        public static bool MoveEnabled = false;
+        public static bool MoveEnabled=false;
 
         public static void LogBuff(string message)
         {

@@ -258,6 +258,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7544418863144140532}
     m_Modifications:
+    - target: {fileID: 2219292830544548193, guid: c36ff93178e34184a43cadbbcda5f453,
+        type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2219292830548635553, guid: c36ff93178e34184a43cadbbcda5f453,
         type: 3}
       propertyPath: m_Materials.Array.data[0]

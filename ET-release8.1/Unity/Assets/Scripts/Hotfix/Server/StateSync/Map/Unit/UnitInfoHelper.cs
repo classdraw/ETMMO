@@ -62,6 +62,12 @@ namespace ET.Server
                 return;
             }
 
+            // 怪物在刷怪/GM 创建时已 ApplyMapFaction 或 CopyFaction；此处再 Apply 会把同盟怪盖回 CampB(2)
+            if (unit.IsMonster())
+            {
+                return;
+            }
+
             CampHelper.ApplyMapFaction(unit, mapConfigId);
         }
 

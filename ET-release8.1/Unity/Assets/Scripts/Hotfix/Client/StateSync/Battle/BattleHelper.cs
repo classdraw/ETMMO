@@ -5,6 +5,9 @@ namespace ET.Client
 {
     public static class BattleHelper
     {
+        /// <summary>GM 快捷键选目标：平面距离上限（毫米），5 米。</summary>
+        public const int GmCastSelectRadiusMm = 5000;
+
         public static async ETTask GMCastSimple(Scene root, int skillConfigId)
         {
             Unit playerUnit=UnitHelper.GetMyUnitFromClientScene(root);
@@ -78,16 +81,17 @@ namespace ET.Client
             inputPos = playerUnit.Position;
             failReason = null;
 
+            int radiusMm = GmCastSelectRadiusMm;
             switch ((DisplaySelectType)skillConfig.DisplaySelectType)
             {
                 case DisplaySelectType.Self:
                     return true;
                 case DisplaySelectType.FriendlyTarget:
                 {
-                    Unit targetUnit = GetNearestAllyPlayerUnit(playerUnit);
+                    Unit targetUnit = GetNearestAllyBattleUnit(playerUnit, radiusMm);
                     if (targetUnit == null || targetUnit.IsDisposed)
                     {
-                        failReason = "附近没有友方玩家!!!";
+                        failReason = $"5米内没有友军（skillId={skillConfig.Id}）!!!";
                         return false;
                     }
 
@@ -96,10 +100,10 @@ namespace ET.Client
                 }
                 case DisplaySelectType.EnemyTarget:
                 {
-                    Unit targetUnit = GetNearestHostileBattleUnit(playerUnit);
+                    Unit targetUnit = GetNearestHostileBattleUnit(playerUnit, radiusMm);
                     if (targetUnit == null || targetUnit.IsDisposed)
                     {
-                        failReason = "附近没有敌人!!!";
+                        failReason = $"5米内没有敌人（skillId={skillConfig.Id}）!!!";
                         return false;
                     }
 
@@ -109,10 +113,16 @@ namespace ET.Client
                 case DisplaySelectType.All:
                 case DisplaySelectType.CampBranch:
                 {
-                    Unit targetUnit = GetNearestBattleUnit(playerUnit);
+                    // CampBranch 不能把「自己」当友方目标，否则永远走治疗 Cast；先其他友军，再敌人。
+                    Unit targetUnit = GetNearestOtherAllyBattleUnit(playerUnit, radiusMm);
                     if (targetUnit == null || targetUnit.IsDisposed)
                     {
-                        failReason = "附近没有可施法目标!!!";
+                        targetUnit = GetNearestHostileBattleUnit(playerUnit, radiusMm);
+                    }
+
+                    if (targetUnit == null || targetUnit.IsDisposed)
+                    {
+                        failReason = $"5米内没有友军或敌人（skillId={skillConfig.Id}）!!!";
                         return false;
                     }
 
@@ -301,6 +311,21 @@ namespace ET.Client
             }
 
             return sourceUnit;
+        }
+
+        /// <summary>GM：最近友军战斗单位（玩家/同盟怪等）；无其他友军时回退为自己（FriendlyTarget 自用）。</summary>
+        public static Unit GetNearestAllyBattleUnit(Unit sourceUnit, int maxRadiusMm = GmCastSelectRadiusMm)
+        {
+            Unit otherAlly = GetNearestOtherAllyBattleUnit(sourceUnit, maxRadiusMm);
+            return otherAlly ?? sourceUnit;
+        }
+
+        /// <summary>GM：5米内最近的其他友军（不含自己）。CampBranch / All 先选此项。</summary>
+        public static Unit GetNearestOtherAllyBattleUnit(Unit sourceUnit, int maxRadiusMm = GmCastSelectRadiusMm)
+        {
+            return GetNearestUnitWhere(sourceUnit, unit =>
+                    unit.Id != sourceUnit.Id && unit.IsBattleUnit() && CampHelper.IsAlly(sourceUnit, unit),
+                maxRadiusMm);
         }
 
         /// <summary>GM：最近任意战斗单位（不含自己）。All / CampBranch 用。</summary>

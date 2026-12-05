@@ -77,7 +77,7 @@ namespace ET
             SetFactionId(unit, GetFactionId(source));
         }
 
-        private static void SetFactionId(Unit unit, int factionId)
+        public static void SetFactionId(Unit unit, int factionId)
         {
             FactionComponent faction = unit.GetComponent<FactionComponent>() ?? unit.AddComponent<FactionComponent>();
             faction.FactionId = factionId;

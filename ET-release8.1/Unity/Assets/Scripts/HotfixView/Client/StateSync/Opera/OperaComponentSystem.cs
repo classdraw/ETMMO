@@ -45,20 +45,15 @@ namespace ET.Client
                 self.Test2().Coroutine();
             }
 
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                self.Test3().Coroutine();
+            }
+
             if (Input.GetKeyDown(KeyCode.R))
             {
                 BattleHelper.GMSetHPSPFull(self.Root()).Coroutine();
             }
-            /*
-                        if (Input.GetKeyDown(KeyCode.E))
-                        {
-                            self.Test3().Coroutine();
-                        }
-
-                        if (Input.GetKeyDown(KeyCode.Y))
-                        {
-                            self.Test5().Coroutine();
-                        }*/
 
             if (Input.GetKeyDown(KeyCode.T))
             {
@@ -120,20 +115,22 @@ namespace ET.Client
             return Camera.main;
         }
 
-        /// <summary>Q：GM 施法，入参为 <see cref="SkillConfig"/> Id（1 → Cast 66001）。</summary>
+        /// <summary>Q：GM 施法 SkillConfig Id=1。</summary>
         private static async ETTask Test1(this OperaComponent self)
         {
-            await BattleHelper.GMCastSimple(self.Root(), 1); 
-        }
-            
-        private static async ETTask Test2(this OperaComponent self)
-        {
-            await BattleHelper.GMCastSimple(self.Root(), 3);
+            await BattleHelper.GMCastSimple(self.Root(), 1);
         }
 
+        /// <summary>W：GM 施法 SkillConfig Id=2。</summary>
+        private static async ETTask Test2(this OperaComponent self)
+        {
+            await BattleHelper.GMCastSimple(self.Root(), 2);
+        }
+
+        /// <summary>E：GM 施法 SkillConfig Id=3。</summary>
         private static async ETTask Test3(this OperaComponent self)
         {
-            await BattleHelper.GMCastForward(self.Root(), 3, 2.9f);
+            await BattleHelper.GMCastSimple(self.Root(), 3);
         }
 
         /// <summary>GM：SkillConfig → Cast 66004（SelfHit 创建 Bullet 30002）。</summary>

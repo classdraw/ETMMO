@@ -3,4 +3,9 @@
 [22002, {"_t":"EffectConfig","_id":22002,"Type":1,"Title":"受击特效2","Model":"Effect_Hit2","BindBone":0,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":500}],
 [22003, {"_t":"EffectConfig","_id":22003,"Type":1,"Title":"晕眩buff1","Model":"Effect_Buff_Stun1","BindBone":1,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":-1}],
 [22004, {"_t":"EffectConfig","_id":22004,"Type":1,"Title":"升级特效1","Model":"Effect_LevelUp1","BindBone":2,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":800}],
+[22005, {"_t":"EffectConfig","_id":22005,"Type":1,"Title":"圣光印加血子弹","Model":"Effect_Bullet1","BindBone":4,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":-1}],
+[22006, {"_t":"EffectConfig","_id":22006,"Type":1,"Title":"圣光印施法特效","Model":"Effect_GuangQuan1","BindBone":2,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":500}],
+[22007, {"_t":"EffectConfig","_id":22007,"Type":1,"Title":"圣光印加血子弹受击特效","Model":"Effect_BulletHit1","BindBone":0,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":500}],
+[22008, {"_t":"EffectConfig","_id":22008,"Type":1,"Title":"圣光印伤害子弹","Model":"Effect_Bullet2","BindBone":4,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":-1}],
+[22009, {"_t":"EffectConfig","_id":22009,"Type":1,"Title":"圣光印伤害子弹受击特效","Model":"Effect_BulletHit2","BindBone":0,"_Offset":[0.0,0.0,0.0],"_Scale":[1.0,1.0,1.0],"DestroyTime":500}],
 ]}

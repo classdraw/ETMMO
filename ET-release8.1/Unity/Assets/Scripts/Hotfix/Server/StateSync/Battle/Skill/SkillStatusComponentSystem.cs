@@ -68,7 +68,7 @@ namespace ET.Server
             return ErrorCode.ERR_Success;
         }
 
-        /// <summary>写入技能 CD 与 CD 开始时间，行为技能与附属技能均生效。</summary>
+        /// <summary>写入技能 CD 与 CD 开始时间（毫秒取自 SkillConfig.CoolDown）。</summary>
         /// <param name="skillConfigId">SkillConfig.Id。</param>
         public static void SetCoolDown(this SkillStatusComponent self, int skillConfigId, int coolDownMs)
         {

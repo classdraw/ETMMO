@@ -4,7 +4,7 @@ namespace ET.Server
 {
     /// <summary>
     /// 各 Function 实现。skillConfigId 为 SkillConfig.Id，L 为该技能等级。
-    /// 100、101、300 返回 <see cref="ErrorCode"/>；500 返回伤害数值。
+    /// 100、101、300 返回 <see cref="ErrorCode"/>；500、501 返回 HP 变化（由末项 sign 定正负）。
     /// </summary>
     public static class SkillFunctionCode
     {
@@ -169,9 +169,8 @@ namespace ET.Server
         #region Cast里面用到500开始
 
         /// <summary>
-        /// 返回 Atk × (args[3] + args[4] × L)%。
-        /// ActionsConfig的77001的ActionsParam
-        /// ActionsConfig的77002的ActionsParam
+        /// Atk × (args[3] + args[4] × L)%，末尾 sign：-1 扣血，1 加血。缺省 sign=-1。
+        /// 例：0,0,500,130,35,-1
         /// </summary>
         public static int Function500(Unit unit, int skillConfigId, int[] args, int skillConfigLevel = 0)
         {
@@ -181,34 +180,93 @@ namespace ET.Server
                 return 0;
             }
 
+            if (!TryResolveActionsFuncLevel(unit, skillConfigId, skillConfigLevel, out int level))
+            {
+                return 0;
+            }
+
             NumericComponent numeric = unit.GetComponent<NumericComponent>();
             if (numeric == null)
             {
                 return 0;
             }
 
-            int level;
+            int atk = numeric.GetAsInt(NumericType.Atk);
+            int percent = args[3] + args[4] * level;
+            int magnitude = (int)(atk * (percent / 100d));
+            int sign = ResolveHpChangeSign(args, 5, -1);
+            return magnitude * sign;
+        }
+
+        /// <summary>
+        /// MAtk × (args[3] + args[4] × L)% + args[5] × L，末尾 sign：-1 扣血，1 加血。旧表仅 6 项时 sign 默认为 1。
+        /// 圣疗例：6,1,501,70,20,60,1；圣伤例：6,1,501,100,35,0,-1
+        /// </summary>
+        public static int Function501(Unit unit, int skillConfigId, int[] args, int skillConfigLevel = 0)
+        {
+            if (args == null || args.Length < 6)
+            {
+                Log.Warning($"[SkillFunction] Function501 参数不足 skillId={skillConfigId}");
+                return 0;
+            }
+
+            if (!TryResolveActionsFuncLevel(unit, skillConfigId, skillConfigLevel, out int level))
+            {
+                return 0;
+            }
+
+            NumericComponent numeric = unit.GetComponent<NumericComponent>();
+            if (numeric == null)
+            {
+                return 0;
+            }
+
+            int matk = numeric.GetAsInt(NumericType.MAtk);
+            int percent = args[3] + args[4] * level;
+            int flatPerLevel = args[5];
+            int sign = args.Length >= 7 ? ResolveHpChangeSign(args, 6, 1) : 1;
+            int magnitude = (int)(matk * (percent / 100d)) + flatPerLevel * level;
+            return magnitude * sign;
+        }
+
+        #endregion
+
+        /// <summary>伤害 Actions 末尾：1 加血，-1 扣血。</summary>
+        private static int ResolveHpChangeSign(int[] args, int signIndex, int defaultSign)
+        {
+            if (args == null || args.Length <= signIndex)
+            {
+                return defaultSign;
+            }
+
+            int sign = args[signIndex];
+            if (sign == 1 || sign == -1)
+            {
+                return sign;
+            }
+
+            Log.Warning($"[SkillFunction] sign 须为 1 或 -1，index={signIndex} got={sign}，用默认 {defaultSign}");
+            return defaultSign;
+        }
+
+        private static bool TryResolveActionsFuncLevel(Unit unit, int skillConfigId, int skillConfigLevel, out int level)
+        {
             if (skillConfigLevel >= SkillStatusComponentSystem.DefaultSkillLevel)
             {
                 level = skillConfigLevel;
+                return true;
             }
-            else
+
+            SkillStatusComponent skillStatus = unit.GetComponent<SkillStatusComponent>();
+            if (skillStatus == null || skillStatus.IsDisposed)
             {
-                SkillStatusComponent skillStatus = unit.GetComponent<SkillStatusComponent>();
-                if (skillStatus == null || skillStatus.IsDisposed)
-                {
-                    return 0;
-                }
-
-                level = ResolveSkillConfigLevel(skillStatus, skillConfigId, skillConfigLevel);
+                level = 0;
+                return false;
             }
-            int atk = numeric.GetAsInt(NumericType.Atk);
-            int percent = args[3] + args[4] * level;
-            return (int)(atk * (percent / 100d)) * -1;
+
+            level = ResolveSkillConfigLevel(skillStatus, skillConfigId, skillConfigLevel);
+            return true;
         }
-
-
-        #endregion
 
         private static int ResolveSkillConfigLevel(SkillStatusComponent skillStatus, int skillConfigId, int skillConfigLevel)
         {

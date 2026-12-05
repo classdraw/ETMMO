@@ -34,6 +34,7 @@ namespace ET.Client
 		public Button m_btnP3addItem;
 		public Button m_btnP3removeItem;
 		public GameObject m_goP4;
+		public Button m_btnP4CreateMonster;
 		public Button m_btnGM;
 		
 		public List<GameObject> m_GOs = new List<GameObject>();

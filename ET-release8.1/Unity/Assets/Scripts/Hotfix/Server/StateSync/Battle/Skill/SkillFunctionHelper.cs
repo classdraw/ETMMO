@@ -168,6 +168,8 @@ namespace ET.Server
             {
                 case 500:
                     return SkillFunctionCode.Function500(unit, skillConfigId, args, skillConfigLevel);
+                case 501:
+                    return SkillFunctionCode.Function501(unit, skillConfigId, args, skillConfigLevel);
                 default:
                     Log.Error($"[SkillFunction] Evaluate 未实现: key={key}");
                     return defaultError;

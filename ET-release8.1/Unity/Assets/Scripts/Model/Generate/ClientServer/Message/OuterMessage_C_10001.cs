@@ -3340,7 +3340,7 @@ namespace ET
         }
 
         /// <summary>
-        /// 技能配表
+        /// SkillConfig.Id
         /// </summary>
         [MemoryPackOrder(0)]
         public List<int> SkillConfigIds { get; set; } = new();
@@ -3975,6 +3975,88 @@ namespace ET
     }
 
     [MemoryPackable]
+    [Message(OuterMessage.C2M_GMCreateMonster)]
+    [ResponseType(nameof(M2C_GMCreateMonster))]
+    public partial class C2M_GMCreateMonster : MessageObject, ILocationRequest
+    {
+        public static C2M_GMCreateMonster Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(C2M_GMCreateMonster), isFromPool) as C2M_GMCreateMonster;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int MonsterConfigId { get; set; }
+
+        [MemoryPackOrder(2)]
+        public Unity.Mathematics.float3 Position { get; set; }
+
+        [MemoryPackOrder(3)]
+        public bool IsHostile { get; set; }
+
+        /// <summary>
+        /// 0=与 GM 玩家同阵营；>0 指定阵营 Id（如 1/2）
+        /// </summary>
+        [MemoryPackOrder(4)]
+        public int FactionId { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.MonsterConfigId = default;
+            this.Position = default;
+            this.IsHostile = default;
+            this.FactionId = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
+    [MemoryPackable]
+    [Message(OuterMessage.M2C_GMCreateMonster)]
+    public partial class M2C_GMCreateMonster : MessageObject, ILocationResponse
+    {
+        public static M2C_GMCreateMonster Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(M2C_GMCreateMonster), isFromPool) as M2C_GMCreateMonster;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int Error { get; set; }
+
+        [MemoryPackOrder(2)]
+        public string Message { get; set; }
+
+        [MemoryPackOrder(3)]
+        public long UnitId { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.Error = default;
+            this.Message = default;
+            this.UnitId = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
+    [MemoryPackable]
     [Message(OuterMessage.C2M_CommitAttributePoints)]
     [ResponseType(nameof(M2C_CommitAttributePoints))]
     public partial class C2M_CommitAttributePoints : MessageObject, ILocationRequest
@@ -4173,7 +4255,9 @@ namespace ET
         public const ushort M2C_GMLevelUp = 10110;
         public const ushort C2M_GMAddBaseExp = 10111;
         public const ushort M2C_GMAddBaseExp = 10112;
-        public const ushort C2M_CommitAttributePoints = 10113;
-        public const ushort M2C_CommitAttributePoints = 10114;
+        public const ushort C2M_GMCreateMonster = 10113;
+        public const ushort M2C_GMCreateMonster = 10114;
+        public const ushort C2M_CommitAttributePoints = 10115;
+        public const ushort M2C_CommitAttributePoints = 10116;
     }
 }

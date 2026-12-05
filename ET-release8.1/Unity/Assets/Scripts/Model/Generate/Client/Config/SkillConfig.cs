@@ -78,6 +78,8 @@ namespace ET
 		}
 		/// <summary>名字</summary>
 		public string Title { get; set; }
+		/// <summary>技能冷却</summary>
+		public int CoolDown { get; set; }
 		/// <summary>最大等级</summary>
 		public int MaxLevel { get; set; }
 		/// <summary>释放属性Check</summary>

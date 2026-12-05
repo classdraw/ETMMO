@@ -131,7 +131,7 @@ namespace ET
     }
 
     /// <summary>
-    /// 伤害 ActionsParam[1]。ActionsParam[0] 属性，ActionsParam[2] Func 编号，其后参数一并传入 Function。
+    /// 伤害 ActionsParam[1]。ActionsParam[0] 属性，ActionsParam[2] Func 编号，其后为公式参数；500 末项 sign，501 为 每级固加 + 末项 sign。
     /// </summary>
     public enum DamageAttackType : byte
     {
