@@ -10,12 +10,19 @@ namespace ET.Client
         [EntitySystem]
         private static void Awake(this OperaComponent self)
         {
-            self.mapMask = LayerMask.GetMask("Ground");
+            self.mapMask = LayerMask.GetMask(PickLogicColliderHelper.GroundLayerName);
+            self.roleMask = LayerMask.GetMask(PickLogicColliderHelper.RoleLayerName);
+            PickLogicColliderHelper.ConfigurePickOnlyPhysicsLayers();
         }
 
         [EntitySystem]
         private static void Update(this OperaComponent self)
         {
+            if (Input.GetMouseButtonDown(0))
+            {
+                self.HandleLeftClick();
+            }
+
             if (Input.GetMouseButtonDown(1))
             {
                 if (!self.TryGetClickWorldPosition(out Vector3 clickPosition))
@@ -70,8 +77,150 @@ namespace ET.Client
                 c2MTransferMap.MapFiberId = 0;//去指定分区地图用到
                 self.Root().GetComponent<ClientSenderComponent>().Call(c2MTransferMap).Coroutine();
             }
+
+            self.ClearTargetIfUnavailable();
         }
         
+        /// <summary>设置点选目标（可为自身）；无效 Id 或单位不存在时不改变当前目标。</summary>
+        public static bool SetTargetUnit(this OperaComponent self, long unitId)
+        {
+            Scene scene = self.ResolveOperaScene();
+            if (scene == null)
+            {
+                return false;
+            }
+
+            if (unitId != 0)
+            {
+                Unit unit = scene.GetComponent<UnitComponent>()?.Get(unitId);
+                if (unit == null || unit.IsDisposed)
+                {
+                    return false;
+                }
+            }
+
+            self.TargetUnitId = unitId;
+            UIMainTargetHelper.RefreshTargetFrame(scene);
+            return true;
+        }
+
+        /// <summary>目标死亡、离屏或已离开 AOI 移除时清空选中。</summary>
+        public static void ClearTargetIfUnavailable(this OperaComponent self)
+        {
+            if (self.TargetUnitId == 0)
+            {
+                return;
+            }
+
+            Scene scene = self.Scene();
+            Unit target = scene?.GetComponent<UnitComponent>()?.Get(self.TargetUnitId);
+            if (UIMainTargetHelper.IsTargetAvailable(target))
+            {
+                return;
+            }
+
+            self.SetTargetUnit(0);
+        }
+
+        private static Scene ResolveOperaScene(this OperaComponent self)
+        {
+            return self.Scene() ?? self.Root().CurrentScene();
+        }
+
+        /// <summary>左键：仅处理 Role / Ground 射线命中（最近优先）。</summary>
+        private static void HandleLeftClick(this OperaComponent self)
+        {
+            Camera camera = self.GetPlayCamera();
+            if (camera == null)
+            {
+                return;
+            }
+
+            Ray ray = camera.ScreenPointToRay(Input.mousePosition);
+            int pickMask = self.roleMask | self.mapMask;
+            RaycastHit[] hits = Physics.RaycastAll(ray, 1000f, pickMask, QueryTriggerInteraction.Collide);
+            if (hits.Length > 1)
+            {
+                System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            }
+
+            foreach (RaycastHit hit in hits)
+            {
+                int layerMask = 1 << hit.collider.gameObject.layer;
+                if ((layerMask & self.roleMask) != 0)
+                {
+                    if (!PickIdentity.TryGet(hit.collider.gameObject, out PickIdentity identity))
+                    {
+                        continue;
+                    }
+
+                    if (!self.TryResolvePickUnit(hit.collider.gameObject, identity, out Unit pickUnit))
+                    {
+                        Log.Warning($"[Pick] 命中 Role 但无法解析 Unit, collider={hit.collider.name}, unitId={identity.unitId}");
+                        continue;
+                    }
+
+                    if (self.SetTargetUnit(pickUnit.Id))
+                    {
+                        Log.Info($"[Pick] collider={hit.collider.name}, identityRoot={identity.gameObject.name}\n{identity.FormatDetails()}");
+                    }
+
+                    return;
+                }
+
+                if ((layerMask & self.mapMask) != 0)
+                {
+                    self.SetTargetUnit(0);
+                    return;
+                }
+            }
+        }
+
+        /// <summary>identity.unitId 失效时，用命中 Collider 所属单位视图反查 Unit（点自己/子网格）。</summary>
+        private static bool TryResolvePickUnit(this OperaComponent self, GameObject hitObject, PickIdentity identity, out Unit unit)
+        {
+            unit = null;
+            Scene scene = self.ResolveOperaScene();
+            UnitComponent unitComponent = scene?.GetComponent<UnitComponent>();
+            if (unitComponent == null || hitObject == null)
+            {
+                return false;
+            }
+
+            if (identity != null && identity.HasUnitId)
+            {
+                unit = unitComponent.Get(identity.unitId);
+                if (unit != null && !unit.IsDisposed)
+                {
+                    return true;
+                }
+            }
+
+            foreach (Entity child in unitComponent.Children.Values)
+            {
+                if (child is not Unit candidate || candidate.IsDisposed)
+                {
+                    continue;
+                }
+
+                GameObjectComponent view = candidate.GetComponent<GameObjectComponent>();
+                if (view?.GameObject == null)
+                {
+                    continue;
+                }
+
+                Transform hitTransform = hitObject.transform;
+                if (hitTransform == view.GameObject.transform || hitTransform.IsChildOf(view.GameObject.transform))
+                {
+                    unit = candidate;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>右键寻路落点：仅 Ground 层 Collider。</summary>
         private static bool TryGetClickWorldPosition(this OperaComponent self, out Vector3 clickPosition)
         {
             clickPosition = Vector3.zero;
@@ -82,22 +231,13 @@ namespace ET.Client
             }
 
             Ray ray = camera.ScreenPointToRay(Input.mousePosition);
-            if (Physics.Raycast(ray, out RaycastHit hit, 1000, self.mapMask))
+            if (Physics.Raycast(ray, out RaycastHit hit, 1000f, self.mapMask, QueryTriggerInteraction.Collide))
             {
                 clickPosition = hit.point;
                 return true;
             }
 
-            Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(self.Root().CurrentScene());
-            float groundY = myUnit != null ? myUnit.Position.y : 0f;
-            Plane xzPlane = new Plane(Vector3.up, new Vector3(0f, groundY, 0f));
-            if (!xzPlane.Raycast(ray, out float enter))
-            {
-                return false;
-            }
-
-            clickPosition = ray.GetPoint(enter);
-            return true;
+            return false;
         }
 
         private static Camera GetPlayCamera(this OperaComponent self)

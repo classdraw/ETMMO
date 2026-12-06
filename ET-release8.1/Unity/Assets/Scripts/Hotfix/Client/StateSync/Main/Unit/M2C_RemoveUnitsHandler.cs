@@ -10,9 +10,15 @@
 			{
 				return;
 			}
+			Scene currentScene = root.CurrentScene();
 			foreach (long unitId in message.Units)
 			{
 				unitComponent.Remove(unitId);
+			}
+
+			if (currentScene != null)
+			{
+				EventSystem.Instance.Publish(currentScene, new AfterUnitsRemovedFromScene());
 			}
 
 			await ETTask.CompletedTask;

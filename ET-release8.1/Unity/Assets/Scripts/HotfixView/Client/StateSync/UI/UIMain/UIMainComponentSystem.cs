@@ -9,6 +9,7 @@ namespace ET.Client
     [EntitySystemOf(typeof(UIMainComponent))]
     [FriendOf(typeof(UIMainComponent))]
     [FriendOf(typeof(CameraPlayComponent))]
+    [FriendOf(typeof(OperaComponent))]
     public static partial class UIMainComponentSystem
     {
         private const float JoystickMoveDistance = 2.5f;
@@ -28,16 +29,17 @@ namespace ET.Client
             self.m_textPlayerName = m_bindComponent.GetComponent<Text>(2);
             self.m_textLevelText = m_bindComponent.GetComponent<Text>(3);
             self.m_goTargetFrame = m_bindComponent.GetGameObject(4);
-            self.m_sliderTargetHP = m_bindComponent.GetComponent<Slider>(5);
-            self.m_textTargetName = m_bindComponent.GetComponent<Text>(6);
-            self.m_sliderExp = m_bindComponent.GetComponent<Slider>(7);
-            self.m_sliderHP = m_bindComponent.GetComponent<Slider>(8);
-            self.m_sliderMP = m_bindComponent.GetComponent<Slider>(9);
-            self.m_btnBag = m_bindComponent.GetComponent<Button>(10);
+            self.m_sliderSelfTargetHP = m_bindComponent.GetComponent<Slider>(5);
+            self.m_sliderOtherTargetHP = m_bindComponent.GetComponent<Slider>(6);
+            self.m_textTargetName = m_bindComponent.GetComponent<Text>(7);
+            self.m_sliderExp = m_bindComponent.GetComponent<Slider>(8);
+            self.m_sliderHP = m_bindComponent.GetComponent<Slider>(9);
+            self.m_sliderMP = m_bindComponent.GetComponent<Slider>(10);
+            self.m_btnBag = m_bindComponent.GetComponent<Button>(11);
             self.m_btnBag.onClick.AddListener(() => { self.OnBag(); });
-            self.m_btnEquipment = m_bindComponent.GetComponent<Button>(11);
+            self.m_btnEquipment = m_bindComponent.GetComponent<Button>(12);
             self.m_btnEquipment.onClick.AddListener(() => { self.OnEquipment(); });
-            self.m_btnSkill = m_bindComponent.GetComponent<Button>(12);
+            self.m_btnSkill = m_bindComponent.GetComponent<Button>(13);
             self.m_btnSkill.onClick.AddListener(() => { self.OnSkill(); });
             
             self.m_joystick = self.GetParent<UI>().GameObject.GetComponentInChildren<JoystickCtrl>(true);
@@ -51,6 +53,7 @@ namespace ET.Client
             self.m_joystick.SetValueChangeAction(value => { self.OnJoystickValueChanged(value); });
             self.m_joystick.SetPointerUpAction(value => { self.OnJoystickPointerUp(value); });
 
+            self.SetTargetFrameVisible(false);
             self.RefreshHpAndSp();
         }
         
@@ -128,6 +131,95 @@ namespace ET.Client
         }
 
         public static void RefreshHpMpSlider(this UIMainComponent self) => self.RefreshHpAndSp();
+
+        /// <summary>根据 OperaComponent 当前目标刷新目标框；无目标或单位失效时隐藏。</summary>
+        public static void RefreshTargetFrame(this UIMainComponent self)
+        {
+            if (self == null || self.IsDisposed)
+            {
+                return;
+            }
+
+            Scene currentScene = self.Root().CurrentScene();
+            if (currentScene == null)
+            {
+                self.SetTargetFrameVisible(false);
+                return;
+            }
+
+            OperaComponent opera = currentScene.GetComponent<OperaComponent>();
+            if (opera == null || opera.TargetUnitId == 0)
+            {
+                self.SetTargetFrameVisible(false);
+                return;
+            }
+
+            Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(currentScene);
+            if (myUnit == null || myUnit.IsDisposed)
+            {
+                self.SetTargetFrameVisible(false);
+                return;
+            }
+
+            Unit target = currentScene.GetComponent<UnitComponent>()?.Get(opera.TargetUnitId);
+            if (!UIMainTargetHelper.IsTargetAvailable(target))
+            {
+                opera.TargetUnitId = 0;
+                self.SetTargetFrameVisible(false);
+                return;
+            }
+
+            NumericComponent numericComponent = target.GetComponent<NumericComponent>();
+            long hp = numericComponent[NumericType.Hp];
+
+            long maxHp = GetDisplayMax(numericComponent, NumericType.MaxHp, NumericType.MaxHpBase, hp);
+            float hpRatio = maxHp > 0 ? hp / (float)maxHp : 0f;
+            bool showSelfHpBar = !CampHelper.IsHostile(myUnit, target);
+
+            self.SetTargetFrameVisible(true);
+            if (self.m_textTargetName != null)
+            {
+                self.m_textTargetName.text = target.Name ?? string.Empty;
+            }
+
+            self.ApplyTargetHpBar(showSelfHpBar, hpRatio);
+        }
+
+        /// <summary>友军/自身用 Self 条，敌人用 Other 条，同时只显示其一。</summary>
+        private static void ApplyTargetHpBar(this UIMainComponent self, bool showSelfHpBar, float hpRatio)
+        {
+            if (self.m_sliderSelfTargetHP != null)
+            {
+                self.m_sliderSelfTargetHP.gameObject.SetActive(showSelfHpBar);
+                if (showSelfHpBar)
+                {
+                    SetRatioSlider(self.m_sliderSelfTargetHP, hpRatio);
+                }
+            }
+
+            if (self.m_sliderOtherTargetHP != null)
+            {
+                bool showOther = !showSelfHpBar;
+                self.m_sliderOtherTargetHP.gameObject.SetActive(showOther);
+                if (showOther)
+                {
+                    SetRatioSlider(self.m_sliderOtherTargetHP, hpRatio);
+                }
+            }
+        }
+
+        private static void SetTargetFrameVisible(this UIMainComponent self, bool visible)
+        {
+            if (self.m_goTargetFrame != null)
+            {
+                self.m_goTargetFrame.SetActive(visible);
+            }
+
+            if (self.m_textTargetName != null)
+            {
+                self.m_textTargetName.gameObject.SetActive(visible);
+            }
+        }
 
         private static void ApplyHpAndSpToSliders(UIMainComponent self, long hp, long sp, long maxHp, long maxSp)
         {

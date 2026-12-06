@@ -68,6 +68,7 @@ namespace ET.Client
             go.transform.position = unit.Position;
             go.transform.rotation = unit.Rotation;
             unit.AddComponent<GameObjectComponent>().GameObject = go;
+            BindPickIdentity(unit, go);
             await ETTask.CompletedTask;
         }
 
@@ -248,6 +249,72 @@ namespace ET.Client
 
             unit.AddComponent<MountComponent>();
             unit.AddComponent<UnitTopUIComponent>();
+            BindPickIdentity(unit, go);
+        }
+
+        private static void BindPickIdentity(Unit unit, GameObject go)
+        {
+            PickLogicColliderHelper.ApplyUnitPickColliders(go);
+            PickIdentity pick = go.GetComponent<PickIdentity>();
+            if (pick == null)
+            {
+                pick = go.AddComponent<PickIdentity>();
+            }
+
+            pick.BindRuntime(
+                unit.Id,
+                (byte)unit.Type(),
+                unit.ConfigId,
+                unit.TableConfigId,
+                unit.Race,
+                unit.Gender,
+                unit.TeamId,
+                unit.OwnerId,
+                ResolvePickDisplayName(unit));
+        }
+
+        private static string ResolvePickDisplayName(Unit unit)
+        {
+            if (!string.IsNullOrEmpty(unit.Name))
+            {
+                return unit.Name;
+            }
+
+            switch (unit.Type())
+            {
+                case UnitType.Monster:
+                {
+                    if (unit.TableConfigId > 0 && MonsterConfigCategory.Instance.Contain(unit.TableConfigId))
+                    {
+                        MonsterConfig monsterConfig = MonsterConfigCategory.Instance.Get(unit.TableConfigId);
+                        if (!string.IsNullOrEmpty(monsterConfig.Model))
+                        {
+                            return monsterConfig.Model;
+                        }
+                    }
+
+                    return "Monster";
+                }
+                case UnitType.Robot:
+                    return "Robot";
+                case UnitType.Player:
+                    return "Player";
+                case UnitType.Bullet:
+                {
+                    if (unit.TableConfigId > 0 && BulletConfigCategory.Instance.Contain(unit.TableConfigId))
+                    {
+                        BulletConfig bulletConfig = BulletConfigCategory.Instance.Get(unit.TableConfigId);
+                        if (!string.IsNullOrEmpty(bulletConfig.Model))
+                        {
+                            return bulletConfig.Model;
+                        }
+                    }
+
+                    return "Bullet";
+                }
+                default:
+                    return unit.Type().ToString();
+            }
         }
     }
 }

@@ -17,7 +17,8 @@ namespace ET.Client
 		public Text m_textPlayerName;
 		public Text m_textLevelText;
 		public GameObject m_goTargetFrame;
-		public Slider m_sliderTargetHP;
+		public Slider m_sliderSelfTargetHP;
+		public Slider m_sliderOtherTargetHP;
 		public Text m_textTargetName;
 		public Slider m_sliderExp;
 		public Slider m_sliderHP;
@@ -43,16 +44,17 @@ namespace ET.Client
 			self.m_textPlayerName = m_bindComponent.GetComponent<Text>(2);
 			self.m_textLevelText = m_bindComponent.GetComponent<Text>(3);
 			self.m_goTargetFrame = m_bindComponent.GetGameObject(4);
-			self.m_sliderTargetHP = m_bindComponent.GetComponent<Slider>(5);
-			self.m_textTargetName = m_bindComponent.GetComponent<Text>(6);
-			self.m_sliderExp = m_bindComponent.GetComponent<Slider>(7);
-			self.m_sliderHP = m_bindComponent.GetComponent<Slider>(8);
-			self.m_sliderMP = m_bindComponent.GetComponent<Slider>(9);
-			self.m_btnBag = m_bindComponent.GetComponent<Button>(10);
+			self.m_sliderSelfTargetHP = m_bindComponent.GetComponent<Slider>(5);
+			self.m_sliderOtherTargetHP = m_bindComponent.GetComponent<Slider>(6);
+			self.m_textTargetName = m_bindComponent.GetComponent<Text>(7);
+			self.m_sliderExp = m_bindComponent.GetComponent<Slider>(8);
+			self.m_sliderHP = m_bindComponent.GetComponent<Slider>(9);
+			self.m_sliderMP = m_bindComponent.GetComponent<Slider>(10);
+			self.m_btnBag = m_bindComponent.GetComponent<Button>(11);
 			self.m_btnBag.onClick.AddListener(() => { self.OnBag(); });
-			self.m_btnEquipment = m_bindComponent.GetComponent<Button>(11);
+			self.m_btnEquipment = m_bindComponent.GetComponent<Button>(12);
 			self.m_btnEquipment.onClick.AddListener(() => { self.OnEquipment(); });
-			self.m_btnSkill = m_bindComponent.GetComponent<Button>(12);
+			self.m_btnSkill = m_bindComponent.GetComponent<Button>(13);
 			self.m_btnSkill.onClick.AddListener(() => { self.OnSkill(); });
 		}
 
