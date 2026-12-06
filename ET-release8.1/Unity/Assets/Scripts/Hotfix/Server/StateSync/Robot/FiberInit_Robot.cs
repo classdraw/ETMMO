@@ -4,6 +4,7 @@ namespace ET.Server
     /// Process=2 压测纤程：Run 3 在此纤程控制台执行，需 MessageSender 跨进程 Call MapManager。
     /// </summary>
     [Invoke((long)SceneType.Robot)]
+    [FriendOfAttribute(typeof(ET.ModeContex))]
     public class FiberInit_Robot : AInvokeHandler<FiberInit, ETTask>
     {
         public override async ETTask Handle(FiberInit fiberInit)

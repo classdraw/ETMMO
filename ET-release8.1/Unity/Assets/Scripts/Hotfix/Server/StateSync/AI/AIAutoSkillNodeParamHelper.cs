@@ -1,10 +1,10 @@
 namespace ET.Server
 {
-    /// <summary>
-    /// AI_AutoSkill NodeParams（SkillConfig.Id + 等级）：
-    /// Excel 填 <c>1,1;2,1</c>（分号分隔不同技能，逗号为技能Id与等级），导表后为 <c>[1,1,2,1]</c>。
-    /// 兼容旧表仅填 CastConfigId（如单个 66002，非成对技能格式）。
-    /// </summary>
+    [FriendOfAttribute(typeof(ET.AIComponent))]    /// <summary>
+                                                   /// AI_AutoSkill NodeParams（SkillConfig.Id + 等级）：
+                                                   /// Excel 填 <c>1,1;2,1</c>（分号分隔不同技能，逗号为技能Id与等级），导表后为 <c>[1,1,2,1]</c>。
+                                                   /// 兼容旧表仅填 CastConfigId（如单个 66002，非成对技能格式）。
+                                                   /// </summary>
     public static class AIAutoSkillNodeParamHelper
     {
         public static bool IsSkillPairFormat(int[] nodeParams)

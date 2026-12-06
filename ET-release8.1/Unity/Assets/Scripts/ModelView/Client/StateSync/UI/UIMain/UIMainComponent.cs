@@ -2,7 +2,6 @@ using ET;
 using UnityEngine;
 using UnityEngine.UI;
 using XEngine.UI;
-using TMPro;
 
 namespace ET.Client
 {
@@ -11,6 +10,11 @@ namespace ET.Client
     {
         public Slider m_sliderHeadHP;
         public Slider m_sliderHeadMP;
+        public Text m_textPlayerName;
+        public Text m_textLevelText;
+        public GameObject m_goTargetFrame;
+        public Slider m_sliderTargetHP;
+        public Text m_textTargetName;
         public Slider m_sliderExp;
         public Slider m_sliderHP;
         public Slider m_sliderMP;

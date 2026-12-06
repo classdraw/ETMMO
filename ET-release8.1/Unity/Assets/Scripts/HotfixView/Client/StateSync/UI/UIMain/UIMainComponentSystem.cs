@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using XEngine.UI;
 
-
 namespace ET.Client
 {
     [EntitySystemOf(typeof(UIMainComponent))]
@@ -26,16 +25,21 @@ namespace ET.Client
             UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
             self.m_sliderHeadHP = m_bindComponent.GetComponent<Slider>(0);
             self.m_sliderHeadMP = m_bindComponent.GetComponent<Slider>(1);
-            self.m_sliderExp = m_bindComponent.GetComponent<Slider>(2);
-            self.m_sliderHP = m_bindComponent.GetComponent<Slider>(3);
-            self.m_sliderMP = m_bindComponent.GetComponent<Slider>(4);
-            self.m_btnBag = m_bindComponent.GetComponent<Button>(5);
+            self.m_textPlayerName = m_bindComponent.GetComponent<Text>(2);
+            self.m_textLevelText = m_bindComponent.GetComponent<Text>(3);
+            self.m_goTargetFrame = m_bindComponent.GetGameObject(4);
+            self.m_sliderTargetHP = m_bindComponent.GetComponent<Slider>(5);
+            self.m_textTargetName = m_bindComponent.GetComponent<Text>(6);
+            self.m_sliderExp = m_bindComponent.GetComponent<Slider>(7);
+            self.m_sliderHP = m_bindComponent.GetComponent<Slider>(8);
+            self.m_sliderMP = m_bindComponent.GetComponent<Slider>(9);
+            self.m_btnBag = m_bindComponent.GetComponent<Button>(10);
             self.m_btnBag.onClick.AddListener(() => { self.OnBag(); });
-            self.m_btnEquipment = m_bindComponent.GetComponent<Button>(6);
+            self.m_btnEquipment = m_bindComponent.GetComponent<Button>(11);
             self.m_btnEquipment.onClick.AddListener(() => { self.OnEquipment(); });
-            self.m_btnSkill = m_bindComponent.GetComponent<Button>(7);
+            self.m_btnSkill = m_bindComponent.GetComponent<Button>(12);
             self.m_btnSkill.onClick.AddListener(() => { self.OnSkill(); });
-
+            
             self.m_joystick = self.GetParent<UI>().GameObject.GetComponentInChildren<JoystickCtrl>(true);
             if (self.m_joystick == null)
             {
@@ -96,8 +100,31 @@ namespace ET.Client
             long maxSp = GetDisplayMax(numericComponent, NumericType.MaxSp, NumericType.MaxSpBase, sp);
             int level = numericComponent.GetAsInt(NumericType.Level);
             long exp = numericComponent[NumericType.EXP];
+            ApplyPlayName(self, myUnit);
+            ApplyLevelText(self, level);
             ApplyHpAndSpToSliders(self, hp, sp, maxHp, maxSp);
             ApplyExpToSlider(self, level, exp);
+        }
+
+        private static void ApplyPlayName(UIMainComponent self, Unit myUnit)
+        {
+            if (self.m_textPlayerName == null || myUnit == null || myUnit.IsDisposed)
+            {
+                return;
+            }
+
+            // 主界面固定显示角色名，不受 GM「头顶显示阵营」调试开关影响
+            self.m_textPlayerName.text = myUnit.Name ?? string.Empty;
+        }
+
+        private static void ApplyLevelText(UIMainComponent self, int level)
+        {
+            if (self.m_textLevelText == null)
+            {
+                return;
+            }
+
+            self.m_textLevelText.text = level.ToString();
         }
 
         public static void RefreshHpMpSlider(this UIMainComponent self) => self.RefreshHpAndSp();
