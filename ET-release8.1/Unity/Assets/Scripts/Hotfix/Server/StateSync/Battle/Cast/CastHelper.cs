@@ -176,13 +176,51 @@ namespace ET.Server
                 cast.Targets.AddRange(targets);
             }
 
-            if (needStop)
+            SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+            int skillLevel = skillStatus.GetSkillLevel(skillConfigId);
+            if (SkillFunctionHelper.IsFuncConfigured(skillConfig.CheckFunc))
             {
-                caster.Stop(1);
+                err = SkillFunctionHelper.ValidateCheckFunc(caster, skillConfigId, skillConfig.CheckFunc);
+                if (err != ErrorCode.ERR_Success)
+                {
+                    cast.Dispose();
+                    return err;
+                }
             }
-            err = cast.Cast();
+
+            err = cast.RefreshTargets();
             if (err != ErrorCode.ERR_Success)
             {
+                cast.Dispose();
+                return err;
+            }
+
+            if (SkillFunctionHelper.IsFuncConfigured(skillConfig.ConsumeFunc))
+            {
+                err = SkillFunctionHelper.ValidateConsumeFunc(caster, skillConfigId, skillConfig.ConsumeFunc, skillLevel);
+                if (err != ErrorCode.ERR_Success)
+                {
+                    cast.Dispose();
+                    return err;
+                }
+
+                err = SkillFunctionHelper.ApplyConsumeFunc(caster, skillConfigId, skillConfig.ConsumeFunc, skillLevel);
+                if (err != ErrorCode.ERR_Success)
+                {
+                    cast.Dispose();
+                    return err;
+                }
+            }
+
+            if (needStop)
+            {
+                caster.Stop(MoveStopError.CastOrClientStop);
+            }
+
+            err = cast.Cast(refreshTargets: false);
+            if (err != ErrorCode.ERR_Success)
+            {
+                cast.Dispose();
                 return err;
             }
 
@@ -287,7 +325,7 @@ namespace ET.Server
 
             if (needStop)
             {
-                caster.Stop(1);
+                caster.Stop(MoveStopError.CastOrClientStop);
             }
 
             err = cast.Cast(refreshTargets: false);

@@ -24,7 +24,7 @@ namespace ET.Server
                 float3 pos = RobotSpawnHelper.RandomPositionAround(
                     request.BaseX, request.BaseY, request.BaseZ, request.RadiusMm);
                 string name = $"Robot_{spawned + 1}";
-                int aiConfigId = request.MonsterConfigId > 0 ? request.MonsterConfigId : RobotUnitHelper.RunCase3AiConfigId;
+                int aiConfigId = request.MonsterConfigId > 0 ? request.MonsterConfigId : RobotUnitHelper.PressureAiConfigId;
                 Unit unit = monsterMap.CreatePressureRobotAt(pos, aiConfigId, name);
                 if (unit != null)
                 {

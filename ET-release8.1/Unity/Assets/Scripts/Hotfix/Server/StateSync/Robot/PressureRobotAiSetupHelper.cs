@@ -5,7 +5,7 @@ namespace ET.Server
     /// <summary>
     /// 压测机器人：与怪物共用 AI 管线（Unit 上挂 AIComponent + AIConfig 多节点）。
     /// </summary>
-    [FriendOfAttribute(typeof(ET.XunLuoPathComponent))]    
+    [FriendOf(typeof(MonsterPatrolComponent))]
     public static class PressureRobotAiSetupHelper
     {
         public static void Setup(Unit unit, int aiConfigId, float3 patrolCenter)
@@ -27,13 +27,16 @@ namespace ET.Server
                 switch (node.Name)
                 {
                     case "AI_XunLuo":
-                        InitXunLuoPath(unit, patrolCenter);
+                    case "AI_Monster_XunLuo":
+                        InitRobotPatrol(unit, patrolCenter, node);
                         break;
                     case "AI_AutoSkill":
                         if (unit.GetComponent<AutoSkillComponent>() == null)
                         {
                             unit.AddComponent<AutoSkillComponent>();
                         }
+
+                        AIAutoSkillNodeParamHelper.ApplySkillLevels(unit, node.NodeParams);
                         break;
                 }
             }
@@ -42,22 +45,19 @@ namespace ET.Server
             Log.Console($"[Robot] 挂载 AIComponent aiConfigId={aiConfigId} unit={unit.Id} nodes={AIConfigCategory.Instance.GetAI(aiConfigId).Count}");
         }
 
-        private static void InitXunLuoPath(Unit unit, float3 center)
+        private static void InitRobotPatrol(Unit unit, float3 center, AIConfig node)
         {
-            XunLuoPathComponent path = unit.GetComponent<XunLuoPathComponent>() ?? unit.AddComponent<XunLuoPathComponent>();
-            int length = RandomGenerator.RandomNumber(5, 10);
-            path.path = new float3[length];
-            for (int i = 0; i < length; i++)
+            if (!MonsterPatrolNodeParamHelper.HasPatrolParams(node.NodeParams))
             {
-                path.path[i] = center + new float3(
-                    RandomGenerator.RandomNumber(-300, 300) / 100f,
-                    0,
-                    RandomGenerator.RandomNumber(-300, 300) / 100f);
+                Log.Error(
+                    $"[Robot] 巡逻节点 {node.Name} 须配置 NodeParams（A,B,C[,D,E,F,G]），与 AI_Monster_XunLuo 相同；unit={unit.Id} aiNode={node.Id}");
+                return;
             }
 
-            path.Index = 0;
-            path.PatrolPhase = 0;
-            path.NextMoveTime = TimeInfo.Instance.ServerNow();
+            MonsterPatrolNodeParamHelper.Apply(unit, center, node.NodeParams);
+            MonsterPatrolComponent patrol = unit.GetComponent<MonsterPatrolComponent>();
+            Log.Console(
+                $"[Robot] 巡逻表参数 A半径={patrol.PatrolRadiusM:F1}m C追击={patrol.ChaseEnabled} D警戒={patrol.AlertRangeM:F1}m unit={unit.Id} node={node.Name}");
         }
     }
 }

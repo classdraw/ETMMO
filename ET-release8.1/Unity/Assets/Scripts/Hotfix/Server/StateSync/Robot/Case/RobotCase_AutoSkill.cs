@@ -1,22 +1,24 @@
 namespace ET.Server
 {
+    /// <summary>控制台 Run 3：在指定地图刷压测 Robot。</summary>
     [Invoke(RobotCaseType.AutoSkill)]
     [FriendOf(typeof(RobotCase))]
     public class RobotCase_AutoSkill : ARobotCase
     {
         protected override async ETTask Run(RobotCase robotCase)
         {
-            if (!RobotSpawnHelper.TryParseAutoSkillArgs(robotCase.CommandLine, out int count, out int mapConfigId))
+            if (!RobotSpawnHelper.TryParseAutoSkillArgs(robotCase.CommandLine, out int count, out int mapConfigId, out RobotSpawnContext ctx))
             {
-                Log.Console("命令格式: Run 3 <数量> <地图Id>  示例: Run 3 10 10001");
+                RobotSpawnHelper.LogUsage();
                 return;
             }
 
-            RobotSpawnContext ctx = RobotSpawnHelper.BuildSpawnContext(mapConfigId);
-            Log.Console($"[Robot] Run 解析成功 count={count} map={mapConfigId} aiConfigId={ctx.AiConfigId} unitCfg={RobotUnitHelper.RobotUnitConfigId}");
+            RobotUnitHelper.TryGetPressureAutoCastConfigId(out int castConfigId);
+            Log.Console(
+                $"[Robot] Run 3 count={count} map={mapConfigId} pos=({ctx.BaseX},{ctx.BaseY},{ctx.BaseZ}) unit={RobotUnitHelper.RobotUnitConfigId} ai={ctx.AiConfigId} cast={castConfigId}");
 
-            int spawned = await RobotSpawnHelper.SpawnPressureRobotsAsync(robotCase.Root(), ctx.MapConfigId, count);
-            Log.Console($"[Robot] Run 完成 spawned={spawned}/{count} map={mapConfigId}");
+            int spawned = await RobotSpawnHelper.SpawnPressureRobotsAsync(robotCase.Root(), ctx, count);
+            Log.Console($"[Robot] 完成 spawned={spawned}/{count} map={mapConfigId}");
             await ETTask.CompletedTask;
         }
     }

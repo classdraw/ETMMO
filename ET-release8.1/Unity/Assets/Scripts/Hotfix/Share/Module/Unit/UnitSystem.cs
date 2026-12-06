@@ -112,10 +112,19 @@ namespace ET
         [EntitySystem]
         private static void GetComponentSys(this ET.Unit unit, System.Type type)
         {
-            if (typeof(IUnitCache).IsAssignableFrom(type)|| typeof(ITransfer).IsAssignableFrom(type))
+            if (!typeof(IUnitCache).IsAssignableFrom(type) && !typeof(ITransfer).IsAssignableFrom(type))
             {
-                EventSystem.Instance.Publish(unit.Scene(),new UnitGetComponent{Type = type,Unit = unit});
+                return;
             }
+
+            // 移动等逻辑每帧 GetComponent<NumericComponent>，已挂载时勿再 Publish，避免懒加载事件重入栈溢出
+            long key = type.TypeHandle.Value.ToInt64();
+            if (unit.Components != null && unit.Components.ContainsKey(key))
+            {
+                return;
+            }
+
+            EventSystem.Instance.Publish(unit.Scene(), new UnitGetComponent { Type = type, Unit = unit });
         }
     }
 }

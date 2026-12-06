@@ -14,13 +14,43 @@ namespace ET.Server
         /// <returns></returns>
         public static async ETTask<(int, ActorId)> GetMapActorId(Scene scene,int mapConfigId,long mapFiberId, int? zone = default)
         {
+            if (scene == null || scene.IsDisposed)
+            {
+                Log.Error("[MapManager] GetMapActorId scene is null");
+                return (ErrorCode.ERR_EnterMapError, default);
+            }
+
             int zoneId = zone ?? scene.Zone();
-            StartSceneConfig sceneConfig = StartSceneConfigCategory.Instance.MapManagerConfigs[zoneId];
+            if (!StartSceneConfigCategory.Instance.MapManagerConfigs.TryGetValue(zoneId, out StartSceneConfig sceneConfig))
+            {
+                Log.Error($"[MapManager] 无 MapManager 配置 zone={zoneId} mapConfigId={mapConfigId}");
+                return (ErrorCode.ERR_EnterMapError, default);
+            }
+
+            Scene root = scene.Root();
+            MessageSender messageSender = root?.GetComponent<MessageSender>();
+            if (messageSender == null)
+            {
+                Log.Error(
+                    $"[MapManager] MessageSender 未挂载，Process=2 须 --Console=1 且已更新 FiberInit_Robot；scene={scene.Name} process={scene.Fiber().Process}");
+                return (ErrorCode.ERR_EnterMapError, default);
+            }
 
             O2M_GetMapActorIdRequest request = O2M_GetMapActorIdRequest.Create();
             request.MapConfigId = mapConfigId;
             request.Id = mapFiberId;
-            var resp = await scene.Root().GetComponent<MessageSender>().Call(sceneConfig.ActorId, request) as M2O_GetMapActorIdResponse;
+            M2O_GetMapActorIdResponse resp =
+                await messageSender.Call(sceneConfig.ActorId, request, needException: false) as M2O_GetMapActorIdResponse;
+            if (resp != null && resp.Error == ErrorCore.ERR_RpcFail && !string.IsNullOrEmpty(resp.Message))
+            {
+                Log.Error($"[MapManager] GetMapActorId RpcFail: {resp.Message}");
+            }
+            if (resp == null)
+            {
+                Log.Error($"[MapManager] GetMapActorId 无响应 zone={zoneId} map={mapConfigId}（游戏服 Process=1 是否已启动）");
+                return (ErrorCode.ERR_EnterMapError, default);
+            }
+
             return (resp.Error, resp.ActorId);
         }
         

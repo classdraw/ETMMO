@@ -121,7 +121,8 @@ namespace ET
             Unit unit = self.GetParent<Unit>();
             if (unit != null && !unit.IsDisposed && unit.IsForbidMove())
             {
-                self.Stop(false);
+                // 禁移（晕眩/冰冻等）时不可再调 Stop：Stop 末尾会 MoveForward，会栈溢出
+                self.MoveFinish(false);
                 return;
             }
 

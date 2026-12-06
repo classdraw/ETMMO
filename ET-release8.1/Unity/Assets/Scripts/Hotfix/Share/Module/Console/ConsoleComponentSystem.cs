@@ -13,7 +13,36 @@ namespace ET
         [EntitySystem]
         private static void Awake(this ConsoleComponent self)
         {
-            self.Start().Coroutine();
+            if (Options.Instance.Process != 2)
+            {
+                self.Start().Coroutine();
+            }
+
+            if (Options.Instance.Process == 2 && RobotConsoleParamHelper.TryConsumePendingArgs(out string pending))
+            {
+                self.RunBootstrapRobotCommand(pending).Coroutine();
+            }
+        }
+
+        private static async ETTask RunBootstrapRobotCommand(this ConsoleComponent self, string robotRunArg)
+        {
+            if (!RobotConsoleParamHelper.TryToRunCommandLine(robotRunArg, out string line))
+            {
+                Log.Console($"[Robot] 参数格式错误（须 3,数量,地图Id,x,y,z）: {robotRunArg}");
+                return;
+            }
+
+            // 等待 Process=1 游戏服 MapManager/NetInner 就绪
+            await Task.Delay(8000);
+            if (!ConsoleDispatcher.Instance.TryGet(ConsoleMode.Robot, out IConsoleHandler robotHandler))
+            {
+                Log.Console($"[Robot] 自动执行失败，未注册 Robot 控制台: {line}");
+                return;
+            }
+
+            ModeContex modeContex = self.EnsureModeContex(ConsoleMode.Robot);
+            Log.Console($"[Robot] 自动执行: {line}");
+            await robotHandler.Run(self.Fiber(), modeContex, line);
         }
 
         
@@ -64,7 +93,7 @@ namespace ET
                             {
                                 if (modeContex == null && mode == "Run")
                                 {
-                                    Log.Console("机器人窗口输入: Run 3 <数量> <地图Id>  示例: Run 3 10 10001");
+                                    Log.Console("机器人: Run 3 <数量> <地图Id> [x y z]  例: Run 3 1 10001 76 0 -51");
                                 }
                                 else
                                 {

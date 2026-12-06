@@ -107,9 +107,10 @@ namespace ET.Server
 
             int key = (int)consumeFunc[0];
             int err = EvaluateConsume(key, unit, skillConfigId, consumeFunc, applyConsume, skillConfigLevel);
-            if (err != ErrorCode.ERR_Success)
+            if (err != ErrorCode.ERR_Success && applyConsume)
             {
-                Log.Console($"[SkillConsume] 失败 unitId={unit.Id} skillId={skillConfigId} level={skillConfigLevel} func={key} apply={applyConsume} err={err}");
+                Log.Console(
+                    $"[SkillConsume] 失败 unitId={unit.Id} skillId={skillConfigId} level={skillConfigLevel} func={key} err={err}");
             }
 
             return err;

@@ -91,7 +91,7 @@ namespace ET.Client
 				//self.Animator.SetFloat("MotionSpeed", self.MontionSpeed);
 				//Log.Console("____"+self.MotionType);
 				//self.Animator.SetTrigger(self.MotionType.ToString());
-				self.Animator.CrossFade(ResolveAnimatorStateName(self.MotionType), 0.1f);
+				self.Animator.CrossFade(self.ResolvePlayableStateName(self.MotionType), 0.1f);
 				self.Animator.speed = self.MontionSpeed;
 				if (self.MotionType==MotionType.Run)
 				{
@@ -129,7 +129,7 @@ namespace ET.Client
 				return false;
 			}
 
-			string stateName = ResolveAnimatorStateName(motionType);
+			string stateName = self.ResolvePlayableStateName(motionType);
 			if (self.animationClips.TryGetValue(stateName, out AnimationClip clip) && clip != null && clip.length > 0f)
 			{
 				length = clip.length;
@@ -330,6 +330,42 @@ namespace ET.Client
 				default:
 					return motionType.ToString();
 			}
+		}
+
+		/// <summary>技能表可能配盾牌技（AttackShield02），怪物控制器仅有 Attack1/Attack2 时回退。</summary>
+		public static string ResolvePlayableStateName(this AnimatorComponent self, MotionType motionType)
+		{
+			string primary = ResolveAnimatorStateName(motionType);
+			if (self.HasAnimationClip(primary))
+			{
+				return primary;
+			}
+
+			if (IsAttackFamilyMotion(motionType))
+			{
+				foreach (string fallback in new[] { "Attack1", "Attack2", "Attack3", "Attack4" })
+				{
+					if (self.HasAnimationClip(fallback))
+					{
+						return fallback;
+					}
+				}
+			}
+
+			return primary;
+		}
+
+		private static bool HasAnimationClip(this AnimatorComponent self, string clipName)
+		{
+			return self.animationClips != null
+				&& !string.IsNullOrEmpty(clipName)
+				&& self.animationClips.ContainsKey(clipName);
+		}
+
+		private static bool IsAttackFamilyMotion(MotionType motionType)
+		{
+			return motionType is MotionType.Attack1 or MotionType.Attack2 or MotionType.Attack3 or MotionType.Attack4
+				or MotionType.AttackShield01 or MotionType.AttackShield02;
 		}
 	}
 }

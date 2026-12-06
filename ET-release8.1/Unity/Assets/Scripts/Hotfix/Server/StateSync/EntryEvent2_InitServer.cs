@@ -40,19 +40,12 @@ namespace ET.Server
                     }
             }
 
-            if (Options.Instance.Console == 1)
+            // Process=2 仅有 Robot 纤程承载控制台（见 FiberInit_Robot），Main 不重复挂载
+            if (Options.Instance.Console == 1 && root.Fiber.Process != 2)
             {
-                // 机器人控制台需跨纤程/跨进程 Call MapManager 等
                 root.AddComponent<MessageSender>();
-                ConsoleComponent consoleComponent = root.AddComponent<ConsoleComponent>();
+                root.AddComponent<ConsoleComponent>();
                 root.AddComponent<RobotCaseComponent>();
-
-                if (root.Fiber.Process == 2)
-                {
-                    ModeContex modeContex = consoleComponent.AddComponent<ModeContex>();
-                    modeContex.Mode = ConsoleMode.Robot;
-                    Log.Console("[Robot] Process=2 已就绪。输入: Run 3 10 10001（地图服刷 Robot9101，无需账号）");
-                }
             }
         }
     }

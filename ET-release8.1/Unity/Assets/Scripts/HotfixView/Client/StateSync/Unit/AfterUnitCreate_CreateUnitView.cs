@@ -148,10 +148,7 @@ namespace ET.Client
             go.name = $"robot_{unit.Id}_{displayName}";
             go.transform.position = unit.Position;
             go.transform.rotation = unit.Rotation;
-            unit.AddComponent<GameObjectComponent>().GameObject = go;
-            unit.AddComponent<Animator2DComponent>();
-            unit.AddComponent<MountComponent>();
-            unit.AddComponent<UnitTopUIComponent>();
+            AttachRoleStyleViewComponents(unit, go);
             await ETTask.CompletedTask;
         }
 

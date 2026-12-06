@@ -116,6 +116,17 @@ namespace ET.Server
 
         private static Session CreateInner(this ProcessOuterSender self, long channelId, IPEndPoint ipEndPoint)
         {
+            if (self.AService == null)
+            {
+                throw new Exception(
+                    $"ProcessOuterSender.AService 未初始化（请确认 NetInner 纤程已启动、StartProcessConfig 端口有效，且与游戏服使用同一 StartConfig）");
+            }
+
+            if (ipEndPoint == null)
+            {
+                throw new Exception($"内网 IPEndPoint 为空 channelId={channelId}，请检查 StartMachineConfig/StartProcessConfig");
+            }
+
             Session session = self.AddChildWithId<Session, AService>(channelId, self.AService);
             session.RemoteAddress = ipEndPoint;
             self.AService.Create(channelId, session.RemoteAddress);
@@ -135,8 +146,14 @@ namespace ET.Server
                 return session;
             }
 
-            IPEndPoint ipEndPoint = StartProcessConfigCategory.Instance.Get((int) channelId).IPEndPoint;
-            session = self.CreateInner(channelId, ipEndPoint);
+            StartProcessConfig startProcessConfig = StartProcessConfigCategory.Instance.Get((int)channelId);
+            if (startProcessConfig == null)
+            {
+                throw new Exception(
+                    $"StartProcessConfig 不存在 Id={channelId}；Process=2 刷机器人须与 Process=1 游戏服使用相同 StartConfig，且先启动游戏服");
+            }
+
+            session = self.CreateInner(channelId, startProcessConfig.IPEndPoint);
             return session;
         }
 

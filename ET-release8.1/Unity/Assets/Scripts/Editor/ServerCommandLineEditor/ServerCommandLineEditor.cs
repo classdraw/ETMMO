@@ -26,11 +26,15 @@ namespace ET
         private string[] startConfigs;
         private string startConfig;
         private DevelopMode developMode;
+        private string robotSpawnParams = "3,1,10001,76,0,-51";
+
+        private const string RobotSpawnParamsEditorPref = "ET.ServerTools.RobotSpawnParams";
 
         public void OnEnable()
         {
             DirectoryInfo directoryInfo = new DirectoryInfo("../Config/Excel/cs/StartConfig");
             this.startConfigs = directoryInfo.GetDirectories().Select(x => x.Name).ToArray();
+            this.robotSpawnParams = EditorPrefs.GetString(RobotSpawnParamsEditorPref, "3,1,10001,76,0,-51");
         }
 
         public void OnGUI()
@@ -65,11 +69,41 @@ namespace ET
             }
 
 #if UNITY_EDITOR_WIN
+            robotSpawnParams = EditorGUILayout.TextField("机器人参数", robotSpawnParams);
+            EditorGUILayout.HelpBox("格式: 3,数量,地图ConfigId,x,y,z  例: 3,1,10001,76,0,-51", MessageType.None);
             if (GUILayout.Button("启动机器人"))
             {
+                EditorPrefs.SetString(RobotSpawnParamsEditorPref, robotSpawnParams);
                 StartRobotProcess();
             }
 #endif
+        }
+
+        private static bool TryValidateRobotSpawnParams(string commaParams, out string error)
+        {
+            error = null;
+            if (!RobotConsoleParamHelper.TryToRunCommandLine(commaParams, out string runLine))
+            {
+                error = "需要 6 段: 3,数量,地图Id,x,y,z";
+                return false;
+            }
+
+            string[] parts = runLine.Split(' ');
+            if (parts.Length < 4 || !int.TryParse(parts[2], out int count) || count <= 0
+                || !int.TryParse(parts[3], out int mapId) || mapId < 10001)
+            {
+                error = "数量须>0，地图Id须>=10001";
+                return false;
+            }
+
+            if (parts.Length >= 7 && (!float.TryParse(parts[4], out _) || !float.TryParse(parts[5], out _) ||
+                    !float.TryParse(parts[6], out _)))
+            {
+                error = "x,y,z 须为数字";
+                return false;
+            }
+
+            return true;
         }
 
 #if UNITY_EDITOR_WIN
@@ -91,6 +125,15 @@ namespace ET
                 EditorUtility.DisplayDialog("启动机器人", $"请先编译服务端，目录不存在: {binDir}", "确定");
                 return;
             }
+
+            if (!TryValidateRobotSpawnParams(this.robotSpawnParams, out string parseError))
+            {
+                EditorUtility.DisplayDialog("启动机器人", parseError, "确定");
+                return;
+            }
+
+            string argsLine = this.robotSpawnParams.Trim();
+            File.WriteAllText(Path.Combine(binDir, RobotConsoleParamHelper.PendingArgsFileName), argsLine, Encoding.UTF8);
 
             string batContent = File.ReadAllText(templatePath, Encoding.UTF8)
                     .Replace("__DEVELOP__", ((int)this.developMode).ToString())

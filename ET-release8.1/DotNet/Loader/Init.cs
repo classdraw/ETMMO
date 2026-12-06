@@ -30,7 +30,14 @@ namespace ET
 			}
 			catch (Exception e)
 			{
-				Log.Error(e);
+				if (Logger.Instance != null && Logger.Instance.Log != null)
+				{
+					Log.Error(e);
+				}
+				else
+				{
+					System.Console.WriteLine(e);
+				}
 			}
 		}
 

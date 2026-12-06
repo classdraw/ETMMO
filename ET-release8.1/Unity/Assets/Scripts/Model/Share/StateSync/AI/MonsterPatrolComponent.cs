@@ -2,7 +2,7 @@ using Unity.Mathematics;
 
 namespace ET
 {
-    /// <summary>怪物巡逻状态（出生点半径随机点），与机器人用 XunLuoPathComponent 分离。</summary>
+    /// <summary>怪物/压测机器人巡逻（出生点半径内随机点）；表参数见 MonsterPatrolNodeParamHelper。</summary>
     [ComponentOf(typeof(Unit))]
     public class MonsterPatrolComponent : Entity, IAwake
     {

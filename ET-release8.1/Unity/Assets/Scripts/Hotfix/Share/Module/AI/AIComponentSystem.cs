@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace ET
 {
@@ -44,6 +45,7 @@ namespace ET
         {
             if (self.Current == 0)
             {
+                self.Check();
                 return;
             }
 
@@ -91,8 +93,14 @@ namespace ET
             }
 
             var oneAI = AIConfigCategory.Instance.AIConfigs[self.AIConfigId];
+            List<AIConfig> orderedNodes = new List<AIConfig>(oneAI.Values);
+            orderedNodes.Sort(static (a, b) =>
+            {
+                int byOrder = a.Order.CompareTo(b.Order);
+                return byOrder != 0 ? byOrder : a.Id.CompareTo(b.Id);
+            });
 
-            foreach (AIConfig aiConfig in oneAI.Values)
+            foreach (AIConfig aiConfig in orderedNodes)
             {
                 AAIHandler aaiHandler = AIDispatcherComponent.Instance.Get(aiConfig.Name);
 
@@ -110,7 +118,8 @@ namespace ET
 
                 if (self.Current == aiConfig.Id)
                 {
-                    continue;
+                    // 已在当前最高可满足节点上，勿再落到低 Order 节点（否则会 Stop 移动）
+                    return;
                 }
 
                 if (self.Current != 0)

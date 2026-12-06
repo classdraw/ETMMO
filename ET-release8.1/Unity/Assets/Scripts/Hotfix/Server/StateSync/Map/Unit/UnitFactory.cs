@@ -73,6 +73,11 @@ namespace ET.Server
 
             NumericComponent numericComponent = unit.AddComponent<NumericComponent>();
             InitNumericFromConfigByPlayer(numericComponent, unitConfig, 1);
+            long maxSp = numericComponent[NumericType.MaxSp];
+            if (maxSp > 0)
+            {
+                numericComponent[NumericType.SpBase] = maxSp;
+            }
 
             unit.AddComponent<ReliveComponent>();
             unit.AddComponent<CastComponent>();

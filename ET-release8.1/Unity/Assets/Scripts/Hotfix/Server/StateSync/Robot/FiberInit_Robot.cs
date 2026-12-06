@@ -1,7 +1,7 @@
 namespace ET.Server
 {
     /// <summary>
-    /// Process=2 配置里仍有 Robot01 纤程；压测 Run 3 在 Main 控制台执行，本纤程仅占位初始化。
+    /// Process=2 压测纤程：Run 3 在此纤程控制台执行，需 MessageSender 跨进程 Call MapManager。
     /// </summary>
     [Invoke((long)SceneType.Robot)]
     public class FiberInit_Robot : AInvokeHandler<FiberInit, ETTask>
@@ -13,6 +13,17 @@ namespace ET.Server
             root.AddComponent<TimerComponent>();
             root.AddComponent<CoroutineLockComponent>();
             root.AddComponent<ProcessInnerSender>();
+
+            if (Options.Instance.Console == 1)
+            {
+                root.AddComponent<MessageSender>();
+                ConsoleComponent consoleComponent = root.AddComponent<ConsoleComponent>();
+                root.AddComponent<RobotCaseComponent>();
+                ModeContex modeContex = consoleComponent.AddComponent<ModeContex>();
+                modeContex.Mode = ConsoleMode.Robot;
+                Log.Console("[Robot] Process=2 Robot 纤程已挂载控制台与 MessageSender（读取 Bin/RobotRun.args）");
+            }
+
             await ETTask.CompletedTask;
         }
     }

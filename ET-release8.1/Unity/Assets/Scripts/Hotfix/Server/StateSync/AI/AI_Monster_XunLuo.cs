@@ -2,9 +2,7 @@ using Unity.Mathematics;
 
 namespace ET.Server
 {
-    /// <summary>
-    /// 怪物出生点巡逻。A～G 见 MonsterAiSetupHelper（D 警戒、E 追击范围脱战）。
-    /// </summary>
+    /// <summary>怪物出生点巡逻。A～G 见 MonsterPatrolNodeParamHelper。</summary>
     [FriendOf(typeof(MonsterPatrolComponent))]
     public class AI_Monster_XunLuo : AAIHandler
     {
@@ -128,6 +126,7 @@ namespace ET.Server
             float dz = RandomGenerator.RandomNumber((int)(-radiusM * 1000f), (int)(radiusM * 1000f)) / 1000f;
             float3 target = patrol.SpawnCenter + new float3(dx, 0f, dz);
             target.y = patrol.SpawnCenter.y;
+            target = unit.ResolveSnapNavMeshDestination(target, snapNavMesh: true);
 
             unit.FindPathMoveToAsync(target).Coroutine();
             patrol.MoveIntent = MoveIntentPatrol;
@@ -151,6 +150,7 @@ namespace ET.Server
                 return true;
             }
 
+            target = unit.ResolveSnapNavMeshDestination(target, snapNavMesh: true);
             unit.FindPathMoveToAsync(target).Coroutine();
             patrol.ChaseTargetId = player.Id;
             patrol.MoveIntent = MoveIntentChase;
@@ -161,7 +161,7 @@ namespace ET.Server
         private static void BeginReturnToSpawn(Unit unit, MonsterPatrolComponent patrol)
         {
             patrol.ChaseTargetId = 0;
-            float3 target = patrol.SpawnCenter;
+            float3 target = unit.ResolveSnapNavMeshDestination(patrol.SpawnCenter, snapNavMesh: true);
             target.y = unit.Position.y;
             unit.FindPathMoveToAsync(target).Coroutine();
             patrol.MoveIntent = MoveIntentReturnSpawn;
@@ -329,7 +329,6 @@ namespace ET.Server
             return math.length(d);
         }
 
-        /// <summary>玩家相对出生点仍在追击（脱战）范围内，才允许选中或继续追。</summary>
         private static bool IsPlayerInChaseLeash(MonsterPatrolComponent patrol, float3 playerPos)
         {
             if (patrol.ChaseRangeM <= 0f)
@@ -340,7 +339,6 @@ namespace ET.Server
             return HorizontalDistance(playerPos, patrol.SpawnCenter) <= patrol.ChaseRangeM;
         }
 
-        /// <summary>玩家进入以怪物为圆心的警戒范围才开追。</summary>
         private static bool IsPlayerInAlertRange(Unit unit, Unit player, MonsterPatrolComponent patrol)
         {
             if (patrol.AlertRangeM <= 0f)

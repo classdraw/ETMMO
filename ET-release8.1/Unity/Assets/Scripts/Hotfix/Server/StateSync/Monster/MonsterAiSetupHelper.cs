@@ -53,39 +53,7 @@ namespace ET.Server
         /// </summary>
         private static void InitMonsterXunLuo(Unit unit, float3 spawnCenter, AIConfig node)
         {
-            int paramA = node.NodeParams.Length > 0 ? (int)node.NodeParams[0] : 3000;
-            int paramB = node.NodeParams.Length > 1 ? (int)node.NodeParams[1] : 1000;
-            int paramC = node.NodeParams.Length > 2 ? (int)node.NodeParams[2] : 0;
-            int paramD = 0;
-            int paramE = 0;
-            int paramF = 0;
-            int paramG = 0;
-            if (paramC == 1)
-            {
-                paramD = node.NodeParams.Length > 3 ? (int)node.NodeParams[3] : 0;
-                paramE = node.NodeParams.Length > 4 ? (int)node.NodeParams[4] : 0;
-                paramF = node.NodeParams.Length > 5 ? (int)node.NodeParams[5] : 0;
-                paramG = node.NodeParams.Length > 6 ? (int)node.NodeParams[6] : 0;
-            }
-
-            MonsterPatrolComponent patrol = unit.GetComponent<MonsterPatrolComponent>() ?? unit.AddComponent<MonsterPatrolComponent>();
-            patrol.SpawnCenter = spawnCenter;
-            patrol.PatrolRadiusM = paramA / 1000f;
-            patrol.PatrolIntervalMs = ConfigTimeToMs(paramB);
-            patrol.ChaseEnabled = paramC == 1;
-            patrol.AlertRangeM = paramC == 1 ? paramD / 1000f : 0f;
-            patrol.ChaseRangeM = paramC == 1 ? paramE / 1000f : 0f;
-            patrol.ChaseRestMs = paramC == 1 ? ConfigTimeToMs(paramF) : 0;
-            patrol.ChaseMinDistanceM = paramC == 1 ? paramG / 1000f : 0f;
-            patrol.PatrolPhase = 0;
-            patrol.MoveIntent = 0;
-            patrol.ChaseTargetId = 0;
-            patrol.NextMoveTime = TimeInfo.Instance.ServerNow();
-        }
-
-        private static int ConfigTimeToMs(int configValue)
-        {
-            return (int)(configValue / 1000f * 1000f);
+            MonsterPatrolNodeParamHelper.Apply(unit, spawnCenter, node.NodeParams);
         }
     }
 }

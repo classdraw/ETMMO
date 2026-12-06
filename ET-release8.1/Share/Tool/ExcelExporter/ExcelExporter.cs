@@ -654,6 +654,9 @@ namespace ET
                 return "[]";
             }
 
+            // AI_AutoSkill 等：1,1;2,1 表示多组参数，分号仅作分隔符
+            value = value.Replace(";", ",");
+
             string[] parts = value.Split(',');
             StringBuilder sb = new StringBuilder("[");
             bool first = true;

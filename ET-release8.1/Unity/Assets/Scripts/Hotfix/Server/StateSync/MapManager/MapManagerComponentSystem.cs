@@ -114,7 +114,17 @@ namespace ET.Server
             using (await self.Root().GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.CreateMap, mapConfigId))
             {
                 MapConfig config = MapConfigCategory.Instance.Get(mapConfigId);
-                List<long> list = self.mapCfgDict[mapConfigId];//得到所有的MapUnit
+                if (config == null)
+                {
+                    Log.Error($"[Map] GetMapActorId 无地图配置 MapConfigId={mapConfigId}");
+                    return (ErrorCode.ERR_EnterMapError, default);
+                }
+
+                if (!self.mapCfgDict.TryGetValue(mapConfigId, out List<long> list))
+                {
+                    list = new List<long>();
+                    self.mapCfgDict[mapConfigId] = list;
+                }
                 if (mapFiberId>0)
                 {
                     foreach (long l in list)
@@ -143,12 +153,24 @@ namespace ET.Server
                         if (config.Div)
                         {
                             MapUnit createUnit = await self.CreateMapAsync(mapConfigId);
+                            if (createUnit == null)
+                            {
+                                Log.Error($"[Map] GetMapActorId 创建分线失败 MapConfigId={mapConfigId}");
+                                return (ErrorCode.ERR_EnterMapError, default);
+                            }
+
                             return (ErrorCode.ERR_Success, createUnit.actorId);
                         }
                     }
                     else
                     {
                         MapUnit createUnit = await self.CreateMapAsync(mapConfigId);
+                        if (createUnit == null)
+                        {
+                            Log.Error($"[Map] GetMapActorId 创建地图失败 MapConfigId={mapConfigId}");
+                            return (ErrorCode.ERR_EnterMapError, default);
+                        }
+
                         return (ErrorCode.ERR_Success, createUnit.actorId);
                     }
                 }

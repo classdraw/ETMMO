@@ -71,7 +71,7 @@ namespace ET.Server
             float speed = unit.GetComponent<NumericComponent>().GetAsFloat(NumericType.Speed);
             if (speed < 0.01)
             {
-                unit.SendStop(2);
+                unit.SendStop(MoveStopError.SpeedZeroOrForbidMove);
                 return;
             }
 
@@ -80,7 +80,7 @@ namespace ET.Server
 
             if (m2CPathfindingResult.Points.Count < 2)
             {
-                unit.SendStop(3);
+                unit.SendStop(MoveStopError.PathPointsTooFew);
                 return;
             }
                 
@@ -91,7 +91,7 @@ namespace ET.Server
             bool ret = await moveComponent.MoveToAsync(m2CPathfindingResult.Points, speed);
             if (ret) // 如果返回false，说明被其它移动取消了，这时候不需要通知客户端stop
             {
-                unit.SendStop(0);
+                unit.SendStop(MoveStopError.MoveFinish);
             }
         }
 

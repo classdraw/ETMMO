@@ -2,4 +2,5 @@
 [1, {"_t":"SkillConfig","_id":1,"DisplaySelectType":2,"_CastId":[66001.0],"Title":"血誓斩（牺牲）","CoolDown":500,"MaxLevel":5,"_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
 [2, {"_t":"SkillConfig","_id":2,"DisplaySelectType":2,"_CastId":[66002.0],"Title":"盾徽猛击（重击）","CoolDown":3000,"MaxLevel":5,"_CheckFunc":[],"_ConsumeFunc":[101.0,8.0,2.0]}],
 [3, {"_t":"SkillConfig","_id":3,"DisplaySelectType":4,"_CastId":[66003.0,66004.0],"Title":"圣印矢（圣光弹）","CoolDown":1000,"MaxLevel":5,"_CheckFunc":[],"_ConsumeFunc":[101.0,8.0,3.0]}],
+[4, {"_t":"SkillConfig","_id":4,"DisplaySelectType":2,"_CastId":[66002.0],"Title":"盾徽猛击（重击）机器人测试","CoolDown":3000,"MaxLevel":5,"_CheckFunc":[],"_ConsumeFunc":[]}],
 ]}

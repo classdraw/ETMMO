@@ -93,8 +93,16 @@ namespace ET.Client
 
             if (!animator.HasAnim(motionType))
             {
-                Log.Warning($"CastStart_PlayView HasAnim failed, motionType={motionType}, castConfigId={args.CasterConfigId}, unitId={unit.Id}");
-                return;
+                if (motionType is MotionType.AttackShield01 or MotionType.AttackShield02 && animator.HasAnim(MotionType.Attack1))
+                {
+                    motionType = MotionType.Attack1;
+                }
+                else if (!animator.HasAnim(motionType))
+                {
+                    Log.Warning(
+                        $"CastStart_PlayView HasAnim failed, motionType={motionType}, castConfigId={args.CasterConfigId}, unitId={unit.Id}");
+                    return;
+                }
             }
 
             // 立即播放，避免 MoveStart/MoveStop 在同一帧覆盖 MotionType 队列。

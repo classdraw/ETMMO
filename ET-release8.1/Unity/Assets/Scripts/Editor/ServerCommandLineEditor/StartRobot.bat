@@ -3,11 +3,10 @@ chcp 936 >nul
 cd /d "%~dp0"
 title ET Robot Process=2
 echo.
-echo [1] Unity ServerTools start game server in another window first
-echo [2] Unity login and enter map first (aa01 on map 10001)
-echo [3] Then type: Run 3 10 10001
+echo [1] 先启动 Unity ServerTools 游戏服
+echo [2] 参数已写入 RobotRun.args，本进程自动刷机器人
 echo.
 App.exe --Process=2 --Console=1 --Develop=__DEVELOP__ --LogLevel=1 --StartConfig=__STARTCONFIG__
 echo.
-echo App exited.
+echo 执行完毕，可关闭本窗口。
 pause >nul

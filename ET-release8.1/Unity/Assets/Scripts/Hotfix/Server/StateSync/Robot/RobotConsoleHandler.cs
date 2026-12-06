@@ -12,6 +12,8 @@ namespace ET.Server
             switch (ss[0])
             {
                 case ConsoleMode.Robot:
+                case "Help":
+                    RobotSpawnHelper.LogUsage();
                     break;
 
                 case "Run":

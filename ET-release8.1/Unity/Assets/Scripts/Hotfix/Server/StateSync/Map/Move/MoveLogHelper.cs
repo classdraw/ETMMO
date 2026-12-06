@@ -2,6 +2,16 @@ using Unity.Mathematics;
 
 namespace ET.Server
 {
+    /// <summary>M2C_Stop.Error 含义（与 <see cref="MoveHelper.SendStop"/> / <see cref="MoveHelper.Stop"/> 一致）。</summary>
+    public static class MoveStopError
+    {
+        public const int MoveFinish = 0;
+        /// <summary>施法、客户端主动停等（<see cref="CastHelper"/> / C2M_Stop）。</summary>
+        public const int CastOrClientStop = 1;
+        public const int SpeedZeroOrForbidMove = 2;
+        public const int PathPointsTooFew = 3;
+    }
+
     public static class MoveLogHelper
     {
         public static void LogPathRequest(Unit unit, float3 target)

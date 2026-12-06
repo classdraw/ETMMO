@@ -115,8 +115,12 @@ namespace ET.Server
 
             if (curSp < spCost)
             {
-                Log.Console(
-                    $"[Skill] 蓝量不足 skillId={skillConfigId} level={level} need={spCost} cur={curSp} (Function101 仅校验，未扣蓝)");
+                if (applyConsume)
+                {
+                    Log.Console(
+                        $"[Skill] 蓝量不足 skillId={skillConfigId} level={level} need={spCost} cur={curSp}");
+                }
+
                 return ErrorCode.ERR_CastPreSpNotEnough;
             }
 
