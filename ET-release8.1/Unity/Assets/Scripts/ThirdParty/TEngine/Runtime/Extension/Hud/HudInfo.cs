@@ -8,8 +8,8 @@ namespace XEngine.Hud
 
     public class HudInfo : MonoBehaviour
     {
-        /// <summary>头顶 HUD（含血条）相对 Unit 原点的世界高度偏移，与 HudBoardSetting.m_fTitleOffsetY 叠加。</summary>
-        private const float TitleWorldOffsetY = 1.5f;
+        /// <summary>头顶 HUD（含血条）相对挂载点的世界高度偏移，与 HudBoardSetting.m_fTitleOffsetY 叠加。</summary>
+        public float TitleWorldOffsetY { get; set; } = 1.5f;
 
         private int m_iTitleUUID = 0;
 
@@ -30,7 +30,7 @@ namespace XEngine.Hud
             HudTitleInfo titleInfo = HudTitleRender.GetInstance().GetTitle(m_iTitleUUID);
             titleInfo.Clear();
 
-            titleInfo.SetOffsetY(TitleWorldOffsetY);
+            titleInfo.SetOffsetY(this.TitleWorldOffsetY);
             titleInfo.ShowTitle();
 
             titleInfo.BeginTitle();
@@ -53,7 +53,7 @@ namespace XEngine.Hud
             HudTitleInfo titleInfo = HudTitleRender.GetInstance().GetTitle(m_iTitleUUID);
             titleInfo.Clear();
 
-            titleInfo.SetOffsetY(TitleWorldOffsetY);
+            titleInfo.SetOffsetY(this.TitleWorldOffsetY);
             titleInfo.ShowTitle();
 
             titleInfo.BeginTitle();

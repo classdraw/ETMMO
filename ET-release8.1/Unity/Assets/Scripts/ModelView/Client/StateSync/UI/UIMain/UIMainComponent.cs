@@ -22,7 +22,9 @@ namespace ET.Client
         public JoystickCtrl m_joystick;
         public long LastJoystickMoveTime;
         public bool HasJoystickMoveDirection;
+        public bool HasLastJoystickSendTarget;
         public Vector2 LastJoystickValue;
         public Vector3 JoystickMoveDirection;
+        public Vector3 LastJoystickSendTarget;
     }
 }

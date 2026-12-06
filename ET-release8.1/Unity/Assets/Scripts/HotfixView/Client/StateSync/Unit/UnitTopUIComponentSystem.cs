@@ -11,10 +11,22 @@ namespace ET.Client
         private static void Awake(this UnitTopUIComponent self)
         {
             var gameObject = self.GetParent<Unit>().GetComponent<GameObjectComponent>().GameObject;
+            Transform hudParent = gameObject.transform;
+            float titleOffsetY = 1.5f;
+
+            ReferenceCollector referenceCollector = gameObject.GetComponent<ReferenceCollector>();
+            GameObject hudAnchor = referenceCollector?.Get<GameObject>("Hud");
+            if (hudAnchor != null)
+            {
+                hudParent = hudAnchor.transform;
+                titleOffsetY = 0f;
+            }
+
             self.HudInfoObj = new GameObject("HudInfoObj");
-            self.HudInfoObj.transform.parent = gameObject.transform;
-            self.HudInfoObj.transform.SetLocalPositionAndRotation(new Vector3(0f,0f,0f),Quaternion.identity);
-            self.HudInfoScript=self.HudInfoObj.AddComponent<HudInfo>();
+            self.HudInfoObj.transform.SetParent(hudParent, false);
+            self.HudInfoObj.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            self.HudInfoScript = self.HudInfoObj.AddComponent<HudInfo>();
+            self.HudInfoScript.TitleWorldOffsetY = titleOffsetY;
 
             var unit = self.GetParent<Unit>();
             string displayName = UnitTopUINameHelper.GetDisplayName(unit);

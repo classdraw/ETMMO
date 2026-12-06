@@ -173,6 +173,29 @@ public class ReferenceCollectorEditor: Editor
 
 	private void CollectBindBones(SerializedProperty dataProperty)
 	{
+		ReferenceBoneMarker[] markers = referenceCollector.GetComponentsInChildren<ReferenceBoneMarker>(true);
+		if (markers.Length > 0)
+		{
+			foreach (ReferenceBoneMarker marker in markers)
+			{
+				if (marker == null)
+				{
+					continue;
+				}
+
+				string key = marker.ResolveKey();
+				if (string.IsNullOrEmpty(key))
+				{
+					continue;
+				}
+
+				AddOrUpdateReference(dataProperty, key, marker.gameObject);
+			}
+
+			EditorUtility.SetDirty(referenceCollector);
+			return;
+		}
+
 		Transform root = TryGetRootTransform(dataProperty);
 		if (root == null)
 		{
@@ -186,8 +209,13 @@ public class ReferenceCollectorEditor: Editor
 			return;
 		}
 
-		foreach (BindBoneType boneType in Enum.GetValues(typeof(BindBoneType)))
+		foreach (ReferenceBindBoneKeyType boneType in Enum.GetValues(typeof(ReferenceBindBoneKeyType)))
 		{
+			if (boneType == ReferenceBindBoneKeyType.FromObjectName)
+			{
+				continue;
+			}
+
 			string boneName = boneType.ToString();
 			Transform found = FindDirectBoneSibling(root, boneName);
 			GameObject boneGo;
@@ -243,15 +271,15 @@ public class ReferenceCollectorEditor: Editor
 		return null;
 	}
 
-	private static Vector3 GetDefaultBoneLocalPosition(BindBoneType boneType)
+	private static Vector3 GetDefaultBoneLocalPosition(ReferenceBindBoneKeyType boneType)
 	{
 		switch (boneType)
 		{
-			case BindBoneType.Head:
+			case ReferenceBindBoneKeyType.Head:
 				return new Vector3(0f, 2f, 0f);
-			case BindBoneType.Body:
+			case ReferenceBindBoneKeyType.Body:
 				return new Vector3(0f, 1f, 0f);
-			case BindBoneType.Foot:
+			case ReferenceBindBoneKeyType.Foot:
 				return new Vector3(0f, 0f, 0f);
 			default:
 				return Vector3.zero;

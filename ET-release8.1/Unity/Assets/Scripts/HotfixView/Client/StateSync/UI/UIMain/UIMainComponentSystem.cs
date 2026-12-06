@@ -12,10 +12,14 @@ namespace ET.Client
     [FriendOf(typeof(CameraPlayComponent))]
     public static partial class UIMainComponentSystem
     {
-        private const float JoystickMoveDistance = 2f;
+        private const float JoystickMoveDistance = 2.5f;
         private const float JoystickDeadZoneSqr = 0.04f;
-        private const float JoystickDirectionKeepAngle = 5f;
-        private const long JoystickMoveInterval = 200;
+        /// <summary>方向变化小于该角度时不重算移动方向，避免手指微抖刷屏。</summary>
+        private const float JoystickDirectionKeepAngle = 18f;
+        /// <summary>摇杆寻路包最小发送间隔（毫秒）。</summary>
+        private const long JoystickMoveInterval = 400;
+        /// <summary>与上次发送目标距离过近则不再发包。</summary>
+        private const float JoystickMinTargetDeltaSqr = 0.49f;
         [EntitySystem]
         private static void Awake(this UIMainComponent self)
         {
@@ -234,8 +238,6 @@ namespace ET.Client
                 self.JoystickMoveDirection = move;
                 self.LastJoystickValue = value;
                 self.HasJoystickMoveDirection = true;
-                self.SendJoystickMoveTarget(now);
-                return;
             }
 
             if (now - self.LastJoystickMoveTime < JoystickMoveInterval)
@@ -257,6 +259,14 @@ namespace ET.Client
             Vector3 target = (Vector3)myUnit.Position + self.JoystickMoveDirection * JoystickMoveDistance;
             target.y = myUnit.Position.y;
 
+            if (self.HasLastJoystickSendTarget &&
+                (target - self.LastJoystickSendTarget).sqrMagnitude < JoystickMinTargetDeltaSqr)
+            {
+                return;
+            }
+
+            self.LastJoystickSendTarget = target;
+            self.HasLastJoystickSendTarget = true;
             self.LastJoystickMoveTime = now;
             C2M_PathfindingResult c2MPathfindingResult = C2M_PathfindingResult.Create();
             c2MPathfindingResult.Position = target;
@@ -266,6 +276,7 @@ namespace ET.Client
         private static void ClearJoystickMoveDirection(this UIMainComponent self)
         {
             self.HasJoystickMoveDirection = false;
+            self.HasLastJoystickSendTarget = false;
             self.LastJoystickValue = Vector2.zero;
             self.JoystickMoveDirection = Vector3.zero;
         }
