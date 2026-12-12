@@ -24,16 +24,16 @@ MonoBehaviour:
   cloudsOpacity: 0.95
   distanceFade: 2500
   showShadows: 1
-  shadowCoverage: 0.48
-  shadowTintColor: {r: 0, g: 0, b: 0, a: 1}
-  shadowOpacity: 1.42
+  shadowCoverage: 0.55
+  shadowTintColor: {r: 0.254717, g: 0.254717, b: 0.254717, a: 1}
+  shadowOpacity: 1.9
   topDownOnly: 1
   improvedNormalReconstruction: 0
   normalBias: 0.3
   shadowMinAltitude: -10000
   preserveDirectionalShadows: 0
   altitude: 12
-  scale: 7.66
+  scale: 6.22
   offset: {x: 0.34, y: 0}
   contrast: 0.53
   edgeNoise: 0.6

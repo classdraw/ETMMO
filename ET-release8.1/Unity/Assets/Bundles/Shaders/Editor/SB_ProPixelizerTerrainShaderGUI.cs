@@ -33,6 +33,7 @@ public class SB_ProPixelizerTerrainShaderGUI : ShaderGUI
         "_Outline", "_Edge", "_LightingRamp", "_PaletteLUT", "_AmbientLight", "_LightingRampRange",
         "_ShadowTintColor", "_PixelSize", "_PixelGridOrigin", "_ID", "_COLOR_GRADING", "_PROPIXELIZER_DITHERING",
         "_RECEIVE_SHADOWS", "_USE_OBJECT_POSITION_FOR_PIXEL_GRID", "_AlphaClipThreshold",
+        "_MainLightGroundShadow",
         "_UseSceneShadow", "_SceneShadow"
     };
 

@@ -14,6 +14,7 @@ CBUFFER_START(SBProPixelizerTerrain)
     half4 _OutlineColor;
     half4 _EdgeHighlightColor;
     half _EdgeBevelWeight;
+    half4 _MainLightGroundShadowColor;
     half _UseSceneShadow;
     half _SceneShadowIntensity;
     half4 _SceneShadowColor;

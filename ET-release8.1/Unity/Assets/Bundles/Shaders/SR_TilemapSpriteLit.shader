@@ -14,6 +14,7 @@ Shader "Custom/SR_TilemapSpriteLit"{
 
         [Header(Realtime Light)]
         [Toggle] _ReceiveShadows("Receive Realtime Shadows", Float) = 1
+        _MainLightGroundShadowColor("Main Light Ground Shadow", Color) = (0, 0, 0, 0.6)
 
         [Header(Scene Shadow)]
         [Toggle] _UseSceneShadow("Use Scene Shadow", Float) = 1
@@ -70,6 +71,7 @@ Shader "Custom/SR_TilemapSpriteLit"{
                 half4 _Color;
                 half4 _RendererColor;
                 half _NormalScale;
+                half4 _MainLightGroundShadowColor;
                 half _UseSceneShadow;
                 half _SceneShadowIntensity;
                 half4 _SceneShadowColor;
@@ -163,9 +165,10 @@ Shader "Custom/SR_TilemapSpriteLit"{
                 half3 bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, normalWS);
                 half3 litColor = SR_ApplySpriteRealtimeLighting(albedo, mainLight, normalWS, bakedGI);
                 litColor += GetFakeLight(input.positionWS, normalWS);
+                litColor = SR_ApplyMainLightGroundShadow(
+                    litColor, mainLight.shadowAttenuation, _MainLightGroundShadowColor);
 
-                litColor = ApplySSCSGroundBlackShadow(
-                    litColor, input.positionWS, normalWS, mainLight.shadowAttenuation);
+                litColor = ApplySSCSCloudShadow(litColor, input.positionWS, normalWS);
 
                 litColor = SR_ApplySceneShadowOnLit(
                     litColor,

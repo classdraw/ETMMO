@@ -54,6 +54,9 @@ Shader "Custom/SB_ProPixelizerTerrain"
         [Toggle] _USE_OBJECT_POSITION_FOR_PIXEL_GRID("Use Object Position for Pixel Grid", Float) = 0
         _AlphaClipThreshold("Alpha Clip Threshold", Range(0, 1)) = 0.5
 
+        [Header(Main Light Ground Shadow)]
+        [HDR]_MainLightGroundShadowColor("Color (A = Opacity)", Color) = (0, 0, 0, 0.6)
+
         [Header(Scene Shadow)]
         [Toggle] _UseSceneShadow("Use Scene Shadow", Float) = 1
         _SceneShadowChannelMask("Scene Shadow Channel Mask", Vector) = (1, 0, 0, 0)

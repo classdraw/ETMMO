@@ -24,9 +24,9 @@ MonoBehaviour:
   cloudsOpacity: 0.9
   distanceFade: 2500
   showShadows: 1
-  shadowCoverage: 0.52
+  shadowCoverage: 0.5
   shadowTintColor: {r: 0, g: 0, b: 0, a: 1}
-  shadowOpacity: 1.1
+  shadowOpacity: 0.88
   topDownOnly: 1
   improvedNormalReconstruction: 0
   normalBias: 0.3
@@ -35,8 +35,8 @@ MonoBehaviour:
   altitude: 12
   scale: 2.5
   offset: {x: 0.3, y: 0}
-  contrast: 1.5
-  edgeNoise: 0.3
+  contrast: 1.35
+  edgeNoise: 0.38
   edgeAnimationSpeed: 4
   windSpeed: {x: 0.1, y: 0, z: 0.2}
   clouds2Texture: {fileID: 2800000, guid: 024c8f47df13a4764a8bce082bbbc7e1, type: 3}

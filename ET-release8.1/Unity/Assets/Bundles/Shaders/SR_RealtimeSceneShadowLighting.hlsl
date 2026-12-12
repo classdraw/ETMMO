@@ -50,6 +50,18 @@ half3 SR_ApplySpriteRealtimeLighting(half3 albedo, Light mainLight, half3 normal
     return albedo * lerp(half3(1.0h, 1.0h, 1.0h), lighting, saturate(lightLuma * 1000.0h));
 }
 
+// 地面主光 ShadowMap：groundShadowColor.rgb 影色，.a 不透明度（0~1）。
+half3 SR_ApplyMainLightGroundShadow(half3 litRgb, half mainShadowAttenuation, half4 groundShadowColor)
+{
+    if (groundShadowColor.a <= 0.0001h)
+    {
+        return litRgb;
+    }
+
+    half inShadow = (1.0h - saturate(mainShadowAttenuation)) * groundShadowColor.a;
+    return lerp(litRgb, groundShadowColor.rgb, inShadow);
+}
+
 // 在实时光照结果上叠加 Scene Shadow RT（与主光阴影独立、可同时生效）。
 half3 SR_ApplySceneShadowOnLit(
     half3 litRgb,
