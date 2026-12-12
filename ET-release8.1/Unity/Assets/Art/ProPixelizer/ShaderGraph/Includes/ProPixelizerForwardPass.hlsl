@@ -1,5 +1,7 @@
 // Parts copyright Elliot Bentine 2024-
 
+#include "../../../../Bundles/Shaders/SR_FakeLightLighting.hlsl"
+
 SamplerState lightingRamp_point_clamp_sampler;
 
 /// <summary>
@@ -128,6 +130,15 @@ void ProPixelizer_frag(
 
     // Ambient light weight
     preRampLight = preRampLight + lerp(float4(0, 0, 0, 1), float4(_AmbientLight.rgb, 1), _AmbientLight.a);
+    {
+        Light mainLightForFake = GetMainLight(inputData.shadowCoord);
+        preRampLight = SR_ApplyFakeLightToPreRampLight(
+            preRampLight,
+            inputData.positionWS,
+            inputData.normalWS,
+            mainLightForFake.direction,
+            mainLightForFake.shadowAttenuation);
+    }
 
     // Perform light calculation
 

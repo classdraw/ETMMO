@@ -51,6 +51,7 @@ namespace CenturyGame.FakeLight
         private Vector4[] fakeLightPoses = new Vector4[MaxLightCount];//w:lightAttenuation
         private Vector4[] fakeLightColors = new Vector4[MaxLightCount];//w:intensity
         private float[] fakeLightRanges = new float[MaxLightCount];
+        private float[] fakeLightAffectMainLight = new float[MaxLightCount];
         private Vector4[] fakeSpotLightAttens = new Vector4[MaxLightCount];
         private Vector4[] fakeSpotLightDirs = new Vector4[MaxLightCount];
         private Vector4[] fakeSpotLightFactors = new Vector4[MaxLightCount];
@@ -604,13 +605,25 @@ namespace CenturyGame.FakeLight
             {
                 for (int i = 0; i < visibleActiveLights.Count; i++)
                 {
-                    Color fakeLightLinearColor = visibleActiveLights[i].color.linear;
-                    float intensity = visibleActiveLights[i].intensity;
+                    FakeLight fakeLight = visibleActiveLights[i];
+                    Color fakeLightLinearColor = fakeLight.color.linear;
+                    float intensity = fakeLight.intensity;
 
-                    fakeLightColors[i] = new Vector4(fakeLightLinearColor.r * intensity, fakeLightLinearColor.g * intensity, fakeLightLinearColor.b * intensity, 1);
+                    fakeLightColors[i] = new Vector4(
+                        fakeLightLinearColor.r * intensity,
+                        fakeLightLinearColor.g * intensity,
+                        fakeLightLinearColor.b * intensity,
+                        fakeLightLinearColor.a);
+                    fakeLightAffectMainLight[i] = fakeLight.affectByMainLight ? 1f : 0f;
+                }
+
+                for (int i = visibleActiveLights.Count; i < MaxLightCount; i++)
+                {
+                    fakeLightAffectMainLight[i] = 0f;
                 }
 
                 Shader.SetGlobalVectorArray("_FakeLightColors", fakeLightColors);
+                Shader.SetGlobalFloatArray("_FakeLightAffectMainLight", fakeLightAffectMainLight);
                 Shader.SetGlobalTexture("_FakeLightTexture", fakeLightRT);
 
                 Shader.SetGlobalVector("_FakeLightTexUVRate", new Vector4(1.0f / fakeLightRegion.x, 1.0f / fakeLightRegion.z, 0, 0));

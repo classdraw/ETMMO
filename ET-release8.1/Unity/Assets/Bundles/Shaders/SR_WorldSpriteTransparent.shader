@@ -48,7 +48,7 @@ Shader "Custom/SR_WorldSpriteTransparent"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "../../Scripts/ThirdParty/FakeLight/ShaderLibrary/FakeLightEnv.hlsl"
+            #include "SR_FakeLightLighting.hlsl"
 
             #include "SR_CloudShadowsIntegration.hlsl"
             #include "SR_RealtimeSceneShadowLighting.hlsl"
@@ -131,7 +131,8 @@ Shader "Custom/SR_WorldSpriteTransparent"
                 Light mainLight = SR_GetMainLightRealtime(input.shadowCoord);
                 half3 bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, normalWS);
                 half3 litColor = SR_ApplySpriteRealtimeLighting(albedo, mainLight, normalWS, bakedGI);
-                litColor += GetFakeLight(input.positionWS, normalWS);
+                litColor = SR_ApplyFakeLightShadowFill(
+                    litColor, albedo, input.positionWS, normalWS, mainLight.direction, mainLight.shadowAttenuation);
                 litColor = SR_ApplyMainLightGroundShadow(
                     litColor, mainLight.shadowAttenuation, _MainLightGroundShadowColor);
 

@@ -24,7 +24,7 @@ MonoBehaviour:
   cloudsOpacity: 0.95
   distanceFade: 2500
   showShadows: 1
-  shadowCoverage: 0.55
+  shadowCoverage: 0.42
   shadowTintColor: {r: 0.254717, g: 0.254717, b: 0.254717, a: 1}
   shadowOpacity: 1.9
   topDownOnly: 1

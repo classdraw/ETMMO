@@ -32,11 +32,13 @@ Shader "Universal Render Pipeline/Bumped Diffuse"
             #pragma fragment frag
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _FAKE_ADDITIONAL_LIGHTS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SR_FakeLightLighting.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -105,6 +107,9 @@ Shader "Universal Render Pipeline/Bumped Diffuse"
                 Light mainLight = GetMainLight(input.shadowCoord);
                 half3 color = albedo * (mainLight.color * mainLight.distanceAttenuation * mainLight.shadowAttenuation
                     * saturate(dot(normalWS, mainLight.direction)) + SampleSH(normalWS));
+
+                color.rgb = SR_ApplyFakeLight(
+                    color.rgb, albedo, input.positionWS, normalWS, mainLight.direction, mainLight.shadowAttenuation);
 
                 color = MixFog(color, input.fogFactor);
                 return half4(color, alpha);

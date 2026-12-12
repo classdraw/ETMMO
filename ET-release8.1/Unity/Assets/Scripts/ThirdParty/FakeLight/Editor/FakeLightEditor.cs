@@ -60,6 +60,8 @@ namespace CenturyGameEditor.FakeLight
             int newPriority = EditorGUILayout.IntField("Priority", light.priority);
             light.priority = Mathf.Max(0, newPriority);
 
+            light.affectByMainLight = EditorGUILayout.Toggle("受主光影响", light.affectByMainLight);
+
             if (EditorGUI.EndChangeCheck())
             {
                 EditorUtility.SetDirty(light);

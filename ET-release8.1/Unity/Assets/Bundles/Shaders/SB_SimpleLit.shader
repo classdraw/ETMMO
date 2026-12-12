@@ -53,6 +53,7 @@ Shader "Custom/SB_SimpleLit"
             #pragma fragment frag
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _FAKE_ADDITIONAL_LIGHTS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
@@ -65,6 +66,7 @@ Shader "Custom/SB_SimpleLit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SR_FakeLightLighting.hlsl"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
@@ -199,6 +201,9 @@ Shader "Custom/SB_SimpleLit"
                 surfaceData.clearCoatSmoothness = 0.0;
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                Light mainLight = GetMainLight(inputData.shadowCoord);
+                color.rgb = SR_ApplyFakeLight(
+                    color.rgb, albedo, inputData.positionWS, inputData.normalWS, mainLight.direction, mainLight.shadowAttenuation);
                 return color;
             }
             ENDHLSL

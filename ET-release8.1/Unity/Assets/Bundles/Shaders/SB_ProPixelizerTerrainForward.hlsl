@@ -8,6 +8,7 @@
 #include "SB_ProPixelizerColorGrade.hlsl"
 #include "SR_RealtimeSceneShadowLighting.hlsl"
 #include "SR_CloudShadowsIntegration.hlsl"
+#include "SR_FakeLightLighting.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
 
 struct SBVaryings
@@ -112,6 +113,8 @@ void ProPixelizerTerrainFragment(
     color = SR_ApplyMainLightGroundShadow(
         color, mainLight.shadowAttenuation, _MainLightGroundShadowColor);
     color = ApplySSCSCloudShadow(color, sbInput.positionWS, inputData.normalWS);
+    color = SR_ApplyFakeLight(
+        color, albedo, sbInput.positionWS, inputData.normalWS, mainLight.direction, mainLight.shadowAttenuation);
 
     float alphaOut;
     float2 ditherUV;

@@ -475,6 +475,7 @@ namespace ProPixelizer.Universal.ShaderGraph
                         // Add color grading keywords
                         pd.keywords.Add(Keywords.ColorGrading);
                         pd.keywords.Add(Keywords.UseDithering);
+                        pd.keywords.Add(Keywords.FakeAdditionalLights);
 
                         // We need to change the vertex and fragment pragmas.
                         var pragmas = new PragmaCollection();
@@ -633,6 +634,16 @@ namespace ProPixelizer.Universal.ShaderGraph
                 definition = KeywordDefinition.MultiCompile,
                 scope = KeywordScope.Local,
                 stages = KeywordShaderStage.All
+            };
+
+            public static readonly KeywordDescriptor FakeAdditionalLights = new KeywordDescriptor()
+            {
+                displayName = "Fake Additional Lights",
+                referenceName = "_FAKE_ADDITIONAL_LIGHTS",
+                type = KeywordType.Boolean,
+                definition = KeywordDefinition.MultiCompile,
+                scope = KeywordScope.Global,
+                stages = KeywordShaderStage.Fragment
             };
 
             /// <summary>

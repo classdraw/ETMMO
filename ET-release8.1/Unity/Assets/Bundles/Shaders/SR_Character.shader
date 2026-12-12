@@ -58,7 +58,7 @@ Shader "Custom/SR_Character"
             #include "SR_2DForwardPragmas.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "../../Scripts/ThirdParty/FakeLight/ShaderLibrary/FakeLightEnv.hlsl"
+            #include "SR_FakeLightLighting.hlsl"
 
             #include "SR_CloudShadowsIntegration.hlsl"
             #include "SR_CharacterCommon.hlsl"
@@ -100,13 +100,15 @@ Shader "Custom/SR_Character"
             {
                 float2 atlasUv = SR_CharacterAtlasUV(input.uv);
                 half4 color = SR_CharacterSampleComposite(atlasUv);
+                half3 albedo = color.rgb;
 
                 half3 normalWS = half3(0.0h, 1.0h, 0.0h);
                 Light mainLight = SR_GetMainLightRealtime(input.shadowCoord);
                 half3 bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, normalWS);
 
                 color.rgb = SR_ApplySpriteRealtimeLighting(color.rgb, mainLight, normalWS, bakedGI);
-                color.rgb += GetFakeLight(input.positionWS, normalWS);
+                color.rgb = SR_ApplyFakeLightShadowFill(
+                    color.rgb, albedo, input.positionWS, normalWS, mainLight.direction, mainLight.shadowAttenuation);
 
                 color.rgb = ApplySSCSCloudShadow(color.rgb, input.positionWS, normalWS);
 

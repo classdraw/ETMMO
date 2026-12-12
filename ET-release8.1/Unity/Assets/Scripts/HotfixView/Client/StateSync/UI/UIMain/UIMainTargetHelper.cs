@@ -1,5 +1,6 @@
 namespace ET.Client
 {
+    [FriendOfAttribute(typeof(ET.Client.OperaComponent))]
     internal static class UIMainTargetHelper
     {
         /// <summary>目标仍在当前场景 AOI 内且模型已创建（死亡不清选中，仅实体移除时失效）。</summary>

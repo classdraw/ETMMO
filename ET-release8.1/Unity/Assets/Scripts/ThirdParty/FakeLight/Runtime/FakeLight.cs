@@ -18,6 +18,7 @@ namespace CenturyGame.FakeLight
         }
 
         public FakeLightType lightType = FakeLightType.Point;
+        [Tooltip("RGB 光色；Alpha 为整体混合权重（0~1），传入 Shader 的 _FakeLightColors.w。")]
         public Color color = Color.white;
         [Min(0f)]
         public float intensity = 1.0f;
@@ -25,6 +26,9 @@ namespace CenturyGame.FakeLight
         public float range = 10.0f;
         [Min(0)]
         public int priority = 100;
+
+        [Tooltip("勾选后按场景主光方向与阴影加强；不勾选为全向补光（原逻辑）。")]
+        public bool affectByMainLight = false;
 
         //Spot
         [Range(0f, 179f)]

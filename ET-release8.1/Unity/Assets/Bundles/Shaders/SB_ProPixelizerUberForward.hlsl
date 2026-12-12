@@ -7,6 +7,7 @@
 #include "SB_ProPixelizerUberInput.hlsl"
 #include "SR_RealtimeSceneShadowLighting.hlsl"
 #include "SR_CloudShadowsIntegration.hlsl"
+#include "SR_FakeLightLighting.hlsl"
 
 half SB_SampleMaterialAlpha(float2 uv, half4 baseSample)
 {
@@ -104,7 +105,10 @@ half4 SB_Frag(SBVaryings input) : SV_Target
     emission += input.color.rgb * _EmissiveVertexColorWeight * _EmissionColor.rgb;
 
     half3 color = SB_ShadeProPixelizer(input, albedo, normalWS, emission, smoothness, specColor);
+    Light mainLight = SR_GetMainLightOptional(input.shadowCoord);
     color = ApplySSCSCloudShadow(color, input.positionWS, normalWS);
+    color = SR_ApplyFakeLightShadowFill(
+        color, albedo, input.positionWS, normalWS, mainLight.direction, mainLight.shadowAttenuation);
 
     float alphaOut;
     float2 ditherUV;

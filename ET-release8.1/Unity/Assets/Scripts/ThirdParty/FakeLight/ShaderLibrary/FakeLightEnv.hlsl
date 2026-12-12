@@ -16,6 +16,7 @@ float3 _FakeLightRegionStart;
 float4 _FakeLightPoses[32];
 float4 _FakeLightColors[32];
 float _FakeLightRanges[32];
+float _FakeLightAffectMainLight[32];
 float4 _FakeSpotLightDirs[32];
 float4 _FakeSpotLightAttens[32];
 
@@ -23,7 +24,7 @@ float4 _FakeSpotLightAttens[32];
 #include "FakeLightDebug.hlsl"
 #endif
 
-half3 GetChannelFakeLight(float3 position, float3 normal, half fakeLightTexChannel)
+half3 GetChannelFakeLight(float3 position, float3 normal, half fakeLightTexChannel, half3 mainLightDirection, half mainShadowAttenuation)
 {
     half3 fakeLightChannel = 0;
     
@@ -40,9 +41,9 @@ half3 GetChannelFakeLight(float3 position, float3 normal, half fakeLightTexChann
     
     float atten = 0;
     #ifdef LIGHT_DISTANCE_ATTENUATION_AFFECT_BY_RANGE
-        float lightRange = _FakeLightRanges[fakeLightPosIndex];
-        float f = max(0, lightRange - distance);
-        atten = lightAttenuation * f * f;
+        float lightRange = max(_FakeLightRanges[fakeLightPosIndex], 1e-3);
+        float t = saturate(1.0 - distance / lightRange);
+        atten = t * t * (3.0 - 2.0 * t);
     #else
         float lightAtten = rcp(distanceSqr);
         half factor = half(distanceSqr * lightAttenuation);
@@ -55,7 +56,9 @@ half3 GetChannelFakeLight(float3 position, float3 normal, half fakeLightTexChann
         return fakeLightChannel;
 
     float3 fakeLightDir = fakeLightVector / max(distance, 1e-5);
-    half3 fakeLightColor = _FakeLightColors[fakeLightPosIndex].rgb;
+    half4 fakeLightColorAndWeight = _FakeLightColors[fakeLightPosIndex];
+    half3 fakeLightColor = fakeLightColorAndWeight.rgb;
+    half fakeLightWeight = fakeLightColorAndWeight.a;
     
     if(_FakeSpotLightAttens[fakeLightPosIndex].x < 0)
     {
@@ -68,12 +71,19 @@ half3 GetChannelFakeLight(float3 position, float3 normal, half fakeLightTexChann
         float angleAtten = saturate(dot(spotLightDir, fakeLightDir) * _FakeSpotLightAttens[fakeLightPosIndex].x + _FakeSpotLightAttens[fakeLightPosIndex].y);
         fakeLightChannel = angleAtten * angleAtten;
     }
-    fakeLightChannel *= fakeLightColor * atten;
+    fakeLightChannel *= fakeLightColor * atten * fakeLightWeight;
+
+    if (_FakeLightAffectMainLight[fakeLightPosIndex] > 0.5h)
+    {
+        half ndotl = saturate(dot(normalize(normal), normalize(mainLightDirection)));
+        half halfLambert = ndotl * 0.5h + 0.5h;
+        fakeLightChannel *= halfLambert * saturate(mainShadowAttenuation);
+    }
     
     return fakeLightChannel;
 }
 
-half3 GetFakeLight(float3 position, float3 normal)
+half3 GetFakeLight(float3 position, float3 normal, half3 mainLightDirection, half mainShadowAttenuation)
 {
     half3 fakeLight = 0;
     
@@ -88,19 +98,19 @@ half3 GetFakeLight(float3 position, float3 normal)
         if(fakeLightTex.r <= 0)
             return fakeLight;
         
-        fakeLight += GetChannelFakeLight(position, normal, fakeLightTex.r);
+        fakeLight += GetChannelFakeLight(position, normal, fakeLightTex.r, mainLightDirection, mainShadowAttenuation);
         if(fakeLightTex.g <= 0)
             return fakeLight;
         
-        fakeLight += GetChannelFakeLight(position, normal, fakeLightTex.g);
+        fakeLight += GetChannelFakeLight(position, normal, fakeLightTex.g, mainLightDirection, mainShadowAttenuation);
         if(fakeLightTex.b <= 0)
             return fakeLight;
         
-        fakeLight += GetChannelFakeLight(position, normal, fakeLightTex.b);
+        fakeLight += GetChannelFakeLight(position, normal, fakeLightTex.b, mainLightDirection, mainShadowAttenuation);
         if(fakeLightTex.a <= 0)
             return fakeLight;
         
-        fakeLight += GetChannelFakeLight(position, normal, fakeLightTex.a);
+        fakeLight += GetChannelFakeLight(position, normal, fakeLightTex.a, mainLightDirection, mainShadowAttenuation);
     #endif
 
     return fakeLight;

@@ -14,8 +14,16 @@ namespace ET.Client
             {
                 return;
             }
-            //可能还要干别的
-            //相机绑定
+
+            MainPlayerSpecialPresentationComponent presentation = unit.GetComponent<MainPlayerSpecialPresentationComponent>();
+            if (presentation == null)
+            {
+                presentation = unit.AddComponent<MainPlayerSpecialPresentationComponent>();
+            }
+
+            ResourcesLoaderComponent loader = root.GetComponent<ResourcesLoaderComponent>();
+            await presentation.InitAsync(loader);
+
             root.GetComponent<CameraPlayComponent>()?.BindPlayer(gameObjectComponent.GameObject);
             await ETTask.CompletedTask;
         }
