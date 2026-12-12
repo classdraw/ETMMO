@@ -8,6 +8,7 @@ namespace ET.Client
             scene.AddComponent<UIComponent>();
             scene.AddComponent<ResourcesLoaderComponent>();
             scene.AddComponent<PoolComponent>();
+            scene.AddComponent<DayNightClockComponent>();
             await ETTask.CompletedTask;
         }
     }

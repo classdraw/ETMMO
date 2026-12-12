@@ -1,0 +1,8 @@
+{"dict": [
+[1, {"_t":"DayNightConfig","_id":1,"ElapsedTime":1800000,"DayNightValue":1,"_NodeParams":[1.0,0.94,0.86,0.95]}],
+[2, {"_t":"DayNightConfig","_id":2,"ElapsedTime":1800000,"DayNightValue":2,"_NodeParams":[1.0,0.95,0.78,1.35]}],
+[3, {"_t":"DayNightConfig","_id":3,"ElapsedTime":1800000,"DayNightValue":3,"_NodeParams":[1.0,0.82,0.62,0.85]}],
+[4, {"_t":"DayNightConfig","_id":4,"ElapsedTime":1800000,"DayNightValue":4,"_NodeParams":[0.72,0.82,1.0,0.55]}],
+[5, {"_t":"DayNightConfig","_id":5,"ElapsedTime":1800000,"DayNightValue":5,"_NodeParams":[0.58,0.7,0.95,0.38]}],
+[6, {"_t":"DayNightConfig","_id":6,"ElapsedTime":1800000,"DayNightValue":6,"_NodeParams":[0.68,0.74,0.9,0.45]}],
+]}

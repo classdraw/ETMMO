@@ -919,4 +919,27 @@ message M2C_CommitAttributePoints // ILocationResponse
 	int32 Error = 2;
 	string Message = 3;
 }
+
+// 全服昼夜时段（DayNightPhase / 配表 DayNightValue）
+message M2C_SyncDayNight // IMessage
+{
+	int32 DayNightValue = 1;
+	// 虚拟24小时秒数：00:00=0，01:00=3600
+	int32 GameDayTimeSeconds = 2;
+	// 一完整昼夜真实毫秒（客户端本地推进用）
+	int32 TotalCycleMilliseconds = 3;
+}
+// ResponseType M2C_GMNextDayNight
+message C2M_GMNextDayNight // ILocationRequest
+{
+	int32 RpcId = 1;
+}
+
+message M2C_GMNextDayNight // ILocationResponse
+{
+	int32 RpcId = 1;
+	int32 Error = 2;
+	string Message = 3;
+	int32 DayNightValue = 4;
+}
 //////////////////////相关GM///////////////////////////////////////////

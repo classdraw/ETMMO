@@ -53,6 +53,7 @@ namespace ET.Server
             m2CCreateUnits.Unit = UnitHelper.CreateUnitInfo(unit);
             await unit.SendToClient(m2CCreateUnits);
             await CoolDownNoticeHelper.SyncAllCoolDowns(unit);
+            DayNightNoticeHelper.SyncToUnit(unit);
             
             ItemNoticeHelper.SyncAllKnapsackItems(unit);
             

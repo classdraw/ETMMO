@@ -101,6 +101,10 @@ namespace ET
 				return _CmdList;
 			}
 		}
+		/// <summary>昼夜模式</summary>
+		public int DayNightModel { get; set; }
+		/// <summary>昼夜模式参数</summary>
+		public string DayNightParam { get; set; }
 
 	}
 }

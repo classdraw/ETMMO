@@ -4139,6 +4139,91 @@ namespace ET
         }
     }
 
+    // 全服昼夜时段（DayNightPhase / 配表 DayNightValue）
+    [MemoryPackable]
+    [Message(OuterMessage.M2C_SyncDayNight)]
+    public partial class M2C_SyncDayNight : MessageObject, IMessage
+    {
+        public static M2C_SyncDayNight Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(M2C_SyncDayNight), isFromPool) as M2C_SyncDayNight;
+        }
+
+        [MemoryPackOrder(0)]
+        public int DayNightValue { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int GameDayTimeSeconds { get; set; }
+
+        [MemoryPackOrder(2)]
+        public int TotalCycleMilliseconds { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.DayNightValue = default;
+            this.GameDayTimeSeconds = default;
+            this.TotalCycleMilliseconds = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
+    [MemoryPackable]
+    [Message(OuterMessage.C2M_GMNextDayNight)]
+    [ResponseType(nameof(M2C_GMNextDayNight))]
+    public partial class C2M_GMNextDayNight : MessageObject, ILocationRequest
+    {
+        public static C2M_GMNextDayNight Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(C2M_GMNextDayNight), isFromPool) as C2M_GMNextDayNight;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+    }
+
+    [MemoryPackable]
+    [Message(OuterMessage.M2C_GMNextDayNight)]
+    public partial class M2C_GMNextDayNight : MessageObject, ILocationResponse
+    {
+        public static M2C_GMNextDayNight Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(M2C_GMNextDayNight), isFromPool) as M2C_GMNextDayNight;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int Error { get; set; }
+
+        [MemoryPackOrder(2)]
+        public string Message { get; set; }
+
+        [MemoryPackOrder(3)]
+        public int DayNightValue { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.Error = default;
+            this.Message = default;
+            this.DayNightValue = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
     /// <summary>
     /// 相关GM///////////////////////////////////////////
     /// </summary>
@@ -4259,5 +4344,8 @@ namespace ET
         public const ushort M2C_GMCreateMonster = 10114;
         public const ushort C2M_CommitAttributePoints = 10115;
         public const ushort M2C_CommitAttributePoints = 10116;
+        public const ushort M2C_SyncDayNight = 10117;
+        public const ushort C2M_GMNextDayNight = 10118;
+        public const ushort M2C_GMNextDayNight = 10119;
     }
 }

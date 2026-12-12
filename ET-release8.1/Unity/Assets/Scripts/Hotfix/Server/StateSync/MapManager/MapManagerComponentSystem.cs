@@ -24,6 +24,7 @@ namespace ET.Server
     [EntitySystemOf(typeof (MapManagerComponent))]
     [FriendOf(typeof (MapUnit))]
     [FriendOf(typeof (MapManagerComponent))]
+    [FriendOf(typeof (DayNightComponent))]
     public static partial class MapManagerComponentSystem
     {
         [EntitySystem]
@@ -70,6 +71,7 @@ namespace ET.Server
             initMap.MapConfigId = mapConfigId;
             initMap.Ctx = ctx;
             self.Root().GetComponent<MessageSender>().Send(mapUnit.actorId, initMap);
+            self.Root().GetComponent<DayNightComponent>()?.SendSyncToMap(mapUnit);
             self.mapCfgDict[mapConfigId].Add(mapUnit.Id);
             Log.Console($"[Map]地图 {mapConfigId}创建成功, fiberId:{mapUnit.fiberId}");
             return mapUnit;

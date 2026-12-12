@@ -15,6 +15,7 @@ namespace ET.Server
             root.AddComponent<DBManagerComponent>();
 
             root.AddComponent<MapManagerComponent>();
+            root.AddComponent<DayNightComponent>();
             await ETTask.CompletedTask;
         }
     }

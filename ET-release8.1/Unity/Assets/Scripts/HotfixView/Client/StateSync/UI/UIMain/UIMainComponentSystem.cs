@@ -24,24 +24,25 @@ namespace ET.Client
         private static void Awake(this UIMainComponent self)
         {
             UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
-            self.m_sliderHeadHP = m_bindComponent.GetComponent<Slider>(0);
-            self.m_sliderHeadMP = m_bindComponent.GetComponent<Slider>(1);
-            self.m_textPlayerName = m_bindComponent.GetComponent<Text>(2);
-            self.m_textLevelText = m_bindComponent.GetComponent<Text>(3);
-            self.m_goTargetFrame = m_bindComponent.GetGameObject(4);
-            self.m_sliderSelfTargetHP = m_bindComponent.GetComponent<Slider>(5);
-            self.m_sliderOtherTargetHP = m_bindComponent.GetComponent<Slider>(6);
-            self.m_textTargetName = m_bindComponent.GetComponent<Text>(7);
-            self.m_sliderExp = m_bindComponent.GetComponent<Slider>(8);
-            self.m_sliderHP = m_bindComponent.GetComponent<Slider>(9);
-            self.m_sliderMP = m_bindComponent.GetComponent<Slider>(10);
-            self.m_btnBag = m_bindComponent.GetComponent<Button>(11);
+            self.m_textTime = m_bindComponent.GetComponent<Text>(0);
+            self.m_sliderHeadHP = m_bindComponent.GetComponent<Slider>(1);
+            self.m_sliderHeadMP = m_bindComponent.GetComponent<Slider>(2);
+            self.m_textPlayerName = m_bindComponent.GetComponent<Text>(3);
+            self.m_textLevelText = m_bindComponent.GetComponent<Text>(4);
+            self.m_goTargetFrame = m_bindComponent.GetGameObject(5);
+            self.m_sliderSelfTargetHP = m_bindComponent.GetComponent<Slider>(6);
+            self.m_sliderOtherTargetHP = m_bindComponent.GetComponent<Slider>(7);
+            self.m_textTargetName = m_bindComponent.GetComponent<Text>(8);
+            self.m_sliderExp = m_bindComponent.GetComponent<Slider>(9);
+            self.m_sliderHP = m_bindComponent.GetComponent<Slider>(10);
+            self.m_sliderMP = m_bindComponent.GetComponent<Slider>(11);
+            self.m_btnBag = m_bindComponent.GetComponent<Button>(12);
             self.m_btnBag.onClick.AddListener(() => { self.OnBag(); });
-            self.m_btnEquipment = m_bindComponent.GetComponent<Button>(12);
+            self.m_btnEquipment = m_bindComponent.GetComponent<Button>(13);
             self.m_btnEquipment.onClick.AddListener(() => { self.OnEquipment(); });
-            self.m_btnSkill = m_bindComponent.GetComponent<Button>(13);
+            self.m_btnSkill = m_bindComponent.GetComponent<Button>(14);
             self.m_btnSkill.onClick.AddListener(() => { self.OnSkill(); });
-            
+
             self.m_joystick = self.GetParent<UI>().GameObject.GetComponentInChildren<JoystickCtrl>(true);
             if (self.m_joystick == null)
             {
@@ -57,6 +58,25 @@ namespace ET.Client
             self.RefreshHpAndSp();
         }
         
+        [EntitySystem]
+        private static void Update(this UIMainComponent self)
+        {
+            if (self.m_textTime == null)
+            {
+                return;
+            }
+
+            Scene currentScene = self.Root().CurrentScene();
+            DayNightClockComponent clock = currentScene?.GetComponent<DayNightClockComponent>();
+            if (clock == null || !clock.HasSync)
+            {
+                return;
+            }
+
+            int gameSec = clock.GetCurrentGameDayTimeSeconds();
+            self.m_textTime.text = DayNightCycleHelper.FormatGameTime(gameSec);
+        }
+
         [EntitySystem]
         private static void Destroy(this UIMainComponent self)
         {

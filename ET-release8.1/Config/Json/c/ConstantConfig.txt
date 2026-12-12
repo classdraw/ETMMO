@@ -3,4 +3,5 @@
 [90002, {"_t":"ConstantConfig","_id":90002,"Name":"","Desc":"默认地图","StringValue":"","IntValue":10001}],
 [90003, {"_t":"ConstantConfig","_id":90003,"Name":"PlayerMaxBaseLevel","Desc":"玩家基础等级上限","StringValue":"","IntValue":99}],
 [90004, {"_t":"ConstantConfig","_id":90004,"Name":"PlayerMaxPrimaryStat","Desc":"单项主属性上限","StringValue":"","IntValue":99}],
+[90005, {"_t":"ConstantConfig","_id":90005,"Name":"DefaultTransitionSeconds","Desc":"光照切换时间","StringValue":"","IntValue":2000}],
 ]}

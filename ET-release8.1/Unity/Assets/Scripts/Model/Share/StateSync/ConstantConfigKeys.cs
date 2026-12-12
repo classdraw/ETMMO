@@ -15,6 +15,9 @@ namespace ET
 
         /// <summary>单项主属性（STR/AGI/VIT/INT/DEX/LUK）加点上限（读 <see cref="ConstantConfig.IntValue"/>）。</summary>
         public const int PlayerMaxPrimaryStatConfigId = 90004;
+
+        /// <summary>昼夜平行光颜色/强度过渡时长（<see cref="ConstantConfig.IntValue"/> 为毫秒）。</summary>
+        public const int DefaultTransitionSecondsConfigId = 90005;
     }
 }
 

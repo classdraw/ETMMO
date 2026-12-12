@@ -194,6 +194,28 @@ message M2M_MapCloseTransfer // IMessage
 	ActorId TargetActorId = 3;
 }
 
+// MapManager -> Map：同步当前昼夜枚举
+message M2M_SyncDayNight // IMessage
+{
+	int32 RpcId = 1;
+	int32 DayNightValue = 2;
+}
+
+// GM：切换下一昼夜时段
+// ResponseType M2O_GMNextDayNightResponse
+message O2M_GMNextDayNightRequest // IRequest
+{
+	int32 RpcId = 1;
+}
+
+message M2O_GMNextDayNightResponse // IResponse
+{
+	int32 RpcId = 1;
+	int32 Error = 2;
+	string Message = 3;
+	int32 DayNightValue = 4;
+}
+
 //获取地图地址
 //ResponseType M2O_GetMapActorIdResponse
 message O2M_GetMapActorIdRequest // IRequest

@@ -24,6 +24,7 @@ namespace ET.Client
 		public Button m_btnP1CreateTeam;
 		public Button m_btnP1LeaveTeam;
 		public Button m_btnP1DissolveTeam;
+		public Button m_btnP1NextDayNight;
 		public GameObject m_goP2;
 		public Button m_btnP2SetSkillLevel;
 		public Button m_btnP2SetHPSPFull;

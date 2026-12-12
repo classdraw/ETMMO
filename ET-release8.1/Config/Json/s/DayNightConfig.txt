@@ -1,0 +1,8 @@
+{"dict": [
+[1, {"_t":"DayNightConfig","_id":1,"ElapsedTime":1800000,"DayNightValue":1}],
+[2, {"_t":"DayNightConfig","_id":2,"ElapsedTime":1800000,"DayNightValue":2}],
+[3, {"_t":"DayNightConfig","_id":3,"ElapsedTime":1800000,"DayNightValue":3}],
+[4, {"_t":"DayNightConfig","_id":4,"ElapsedTime":1800000,"DayNightValue":4}],
+[5, {"_t":"DayNightConfig","_id":5,"ElapsedTime":1800000,"DayNightValue":5}],
+[6, {"_t":"DayNightConfig","_id":6,"ElapsedTime":1800000,"DayNightValue":6}],
+]}

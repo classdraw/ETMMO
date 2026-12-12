@@ -32,6 +32,7 @@
 
         public const int CreateMonsterTimer = 411;//创建怪物延迟
         public const int DeadMonsterTimer = 412;//怪物死亡延迟
+        public const int DayNightPhaseTimer = 413;//昼夜时段切换
 
     }
 }

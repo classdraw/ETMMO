@@ -78,6 +78,36 @@ namespace ET.Server
 
             return (ErrorCode.ERR_Success, resp.ActorId);
         }
+
+        public static async ETTask<(int error, int dayNightValue, string message)> GMNextDayNightAsync(Scene mapScene)
+        {
+            if (mapScene == null || mapScene.IsDisposed)
+            {
+                return (ErrorCode.ERR_EnterMapError, 0, "地图场景无效");
+            }
+
+            if (!StartSceneConfigCategory.Instance.MapManagerConfigs.TryGetValue(mapScene.Zone(), out StartSceneConfig sceneConfig))
+            {
+                return (ErrorCode.ERR_EnterMapError, 0, "MapManager 未配置");
+            }
+
+            MessageSender messageSender = mapScene.Root().GetComponent<MessageSender>();
+            if (messageSender == null)
+            {
+                return (ErrorCode.ERR_EnterMapError, 0, "MessageSender 未找到");
+            }
+
+            O2M_GMNextDayNightRequest request = O2M_GMNextDayNightRequest.Create();
+            M2O_GMNextDayNightResponse resp =
+                await messageSender.Call(sceneConfig.ActorId, request, needException: false) as M2O_GMNextDayNightResponse;
+
+            if (resp == null)
+            {
+                return (ErrorCode.ERR_EnterMapError, 0, "MapManager 无响应");
+            }
+
+            return (resp.Error, resp.DayNightValue, resp.Message);
+        }
     }
 }
 

@@ -47,28 +47,29 @@ namespace ET.Client
 			self.m_btnP1LeaveTeam.onClick.AddListener(() => { self.OnP1LeaveTeam(); });
 			self.m_btnP1DissolveTeam = m_bindComponent.GetComponent<Button>(16);
 			self.m_btnP1DissolveTeam.onClick.AddListener(() => { self.OnP1DissolveTeam(); });
-			self.m_goP2 = m_bindComponent.GetGameObject(17);
-			self.m_btnP2SetSkillLevel = m_bindComponent.GetComponent<Button>(18);
+			self.m_btnP1NextDayNight = m_bindComponent.GetComponent<Button>(17);
+			self.m_btnP1NextDayNight.onClick.AddListener(() => { self.OnP1NextDayNight(); });
+			self.m_goP2 = m_bindComponent.GetGameObject(18);
+			self.m_btnP2SetSkillLevel = m_bindComponent.GetComponent<Button>(19);
 			self.m_btnP2SetSkillLevel.onClick.AddListener(() => { self.OnP2SetSkillLevel(); });
-			self.m_btnP2SetHPSPFull = m_bindComponent.GetComponent<Button>(19);
+			self.m_btnP2SetHPSPFull = m_bindComponent.GetComponent<Button>(20);
 			self.m_btnP2SetHPSPFull.onClick.AddListener(() => { self.OnP2SetHPSPFull(); });
-			self.m_btnP2AddExp = m_bindComponent.GetComponent<Button>(20);
+			self.m_btnP2AddExp = m_bindComponent.GetComponent<Button>(21);
 			self.m_btnP2AddExp.onClick.AddListener(() => { self.OnP2AddExp(); });
-			self.m_btnP2AddLevel = m_bindComponent.GetComponent<Button>(21);
+			self.m_btnP2AddLevel = m_bindComponent.GetComponent<Button>(22);
 			self.m_btnP2AddLevel.onClick.AddListener(() => { self.OnP2AddLevel(); });
-			self.m_goP3 = m_bindComponent.GetGameObject(22);
-			self.m_btnP3bag = m_bindComponent.GetComponent<Button>(23);
+			self.m_goP3 = m_bindComponent.GetGameObject(23);
+			self.m_btnP3bag = m_bindComponent.GetComponent<Button>(24);
 			self.m_btnP3bag.onClick.AddListener(() => { self.OnP3bag(); });
-			self.m_btnP3addItem = m_bindComponent.GetComponent<Button>(24);
+			self.m_btnP3addItem = m_bindComponent.GetComponent<Button>(25);
 			self.m_btnP3addItem.onClick.AddListener(() => { self.OnP3addItem(); });
-			self.m_btnP3removeItem = m_bindComponent.GetComponent<Button>(25);
+			self.m_btnP3removeItem = m_bindComponent.GetComponent<Button>(26);
 			self.m_btnP3removeItem.onClick.AddListener(() => { self.OnP3removeItem(); });
-			self.m_goP4 = m_bindComponent.GetGameObject(26);
-			self.m_btnP4CreateMonster = m_bindComponent.GetComponent<Button>(27);
+			self.m_goP4 = m_bindComponent.GetGameObject(27);
+			self.m_btnP4CreateMonster = m_bindComponent.GetComponent<Button>(28);
 			self.m_btnP4CreateMonster.onClick.AddListener(() => { self.OnP4CreateMonster(); });
-			self.m_btnGM = m_bindComponent.GetComponent<Button>(28);
+			self.m_btnGM = m_bindComponent.GetComponent<Button>(29);
 			self.m_btnGM.onClick.AddListener(() => { self.OnGM(); });
-
 		
 			self.m_GOs.Clear();
 			self.m_GOs.Add(self.m_goP1);
@@ -213,6 +214,11 @@ namespace ET.Client
 		public static void OnP1DissolveTeam(this UIHelpComponent self)
 		{
 			RelationshipHelper.GMLeaveTeam(self.Root(),true).Coroutine();
+		}
+		
+		public static void OnP1NextDayNight(this UIHelpComponent self)
+		{
+			DayNightHelper.GMNextDayNight(self.Root()).Coroutine();
 		}
 
 		public static void OnToggle1Change(this UIHelpComponent self, bool isOn)

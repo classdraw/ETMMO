@@ -876,6 +876,87 @@ namespace ET
         }
     }
 
+    // MapManager -> Map：同步当前昼夜枚举
+    [MemoryPackable]
+    [Message(InnerMessage.M2M_SyncDayNight)]
+    public partial class M2M_SyncDayNight : MessageObject, IMessage
+    {
+        public static M2M_SyncDayNight Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(M2M_SyncDayNight), isFromPool) as M2M_SyncDayNight;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int DayNightValue { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.DayNightValue = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
+    [MemoryPackable]
+    [Message(InnerMessage.O2M_GMNextDayNightRequest)]
+    [ResponseType(nameof(M2O_GMNextDayNightResponse))]
+    public partial class O2M_GMNextDayNightRequest : MessageObject, IRequest
+    {
+        public static O2M_GMNextDayNightRequest Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(O2M_GMNextDayNightRequest), isFromPool) as O2M_GMNextDayNightRequest;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+    }
+
+    [MemoryPackable]
+    [Message(InnerMessage.M2O_GMNextDayNightResponse)]
+    public partial class M2O_GMNextDayNightResponse : MessageObject, IResponse
+    {
+        public static M2O_GMNextDayNightResponse Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(M2O_GMNextDayNightResponse), isFromPool) as M2O_GMNextDayNightResponse;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int Error { get; set; }
+
+        [MemoryPackOrder(2)]
+        public string Message { get; set; }
+
+        [MemoryPackOrder(3)]
+        public int DayNightValue { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.Error = default;
+            this.Message = default;
+            this.DayNightValue = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
     // 获取地图地址
     [MemoryPackable]
     [Message(InnerMessage.O2M_GetMapActorIdRequest)]
@@ -2539,5 +2620,8 @@ namespace ET
         public const ushort M2O_QueryRobotSpawnAnchorResponse = 20069;
         public const ushort O2M_RobotSpawnPressureMonstersRequest = 20070;
         public const ushort M2O_RobotSpawnPressureMonstersResponse = 20071;
+        public const ushort M2M_SyncDayNight = 20072;
+        public const ushort O2M_GMNextDayNightRequest = 20073;
+        public const ushort M2O_GMNextDayNightResponse = 20074;
     }
 }
