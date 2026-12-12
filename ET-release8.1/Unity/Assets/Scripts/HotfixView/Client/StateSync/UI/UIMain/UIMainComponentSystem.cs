@@ -14,12 +14,12 @@ namespace ET.Client
     {
         private const float JoystickMoveDistance = 2.5f;
         private const float JoystickDeadZoneSqr = 0.04f;
-        /// <summary>方向变化小于该角度时不重算移动方向，避免手指微抖刷屏。</summary>
-        private const float JoystickDirectionKeepAngle = 18f;
+        /// <summary>方向变化小于该角度时沿用上次方向，减轻微抖；转圈时不宜过大。</summary>
+        private const float JoystickDirectionKeepAngle = 8f;
         /// <summary>摇杆寻路包最小发送间隔（毫秒）。</summary>
-        private const long JoystickMoveInterval = 400;
-        /// <summary>与上次发送目标距离过近则不再发包。</summary>
-        private const float JoystickMinTargetDeltaSqr = 0.49f;
+        private const long JoystickMoveInterval = 250;
+        /// <summary>与上次发送目标距离过近则不再发包（约 0.5m）。</summary>
+        private const float JoystickMinTargetDeltaSqr = 0.25f;
         [EntitySystem]
         private static void Awake(this UIMainComponent self)
         {
@@ -164,8 +164,7 @@ namespace ET.Client
             Unit target = currentScene.GetComponent<UnitComponent>()?.Get(opera.TargetUnitId);
             if (!UIMainTargetHelper.IsTargetAvailable(target))
             {
-                opera.TargetUnitId = 0;
-                self.SetTargetFrameVisible(false);
+                opera.SetTargetUnit(0);
                 return;
             }
 
@@ -218,6 +217,19 @@ namespace ET.Client
             if (self.m_textTargetName != null)
             {
                 self.m_textTargetName.gameObject.SetActive(visible);
+            }
+
+            if (!visible)
+            {
+                if (self.m_sliderSelfTargetHP != null)
+                {
+                    self.m_sliderSelfTargetHP.gameObject.SetActive(false);
+                }
+
+                if (self.m_sliderOtherTargetHP != null)
+                {
+                    self.m_sliderOtherTargetHP.gameObject.SetActive(false);
+                }
             }
         }
 
@@ -357,6 +369,8 @@ namespace ET.Client
                 self.JoystickMoveDirection = move;
                 self.LastJoystickValue = value;
                 self.HasJoystickMoveDirection = true;
+                self.SendJoystickMoveTarget(now);
+                return;
             }
 
             if (now - self.LastJoystickMoveTime < JoystickMoveInterval)

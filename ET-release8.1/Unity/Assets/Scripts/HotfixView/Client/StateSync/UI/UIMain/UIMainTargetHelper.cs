@@ -2,16 +2,10 @@ namespace ET.Client
 {
     internal static class UIMainTargetHelper
     {
-        /// <summary>目标仍存活、仍在场景且模型可见（未离开 AOI 等）。</summary>
+        /// <summary>目标仍在当前场景 AOI 内且模型已创建（死亡不清选中，仅实体移除时失效）。</summary>
         public static bool IsTargetAvailable(Unit target)
         {
             if (target == null || target.IsDisposed)
-            {
-                return false;
-            }
-
-            NumericComponent numeric = target.GetComponent<NumericComponent>();
-            if (numeric == null || numeric[NumericType.Hp] <= 0)
             {
                 return false;
             }

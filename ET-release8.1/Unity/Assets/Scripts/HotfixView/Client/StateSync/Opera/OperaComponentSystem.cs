@@ -20,25 +20,21 @@ namespace ET.Client
         {
             if (Input.GetMouseButtonDown(0))
             {
-                self.HandleLeftClick();
+                if (!IsPointerOverUi())
+                {
+                    self.HandleLeftClick();
+                }
             }
 
-            if (Input.GetMouseButtonDown(1))
+            if (Input.GetMouseButtonDown(1) && !IsPointerOverUi() && self.TryGetClickWorldPosition(out Vector3 clickPosition))
             {
-                if (!self.TryGetClickWorldPosition(out Vector3 clickPosition))
-                {
-                    return;
-                }
-
                 Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(self.Root().CurrentScene());
-                if (myUnit == null || myUnit.IsDisposed || myUnit.IsCasting() || myUnit.IsForbidMove())
+                if (myUnit != null && !myUnit.IsDisposed && !myUnit.IsCasting() && !myUnit.IsForbidMove())
                 {
-                    return;
+                    C2M_PathfindingResult c2MPathfindingResult = C2M_PathfindingResult.Create();
+                    c2MPathfindingResult.Position = clickPosition;
+                    self.Root().GetComponent<ClientSenderComponent>().Send(c2MPathfindingResult);
                 }
-
-                C2M_PathfindingResult c2MPathfindingResult = C2M_PathfindingResult.Create();
-                c2MPathfindingResult.Position = clickPosition;
-                self.Root().GetComponent<ClientSenderComponent>().Send(c2MPathfindingResult);
             }
             
             if (Input.GetKeyDown(KeyCode.Q))
@@ -104,7 +100,7 @@ namespace ET.Client
             return true;
         }
 
-        /// <summary>目标死亡、离屏或已离开 AOI 移除时清空选中。</summary>
+        /// <summary>目标已从场景移除（离开 AOI 等）时清空选中；死亡不处理。</summary>
         public static void ClearTargetIfUnavailable(this OperaComponent self)
         {
             if (self.TargetUnitId == 0)
@@ -112,7 +108,7 @@ namespace ET.Client
                 return;
             }
 
-            Scene scene = self.Scene();
+            Scene scene = self.ResolveOperaScene();
             Unit target = scene?.GetComponent<UnitComponent>()?.Get(self.TargetUnitId);
             if (UIMainTargetHelper.IsTargetAvailable(target))
             {
@@ -125,6 +121,24 @@ namespace ET.Client
         private static Scene ResolveOperaScene(this OperaComponent self)
         {
             return self.Scene() ?? self.Root().CurrentScene();
+        }
+
+        /// <summary>当前指针是否在 UI 上（摇杆、按钮等）；命中 UI 时不做点选/点地。</summary>
+        private static bool IsPointerOverUi()
+        {
+            UnityEngine.EventSystems.EventSystem unityEventSystem = UnityEngine.EventSystems.EventSystem.current;
+            if (unityEventSystem == null)
+            {
+                return false;
+            }
+
+            if (Input.touchCount > 0)
+            {
+                Touch touch = Input.GetTouch(0);
+                return unityEventSystem.IsPointerOverGameObject(touch.fingerId);
+            }
+
+            return unityEventSystem.IsPointerOverGameObject(-1);
         }
 
         /// <summary>左键：仅处理 Role / Ground 射线命中（最近优先）。</summary>
