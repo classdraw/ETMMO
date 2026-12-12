@@ -6,6 +6,15 @@
 TEXTURE2D(_SceneShadowRT);
 SAMPLER(sampler_SceneShadowRT);
 
+// 地面主光/云影压暗强度（1=全黑影，0.7≈70% 不透明度）。
+static const half kGroundShadowOpacity = 0.7h;
+
+half3 SR_ApplyGroundBlackShadow(half3 litRgb, half litFactor)
+{
+    half inShadow = 1.0h - saturate(litFactor);
+    return lerp(litRgb, half3(0.0h, 0.0h, 0.0h), inShadow * kGroundShadowOpacity);
+}
+
 // channelMask: 材质/贴图遮罩，与投影 RT 按 RGBA 通道一一对应。
 // 例：遮罩 (1,0,0,0) + RT (0,1,0,0) → dot=0 无阴影；(1,1,0,0) + RT (0,1,0,0) → dot=1 有阴影。
 half3 ApplySRSceneShadow(

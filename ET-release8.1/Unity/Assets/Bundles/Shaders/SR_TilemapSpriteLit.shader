@@ -164,7 +164,8 @@ Shader "Custom/SR_TilemapSpriteLit"{
                 half3 litColor = SR_ApplySpriteRealtimeLighting(albedo, mainLight, normalWS, bakedGI);
                 litColor += GetFakeLight(input.positionWS, normalWS);
 
-                litColor = ApplySSCSCloudShadow(litColor, input.positionWS, normalWS);
+                litColor = ApplySSCSGroundBlackShadow(
+                    litColor, input.positionWS, normalWS, mainLight.shadowAttenuation);
 
                 litColor = SR_ApplySceneShadowOnLit(
                     litColor,

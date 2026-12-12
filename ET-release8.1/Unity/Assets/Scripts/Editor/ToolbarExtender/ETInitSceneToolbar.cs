@@ -10,8 +10,9 @@ using UnityToolbarExtender;
 namespace ET
 {
 	/// <summary>
-	/// 在工具栏播放按钮左侧增加场景下拉切换（不含 Assets/Art 目录），仅打开场景不运行。
-	/// F1 / ET/Play Init Scene 仍由 <see cref="PlayInitSceneShortcut"/> 负责打开 Init 并播放。
+	/// 在工具栏播放按钮左侧增加「启动游戏」和场景下拉切换（不含 Assets/Art 目录）。
+	/// 「启动游戏」先打开 Init，等待 0.5 秒再运行；场景下拉仅打开场景不运行。
+	/// F1 / ET/Play Init Scene 仍由 <see cref="PlayInitSceneShortcut"/> 负责。
 	/// </summary>
 	[InitializeOnLoad]
 	public static class ETInitSceneToolbar
@@ -37,6 +38,17 @@ namespace ET
 			};
 
 			GUILayout.FlexibleSpace();
+
+			using (new EditorGUI.DisabledScope(EditorApplication.isCompiling))
+			{
+				var startContent = new GUIContent("启动游戏", "切换到 Init 场景并运行（F1）");
+				if (GUILayout.Button(startContent, _buttonGuiStyle, GUILayout.MinWidth(72)))
+				{
+					PlayInitSceneShortcut.StartPlayInitScene();
+				}
+			}
+
+			GUILayout.Space(4);
 
 			string label = GetButtonLabel();
 			var content = new GUIContent(label, "切换工程场景（不含 Art 目录），不自动运行");

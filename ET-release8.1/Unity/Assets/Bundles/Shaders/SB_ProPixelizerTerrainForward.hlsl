@@ -108,7 +108,8 @@ void ProPixelizerTerrainFragment(
     SBVaryings sbInput = SB_BuildVaryingsFromTerrain(IN, inputData);
     half3 specColor = lerp(half3(0.04h, 0.04h, 0.04h), albedo, metallic);
     half3 color = SB_ShadeProPixelizer(sbInput, albedo, inputData.normalWS, half3(0, 0, 0), smoothness, specColor);
-    color = ApplySSCSCloudShadow(color, sbInput.positionWS, inputData.normalWS);
+    Light mainLight = SR_GetMainLightOptional(sbInput.shadowCoord);
+    color = ApplySSCSGroundBlackShadow(color, sbInput.positionWS, inputData.normalWS, mainLight.shadowAttenuation);
 
     float alphaOut;
     float2 ditherUV;
