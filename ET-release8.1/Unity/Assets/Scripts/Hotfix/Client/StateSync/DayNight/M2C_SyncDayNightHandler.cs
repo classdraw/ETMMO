@@ -8,19 +8,12 @@ namespace ET.Client
             Scene currentScene = root.CurrentScene();
             if (currentScene == null)
             {
-                Log.Warning("[DayNight] 收到同步但 CurrentScene 为空，已忽略");
+                Log.Warning("[DayNight] 收到同步但 CurrentScene 为空，已忽略（进图后服务端会再 SyncToUnit）");
                 await ETTask.CompletedTask;
                 return;
             }
 
-            Log.Info(
-                $"[DayNight] 收到同步 phase={(DayNightPhase)message.DayNightValue} gameTime={DayNightCycleHelper.FormatGameTime(message.GameDayTimeSeconds)}");
-            EventSystem.Instance.Publish(currentScene, new SyncDayNight
-            {
-                DayNightValue = message.DayNightValue,
-                GameDayTimeSeconds = message.GameDayTimeSeconds,
-                TotalCycleMilliseconds = message.TotalCycleMilliseconds,
-            });
+            DayNightClientSyncPublisher.PublishToCurrentScene(currentScene, message);
             await ETTask.CompletedTask;
         }
     }

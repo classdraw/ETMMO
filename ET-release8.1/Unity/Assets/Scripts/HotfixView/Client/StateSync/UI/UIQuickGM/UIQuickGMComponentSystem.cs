@@ -20,7 +20,12 @@ namespace ET.Client
         {
             UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
             self.m_goPanel = m_bindComponent.GetGameObject(0);
-            self.m_panelRect = self.m_goPanel.GetComponent<RectTransform>();
+            self.m_panelRect = self.m_goPanel != null ? self.m_goPanel.GetComponent<RectTransform>() : null;
+            if (self.m_panelRect == null)
+            {
+                Log.Error("UIQuickGM 未找到 m_goPanel 的 RectTransform");
+            }
+
             self.m_btnTap1 = m_bindComponent.GetComponent<Button>(1);
             self.m_btnTap1.onClick.AddListener(() => { self.OnTap1(); });
             self.m_btnTap2 = m_bindComponent.GetComponent<Button>(2);
@@ -31,11 +36,13 @@ namespace ET.Client
             self.m_btnP1LevelUpOne = m_bindComponent.GetComponent<Button>(5);
             self.m_btnP1LevelUpOne.onClick.AddListener(() => { self.OnP1LevelUpOne(); });
             self.m_goP2 = m_bindComponent.GetGameObject(6);
-            self.m_btnClickOpen = m_bindComponent.GetComponent<Button>(7);
+            self.m_btnP2NextTime = m_bindComponent.GetComponent<Button>(7);
+            self.m_btnP2NextTime.onClick.AddListener(() => { self.OnP2NextTime(); });
+            self.m_btnClickOpen = m_bindComponent.GetComponent<Button>(8);
             self.m_btnClickOpen.onClick.AddListener(() => { self.OnClickOpen(); });
-            self.m_btnClickClose = m_bindComponent.GetComponent<Button>(8);
+            self.m_btnClickClose = m_bindComponent.GetComponent<Button>(9);
             self.m_btnClickClose.onClick.AddListener(() => { self.OnClickClose(); });
-            
+
             self.m_isExpanded = false;
             self.ApplyCollapsedVisual(immediate: true);
             self.OnTap1();
@@ -76,6 +83,11 @@ namespace ET.Client
         public static void OnP1LevelUpOne(this UIQuickGMComponent self)
         {
             BattleHelper.GMLevelUp(self.Root(), 1).Coroutine();
+        }
+        
+        public static void OnP2NextTime(this UIQuickGMComponent self)
+        {
+            DayNightHelper.GMNextDayNight(self.Root()).Coroutine();
         }
 
         public static void OnClickOpen(this UIQuickGMComponent self)

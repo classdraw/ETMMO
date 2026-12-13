@@ -941,5 +941,7 @@ message M2C_GMNextDayNight // ILocationResponse
 	int32 Error = 2;
 	string Message = 3;
 	int32 DayNightValue = 4;
+	int32 GameDayTimeSeconds = 5;
+	int32 TotalCycleMilliseconds = 6;
 }
 //////////////////////相关GM///////////////////////////////////////////

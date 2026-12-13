@@ -10,6 +10,7 @@ namespace ET.Client
     [FriendOf(typeof(UIMainComponent))]
     [FriendOf(typeof(CameraPlayComponent))]
     [FriendOf(typeof(OperaComponent))]
+    [FriendOfAttribute(typeof(ET.Client.DayNightClockComponent))]
     public static partial class UIMainComponentSystem
     {
         private const float JoystickMoveDistance = 2.5f;
@@ -25,23 +26,25 @@ namespace ET.Client
         {
             UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
             self.m_textTime = m_bindComponent.GetComponent<Text>(0);
-            self.m_sliderHeadHP = m_bindComponent.GetComponent<Slider>(1);
-            self.m_sliderHeadMP = m_bindComponent.GetComponent<Slider>(2);
-            self.m_textPlayerName = m_bindComponent.GetComponent<Text>(3);
-            self.m_textLevelText = m_bindComponent.GetComponent<Text>(4);
-            self.m_goTargetFrame = m_bindComponent.GetGameObject(5);
-            self.m_sliderSelfTargetHP = m_bindComponent.GetComponent<Slider>(6);
-            self.m_sliderOtherTargetHP = m_bindComponent.GetComponent<Slider>(7);
-            self.m_textTargetName = m_bindComponent.GetComponent<Text>(8);
-            self.m_sliderExp = m_bindComponent.GetComponent<Slider>(9);
-            self.m_sliderHP = m_bindComponent.GetComponent<Slider>(10);
-            self.m_sliderMP = m_bindComponent.GetComponent<Slider>(11);
-            self.m_btnBag = m_bindComponent.GetComponent<Button>(12);
+            self.m_imgDayNightIcon = m_bindComponent.GetComponent<Image>(1);
+            self.m_sliderHeadHP = m_bindComponent.GetComponent<Slider>(2);
+            self.m_sliderHeadMP = m_bindComponent.GetComponent<Slider>(3);
+            self.m_textPlayerName = m_bindComponent.GetComponent<Text>(4);
+            self.m_textLevelText = m_bindComponent.GetComponent<Text>(5);
+            self.m_goTargetFrame = m_bindComponent.GetGameObject(6);
+            self.m_sliderSelfTargetHP = m_bindComponent.GetComponent<Slider>(7);
+            self.m_sliderOtherTargetHP = m_bindComponent.GetComponent<Slider>(8);
+            self.m_textTargetName = m_bindComponent.GetComponent<Text>(9);
+            self.m_sliderExp = m_bindComponent.GetComponent<Slider>(10);
+            self.m_sliderHP = m_bindComponent.GetComponent<Slider>(11);
+            self.m_sliderMP = m_bindComponent.GetComponent<Slider>(12);
+            self.m_btnBag = m_bindComponent.GetComponent<Button>(13);
             self.m_btnBag.onClick.AddListener(() => { self.OnBag(); });
-            self.m_btnEquipment = m_bindComponent.GetComponent<Button>(13);
+            self.m_btnEquipment = m_bindComponent.GetComponent<Button>(14);
             self.m_btnEquipment.onClick.AddListener(() => { self.OnEquipment(); });
-            self.m_btnSkill = m_bindComponent.GetComponent<Button>(14);
+            self.m_btnSkill = m_bindComponent.GetComponent<Button>(15);
             self.m_btnSkill.onClick.AddListener(() => { self.OnSkill(); });
+
 
             self.m_joystick = self.GetParent<UI>().GameObject.GetComponentInChildren<JoystickCtrl>(true);
             if (self.m_joystick == null)
@@ -56,8 +59,9 @@ namespace ET.Client
 
             self.SetTargetFrameVisible(false);
             self.RefreshHpAndSp();
+            UIMainDayNightIconHelper.TryRefreshFromSceneClock(self, self.Root().CurrentScene());
         }
-        
+
         [EntitySystem]
         private static void Update(this UIMainComponent self)
         {
@@ -322,7 +326,7 @@ namespace ET.Client
             slider.value = 0;
             slider.value = targetValue;
         }
-        
+
         public static void OnEquipment(this UIMainComponent self)
         {
             Scene scene = self.Root().CurrentScene();
@@ -359,7 +363,7 @@ namespace ET.Client
             UISkillHelper.Open(scene);
         }
 
-        
+
         public static void OnJoystickPointerDown(this UIMainComponent self, Vector2 value)
         {
             //Log.Info($"Joystick PointerDown: {value}");

@@ -876,7 +876,7 @@ namespace ET
         }
     }
 
-    // MapManager -> Map：同步当前昼夜枚举
+    // MapManager -> Map：同步当前昼夜时段与虚拟时钟
     [MemoryPackable]
     [Message(InnerMessage.M2M_SyncDayNight)]
     public partial class M2M_SyncDayNight : MessageObject, IMessage
@@ -892,6 +892,12 @@ namespace ET
         [MemoryPackOrder(1)]
         public int DayNightValue { get; set; }
 
+        [MemoryPackOrder(2)]
+        public int GameDayTimeSeconds { get; set; }
+
+        [MemoryPackOrder(3)]
+        public int TotalCycleMilliseconds { get; set; }
+
         public override void Dispose()
         {
             if (!this.IsFromPool)
@@ -901,6 +907,8 @@ namespace ET
 
             this.RpcId = default;
             this.DayNightValue = default;
+            this.GameDayTimeSeconds = default;
+            this.TotalCycleMilliseconds = default;
 
             ObjectPool.Instance.Recycle(this);
         }
@@ -941,6 +949,12 @@ namespace ET
         [MemoryPackOrder(3)]
         public int DayNightValue { get; set; }
 
+        [MemoryPackOrder(4)]
+        public int GameDayTimeSeconds { get; set; }
+
+        [MemoryPackOrder(5)]
+        public int TotalCycleMilliseconds { get; set; }
+
         public override void Dispose()
         {
             if (!this.IsFromPool)
@@ -952,6 +966,8 @@ namespace ET
             this.Error = default;
             this.Message = default;
             this.DayNightValue = default;
+            this.GameDayTimeSeconds = default;
+            this.TotalCycleMilliseconds = default;
 
             ObjectPool.Instance.Recycle(this);
         }

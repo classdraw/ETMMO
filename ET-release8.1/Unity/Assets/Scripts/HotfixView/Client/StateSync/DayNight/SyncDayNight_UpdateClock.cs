@@ -9,7 +9,7 @@ namespace ET.Client
         protected override async ETTask Run(Scene scene, SyncDayNight args)
         {
             DayNightClockComponent clock = scene.GetComponent<DayNightClockComponent>() ?? scene.AddComponent<DayNightClockComponent>();
-            clock.ApplyServerSync(args.GameDayTimeSeconds, args.TotalCycleMilliseconds);
+            clock.ApplyServerSync(args.GameDayTimeSeconds, args.DayNightValue, args.TotalCycleMilliseconds);
             await ETTask.CompletedTask;
         }
     }

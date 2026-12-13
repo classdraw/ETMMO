@@ -12,7 +12,7 @@ namespace ET.Server
                 return;
             }
 
-            self.AdvancePhase();
+            self.AdvancePhase("定时器");
         }
     }
 
@@ -29,7 +29,6 @@ namespace ET.Server
         {
             self.InitFromConfigAndWallClock();
             self.ScheduleCurrentPhaseTimer();
-            Log.Console($"[DayNight] 启动 zone={self.Zone()} configId={self.CurrentConfigId} value={self.DayNightValue}");
         }
 
         [EntitySystem]
@@ -84,6 +83,7 @@ namespace ET.Server
 
             self.CurrentConfigId = current.Id;
             self.DayNightValue = current.DayNightValue;
+            self.InitSyncAnchorFromWallClock();
         }
 
         private static void ScheduleCurrentPhaseTimer(this DayNightComponent self)
@@ -91,67 +91,43 @@ namespace ET.Server
             TimerComponent timerComponent = self.Root().GetComponent<TimerComponent>();
             timerComponent?.Remove(ref self.PhaseTimer);
 
-            if (self.CurrentConfigId <= 0 || self.TotalCycleMilliseconds <= 0)
+            if (self.DayNightValue <= (int)DayNightPhase.None || self.TotalCycleMilliseconds <= 0)
             {
                 return;
             }
 
             self.TotalCycleMilliseconds = DayNightCycleHelper.GetTotalCycleMilliseconds();
-            List<DayNightConfig> ordered = DayNightCycleHelper.GetOrderedConfigs();
-            long nowMs = TimeInfo.Instance.ServerNow();
-            int cycleOffset = (int)(nowMs % self.TotalCycleMilliseconds);
-
-            int walked = 0;
-            int remainMs = MinSegmentMs;
-            foreach (DayNightConfig cfg in ordered)
-            {
-                int segMs = DayNightCycleHelper.GetSegmentDurationMilliseconds(cfg);
-                if (segMs <= 0)
-                {
-                    segMs = MinSegmentMs;
-                }
-
-                if (cfg.Id == self.CurrentConfigId)
-                {
-                    remainMs = walked + segMs - cycleOffset;
-                    break;
-                }
-
-                walked += segMs;
-            }
-
-            if (remainMs <= 0)
-            {
-                remainMs = MinSegmentMs;
-            }
+            int currentGameSec = self.GetCurrentGameDayTimeSeconds();
+            int remainMs = DayNightCycleHelper.GetRemainingSegmentMilliseconds(
+                self.DayNightValue, currentGameSec, self.TotalCycleMilliseconds, MinSegmentMs);
 
             long fireAt = TimeInfo.Instance.ServerFrameTime() + remainMs;
             self.PhaseTimer = timerComponent.NewOnceTimer(fireAt, TimerInvokeType.DayNightPhaseTimer, self);
         }
 
-        public static void AdvancePhase(this DayNightComponent self)
+        public static void AdvancePhase(this DayNightComponent self, string source = "切换")
         {
-            List<DayNightConfig> ordered = DayNightCycleHelper.GetOrderedConfigs();
-            if (ordered.Count == 0)
+            if (self.DayNightValue <= (int)DayNightPhase.None)
             {
                 return;
             }
 
-            int index = ordered.FindIndex(c => c.Id == self.CurrentConfigId);
-            if (index < 0)
+            // Quick GM / 定时器：只按全服 DayNightValue 1→2→…→6→1；CurrentConfigId 随行同步（光照映射仅在客户端表现）
+            int prevValue = self.DayNightValue;
+            int nextValue = DayNightCycleHelper.GetNextDayNightValue(prevValue);
+            DayNightConfig next = DayNightCycleHelper.FindConfigByDayNightValue(nextValue);
+            if (next == null)
             {
-                index = 0;
-            }
-            else
-            {
-                index = (index + 1) % ordered.Count;
+                Log.Error($"[DayNight] 找不到下一时段 DayNightValue={nextValue}");
+                return;
             }
 
-            DayNightConfig next = ordered[index];
             self.CurrentConfigId = next.Id;
             self.DayNightValue = next.DayNightValue;
+            self.SyncAnchorToCurrentPhaseStart();
 
-            Log.Console($"[DayNight] 切换 zone={self.Zone()} configId={self.CurrentConfigId} value={self.DayNightValue}");
+            int gameSec = self.GetCurrentGameDayTimeSeconds();
+            DayNightTraceLog.ServerPhaseChange(source, prevValue, self.DayNightValue, gameSec);
             self.BroadcastToAllMaps();
             self.ScheduleCurrentPhaseTimer();
         }
@@ -184,6 +160,8 @@ namespace ET.Server
 
             M2M_SyncDayNight message = M2M_SyncDayNight.Create();
             message.DayNightValue = self.DayNightValue;
+            message.GameDayTimeSeconds = self.GetCurrentGameDayTimeSeconds();
+            message.TotalCycleMilliseconds = self.TotalCycleMilliseconds;
             self.Root().GetComponent<MessageSender>().Send(mapUnit.actorId, message);
         }
 

@@ -16,6 +16,7 @@ namespace ET.Client
         public Button m_btnP1SetHPSPFull;
         public Button m_btnP1LevelUpOne;
         public GameObject m_goP2;
+        public Button m_btnP2NextTime;
         public Button m_btnClickOpen;
         public Button m_btnClickClose;
         

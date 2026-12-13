@@ -194,11 +194,14 @@ message M2M_MapCloseTransfer // IMessage
 	ActorId TargetActorId = 3;
 }
 
-// MapManager -> Map：同步当前昼夜枚举
+// MapManager -> Map：同步当前昼夜时段与虚拟时钟
 message M2M_SyncDayNight // IMessage
 {
 	int32 RpcId = 1;
 	int32 DayNightValue = 2;
+	// 游戏内自 00:00 起的秒数（已按配表换算）
+	int32 GameDayTimeSeconds = 3;
+	int32 TotalCycleMilliseconds = 4;
 }
 
 // GM：切换下一昼夜时段
@@ -214,6 +217,8 @@ message M2O_GMNextDayNightResponse // IResponse
 	int32 Error = 2;
 	string Message = 3;
 	int32 DayNightValue = 4;
+	int32 GameDayTimeSeconds = 5;
+	int32 TotalCycleMilliseconds = 6;
 }
 
 //获取地图地址

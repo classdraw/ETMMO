@@ -5,9 +5,12 @@ namespace ET.Server
     {
         protected override async ETTask Run(Unit unit, C2M_GMNextDayNight request, M2C_GMNextDayNight response)
         {
-            (int error, int dayNightValue, string message) = await MapManagerHelper.GMNextDayNightAsync(unit.Scene());
+            (int error, int dayNightValue, int gameDayTimeSeconds, int totalCycleMs, string message) =
+                await MapManagerHelper.GMNextDayNightAsync(unit.Scene());
             response.Error = error;
             response.DayNightValue = dayNightValue;
+            response.GameDayTimeSeconds = gameDayTimeSeconds;
+            response.TotalCycleMilliseconds = totalCycleMs;
             response.Message = message;
         }
     }

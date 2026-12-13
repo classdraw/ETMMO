@@ -79,22 +79,23 @@ namespace ET.Server
             return (ErrorCode.ERR_Success, resp.ActorId);
         }
 
-        public static async ETTask<(int error, int dayNightValue, string message)> GMNextDayNightAsync(Scene mapScene)
+        public static async ETTask<(int error, int dayNightValue, int gameDayTimeSeconds, int totalCycleMs, string message)> GMNextDayNightAsync(
+            Scene mapScene)
         {
             if (mapScene == null || mapScene.IsDisposed)
             {
-                return (ErrorCode.ERR_EnterMapError, 0, "地图场景无效");
+                return (ErrorCode.ERR_EnterMapError, 0, 0, 0, "地图场景无效");
             }
 
             if (!StartSceneConfigCategory.Instance.MapManagerConfigs.TryGetValue(mapScene.Zone(), out StartSceneConfig sceneConfig))
             {
-                return (ErrorCode.ERR_EnterMapError, 0, "MapManager 未配置");
+                return (ErrorCode.ERR_EnterMapError, 0, 0, 0, "MapManager 未配置");
             }
 
             MessageSender messageSender = mapScene.Root().GetComponent<MessageSender>();
             if (messageSender == null)
             {
-                return (ErrorCode.ERR_EnterMapError, 0, "MessageSender 未找到");
+                return (ErrorCode.ERR_EnterMapError, 0, 0, 0, "MessageSender 未找到");
             }
 
             O2M_GMNextDayNightRequest request = O2M_GMNextDayNightRequest.Create();
@@ -103,10 +104,10 @@ namespace ET.Server
 
             if (resp == null)
             {
-                return (ErrorCode.ERR_EnterMapError, 0, "MapManager 无响应");
+                return (ErrorCode.ERR_EnterMapError, 0, 0, 0, "MapManager 无响应");
             }
 
-            return (resp.Error, resp.DayNightValue, resp.Message);
+            return (resp.Error, resp.DayNightValue, resp.GameDayTimeSeconds, resp.TotalCycleMilliseconds, resp.Message);
         }
     }
 }

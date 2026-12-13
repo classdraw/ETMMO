@@ -17,23 +17,28 @@ namespace ET.Server
                 return;
             }
 
-            SendToUnit(unit, mapComponent.DayNightValue);
+            SendToUnit(unit, mapComponent);
         }
 
-        public static void SendToUnit(Unit unit, int dayNightValue)
+        public static void SendToUnit(Unit unit, MapComponent mapComponent)
         {
-            if (unit == null || unit.IsDisposed || unit.IsRobot() || dayNightValue <= (int)DayNightPhase.None)
+            if (unit == null || unit.IsDisposed || unit.IsRobot() || mapComponent == null)
             {
                 return;
             }
 
-            M2C_SyncDayNight message = CreateSyncDayNightMessage(dayNightValue);
+            if (mapComponent.DayNightValue <= (int)DayNightPhase.None)
+            {
+                return;
+            }
+
+            M2C_SyncDayNight message = CreateSyncDayNightMessage(mapComponent);
             MapMessageHelper.SendClient(unit, message, NoticeClientType.Self);
         }
 
-        public static void BroadcastMap(Scene scene, int dayNightValue)
+        public static void BroadcastMap(Scene scene, M2M_SyncDayNight sync)
         {
-            if (scene == null || scene.IsDisposed || dayNightValue <= (int)DayNightPhase.None)
+            if (scene == null || scene.IsDisposed || sync == null || sync.DayNightValue <= (int)DayNightPhase.None)
             {
                 return;
             }
@@ -41,7 +46,10 @@ namespace ET.Server
             MapComponent mapComponent = scene.GetComponent<MapComponent>();
             if (mapComponent != null)
             {
-                mapComponent.DayNightValue = dayNightValue;
+                mapComponent.DayNightValue = sync.DayNightValue;
+                mapComponent.SyncGameDayTimeSeconds = sync.GameDayTimeSeconds;
+                mapComponent.SyncGameDayTimeServerMs = TimeInfo.Instance.ServerNow();
+                mapComponent.TotalCycleMilliseconds = sync.TotalCycleMilliseconds;
             }
 
             UnitComponent unitComponent = scene.GetComponent<UnitComponent>();
@@ -50,7 +58,10 @@ namespace ET.Server
                 return;
             }
 
-            M2C_SyncDayNight message = CreateSyncDayNightMessage(dayNightValue);
+            M2C_SyncDayNight message = M2C_SyncDayNight.Create();
+            message.DayNightValue = sync.DayNightValue;
+            message.GameDayTimeSeconds = sync.GameDayTimeSeconds;
+            message.TotalCycleMilliseconds = sync.TotalCycleMilliseconds;
             (message as MessageObject).IsFromPool = false;
 
             MessageLocationSenderOneType gateSession =
@@ -72,16 +83,33 @@ namespace ET.Server
             }
         }
 
-        private static M2C_SyncDayNight CreateSyncDayNightMessage(int dayNightValue)
+        private static M2C_SyncDayNight CreateSyncDayNightMessage(MapComponent mapComponent)
         {
-            int totalCycleMs = DayNightCycleHelper.GetTotalCycleMilliseconds();
-            int gameDayTimeSeconds = DayNightCycleHelper.ComputeGameDayTimeSeconds(TimeInfo.Instance.ServerNow());
+            int totalCycleMs = mapComponent.TotalCycleMilliseconds > 0
+                ? mapComponent.TotalCycleMilliseconds
+                : DayNightCycleHelper.GetTotalCycleMilliseconds();
+            int gameDayTimeSeconds = ResolveMapGameDayTimeSeconds(mapComponent, totalCycleMs);
 
             M2C_SyncDayNight message = M2C_SyncDayNight.Create();
-            message.DayNightValue = dayNightValue;
+            message.DayNightValue = mapComponent.DayNightValue;
             message.GameDayTimeSeconds = gameDayTimeSeconds;
             message.TotalCycleMilliseconds = totalCycleMs;
             return message;
+        }
+
+        private static int ResolveMapGameDayTimeSeconds(MapComponent mapComponent, int totalCycleMs)
+        {
+            if (mapComponent.SyncGameDayTimeServerMs <= 0 || totalCycleMs <= 0)
+            {
+                return DayNightCycleHelper.ComputeGameDayTimeSeconds(TimeInfo.Instance.ServerNow(), totalCycleMs);
+            }
+
+            long deltaMs = TimeInfo.Instance.ServerNow() - mapComponent.SyncGameDayTimeServerMs;
+            return DayNightCycleHelper.AdvanceGameDayTimeSecondsInPhase(
+                mapComponent.DayNightValue,
+                mapComponent.SyncGameDayTimeSeconds,
+                deltaMs,
+                totalCycleMs);
         }
     }
 }

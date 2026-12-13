@@ -5,7 +5,7 @@ namespace ET.Server
     {
         protected override async ETTask Run(Scene scene, M2M_SyncDayNight message)
         {
-            DayNightNoticeHelper.BroadcastMap(scene, message.DayNightValue);
+            DayNightNoticeHelper.BroadcastMap(scene, message);
             await ETTask.CompletedTask;
         }
     }

@@ -10,6 +10,9 @@ namespace ET
             OuterMessage.G2C_Ping, 
             OuterMessage.C2G_Benchmark, 
             OuterMessage.G2C_Benchmark,
+            OuterMessage.M2C_SyncDayNight,
+            OuterMessage.C2M_GMNextDayNight,
+            OuterMessage.M2C_GMNextDayNight,
         };
 
         public void Awake()
