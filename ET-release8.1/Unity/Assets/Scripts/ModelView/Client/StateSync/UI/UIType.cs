@@ -12,6 +12,7 @@ namespace ET.Client
 	    public const string UIHelp = "UIHelp";
 	    public const string UIQuickGM = "UIQuickGM";
 	    public const string UIMain = "UIMain";
+	    public const string UISkillOperation = "UISkillOperation";
 	    public const string UIBag = "UIBag";
 	    public const string UISkill = "UISkill";
 	    public const string UIEquipment = "UIEquipment";

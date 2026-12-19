@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using SuperScrollView;
 using TEngine;
+using XEngine.UI;
 
 namespace TEngine.Editor.UI
 {
@@ -630,6 +631,9 @@ namespace TEngine.Editor.UI
 
                 type = assembly.GetType($"GameLogic.{enumName}");
                 if (type != null) return type;
+
+                type = assembly.GetType($"XEngine.UI.{enumName}");
+                if (type != null) return type;
             }
 
             return null;
@@ -662,6 +666,7 @@ namespace TEngine.Editor.UI
                 UIComponentName.TextMeshProUGUI => typeof(TextMeshProUGUI),
                 UIComponentName.LayoutLoopList => typeof(LayoutLoopList),
                 UIComponentName.LoopListView2 => typeof(LoopListView2),
+                UIComponentName.JoystickCtrl => typeof(JoystickCtrl),
                 _ => null,
             };
         }

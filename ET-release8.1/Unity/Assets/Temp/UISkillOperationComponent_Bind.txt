@@ -1,0 +1,59 @@
+﻿//----------------------------------------------------------
+// UIBindComponent 生成 — 文本预览，可复制到工程中使用
+//----------------------------------------------------------
+
+using ET;
+using GameLogic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ET.Client
+{
+	[ComponentOf(typeof(UI))]
+	public class UISkillOperationComponent : Entity, IAwake, IDestroy
+	{
+		public Image m_imgIcon1;
+		public RadialFilledImage m_imgskillMask1;
+		public JoystickCtrl m_joystick1;
+		public Image m_imgIcon2;
+		public RadialFilledImage m_imgskillMask2;
+		public JoystickCtrl m_joystick2;
+		public Image m_imgIcon3;
+		public RadialFilledImage m_imgskillMask3;
+		public JoystickCtrl m_joystick3;
+		public Image m_imgIcon4;
+		public RadialFilledImage m_imgskillMask4;
+		public JoystickCtrl m_joystick4;
+	}
+}
+
+namespace ET.Client
+{
+	[EntitySystemOf(typeof(UISkillOperationComponent))]
+	[FriendOf(typeof(UISkillOperationComponent))]
+	public static partial class UISkillOperationComponentSystem
+	{
+		[EntitySystem]
+		private static void Awake(this UISkillOperationComponent self)
+		{
+			UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
+			self.m_imgIcon1 = m_bindComponent.GetComponent<Image>(0);
+			self.m_imgskillMask1 = m_bindComponent.GetComponent<RadialFilledImage>(1);
+			self.m_joystick1 = m_bindComponent.GetComponent<JoystickCtrl>(2);
+			self.m_imgIcon2 = m_bindComponent.GetComponent<Image>(3);
+			self.m_imgskillMask2 = m_bindComponent.GetComponent<RadialFilledImage>(4);
+			self.m_joystick2 = m_bindComponent.GetComponent<JoystickCtrl>(5);
+			self.m_imgIcon3 = m_bindComponent.GetComponent<Image>(6);
+			self.m_imgskillMask3 = m_bindComponent.GetComponent<RadialFilledImage>(7);
+			self.m_joystick3 = m_bindComponent.GetComponent<JoystickCtrl>(8);
+			self.m_imgIcon4 = m_bindComponent.GetComponent<Image>(9);
+			self.m_imgskillMask4 = m_bindComponent.GetComponent<RadialFilledImage>(10);
+			self.m_joystick4 = m_bindComponent.GetComponent<JoystickCtrl>(11);
+		}
+
+		[EntitySystem]
+		private static void Destroy(this UISkillOperationComponent self)
+		{
+		}
+	}
+}

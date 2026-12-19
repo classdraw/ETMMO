@@ -96,5 +96,6 @@ namespace TEngine.Editor.UI
         Dropdown,
         LayoutLoopList,
         LoopListView2,
+        JoystickCtrl,
     }
 }
