@@ -25,6 +25,15 @@ namespace ET.Client
             await presentation.InitAsync(loader);
 
             root.GetComponent<CameraPlayComponent>()?.BindPlayer(gameObjectComponent.GameObject);
+
+            Scene currentScene = root.CurrentScene();
+            UI mainUi = currentScene?.GetComponent<UIComponent>()?.Get(UIType.UIMain);
+            UIMainComponent main = mainUi?.GetComponent<UIMainComponent>();
+            if (main != null)
+            {
+                await UIMainHeadHelper.RefreshFromUnitAsync(main, unit);
+            }
+
             await ETTask.CompletedTask;
         }
     }

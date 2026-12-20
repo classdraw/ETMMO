@@ -69,6 +69,38 @@ namespace ET
             return TryGetJobConfig(job, out JobConfig config) ? config.Name : string.Empty;
         }
 
+        public static bool TryGetJobType(int job, out FrameRoleJobType jobType)
+        {
+            jobType = FrameRoleJobType.None;
+            if (!TryGetJobConfig(job, out JobConfig config) || config.Type <= 0 || config.Type > (int)FrameRoleJobType.Witch)
+            {
+                return false;
+            }
+
+            jobType = (FrameRoleJobType)config.Type;
+            return true;
+        }
+
+        public static bool TryGetJobTypeByUnitConfigId(int unitConfigId, out FrameRoleJobType jobType)
+        {
+            jobType = FrameRoleJobType.None;
+            if (unitConfigId <= 0 || JobConfigCategory.Instance == null)
+            {
+                return false;
+            }
+
+            foreach (JobConfig config in JobConfigCategory.Instance.GetAll().Values)
+            {
+                if (config.UnitId == unitConfigId && config.Type > 0 && config.Type <= (int)FrameRoleJobType.Witch)
+                {
+                    jobType = (FrameRoleJobType)config.Type;
+                    return true;
+                }
+            }
+
+            return TryGetJobType(unitConfigId, out jobType);
+        }
+
         public static bool TryGetUnitConfigId(int job, out int unitConfigId)
         {
             unitConfigId = 0;

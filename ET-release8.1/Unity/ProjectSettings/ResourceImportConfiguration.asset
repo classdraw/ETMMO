@@ -18,11 +18,11 @@ MonoBehaviour:
   imageTemplates:
   - applyMaskVersion: 1
     applyMask:
-      textureType: 0
-      textureShape: 0
-      sRGBTexture: 0
-      alphaSource: 0
-      alphaIsTransparency: 0
+      textureType: 1
+      textureShape: 1
+      sRGBTexture: 1
+      alphaSource: 1
+      alphaIsTransparency: 1
       npotScale: 0
       isReadable: 0
       streamingMipmaps: 0
@@ -30,27 +30,27 @@ MonoBehaviour:
       borderMipmap: 0
       mipMapsPreserveCoverage: 0
       fadeout: 0
-      filterMode: 0
+      filterMode: 1
       anisoLevel: 0
-      wrapMode: 0
+      wrapMode: 1
       spriteImportMode: 0
       spritePixelsPerUnit: 0
       spriteMeshType: 0
       spriteExtrude: 0
-      maxTextureSize: 0
+      maxTextureSize: 1
       textureCompression: 0
       crunchedCompression: 0
       compressionQuality: 0
-      android: 0
-      iOS: 0
-      standalone: 0
+      android: 1
+      iOS: 1
+      standalone: 1
       webGL: 0
     name: "\u89D2\u8272\u76F8\u5173"
     folders:
-    - Assets/Art/2D
+    - Assets/Bundles/Texture/Head_Single
     ignoreFolders: []
     specialRules: []
-    textureType: 0
+    textureType: 8
     textureShape: 1
     sRGBTexture: 1
     alphaSource: 1
@@ -62,31 +62,31 @@ MonoBehaviour:
     borderMipmap: 0
     mipMapsPreserveCoverage: 0
     fadeout: 0
-    filterMode: 0
+    filterMode: 1
     anisoLevel: 1
-    wrapMode: 0
+    wrapMode: 1
     spriteImportMode: 1
     spritePixelsPerUnit: 100
     spriteMeshType: 0
     spriteExtrude: 1
-    maxTextureSize: 1024
+    maxTextureSize: 128
     textureCompression: 1
     crunchedCompression: 0
     compressionQuality: 50
     android:
       overridden: 1
-      maxTextureSize: 1024
+      maxTextureSize: 128
       format: 50
       compressionQuality: 50
     iOS:
       overridden: 1
-      maxTextureSize: 1024
+      maxTextureSize: 128
       format: 50
       compressionQuality: 50
     standalone:
       overridden: 1
-      maxTextureSize: 1024
-      format: -1
+      maxTextureSize: 128
+      format: 4
       compressionQuality: 50
     webGL:
       overridden: 0

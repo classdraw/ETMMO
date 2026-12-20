@@ -10,8 +10,11 @@ namespace ET.Client
     {
 	    public Text m_textTime;
 	    public Image m_imgDayNightIcon;
+	    public Image m_imgHead;
 	    /// <summary>已显示在 <see cref="m_imgDayNightIcon"/> 上的时段，避免重复加载。</summary>
 	    public int LastDayNightIconValue;
+	    /// <summary>已显示在 <see cref="m_imgHead"/> 上的职业，避免重复加载。</summary>
+	    public int LastHeadJobType;
 	    public Slider m_sliderHeadHP;
 	    public Slider m_sliderHeadMP;
 	    public Text m_textPlayerName;
