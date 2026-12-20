@@ -5,6 +5,7 @@ namespace ET.Server
     [FriendOf(typeof(MoveComponent))]
     [FriendOf(typeof(NumericComponent))]
     [FriendOf(typeof(MonsterMapComponent))]
+    [FriendOf(typeof(SkillStatusComponent))]
     public static class UnitInfoHelper
     {
         public static UnitInfo CreateUnitInfo(Unit unit)
@@ -47,6 +48,15 @@ namespace ET.Server
                 foreach ((int key, long value) in nc.NumericDic)
                 {
                     unitInfo.KV.Add(key, value);
+                }
+            }
+
+            SkillStatusComponent skillStatus = unit.GetComponent<SkillStatusComponent>();
+            if (skillStatus?.SkillLevels != null)
+            {
+                foreach ((int skillConfigId, int level) in skillStatus.SkillLevels)
+                {
+                    unitInfo.SkillLevels[skillConfigId] = level;
                 }
             }
 

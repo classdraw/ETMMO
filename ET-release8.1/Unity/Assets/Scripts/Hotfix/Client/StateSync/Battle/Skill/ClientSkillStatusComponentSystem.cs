@@ -6,6 +6,8 @@ namespace ET.Client
     [FriendOf(typeof(ClientCast))]
     public static partial class ClientSkillStatusComponentSystem
     {
+        public const int DefaultSkillLevel = 1;
+
         [EntitySystem]
         private static void Awake(this ClientSkillStatusComponent self)
         {
@@ -17,6 +19,52 @@ namespace ET.Client
             self.CurrentSkillCastInstanceId = default;
             self.CoolDownEndTimes.Clear();
             self.CoolDownStartTimes.Clear();
+            self.SkillLevels.Clear();
+        }
+
+        public static int GetSkillLevel(this ClientSkillStatusComponent self, int skillConfigId)
+        {
+            if (self == null || self.IsDisposed || skillConfigId <= 0)
+            {
+                return 0;
+            }
+
+            return self.SkillLevels.TryGetValue(skillConfigId, out int level) && level >= DefaultSkillLevel ? level : 0;
+        }
+
+        public static void ApplySkillLevels(this ClientSkillStatusComponent self, System.Collections.Generic.Dictionary<int, int> skillLevels)
+        {
+            if (self == null || self.IsDisposed)
+            {
+                return;
+            }
+
+            self.SkillLevels.Clear();
+            if (skillLevels == null || skillLevels.Count == 0)
+            {
+                return;
+            }
+
+            foreach (System.Collections.Generic.KeyValuePair<int, int> kv in skillLevels)
+            {
+                self.SetSkillLevel(kv.Key, kv.Value);
+            }
+        }
+
+        public static void SetSkillLevel(this ClientSkillStatusComponent self, int skillConfigId, int level)
+        {
+            if (self == null || self.IsDisposed || skillConfigId <= 0)
+            {
+                return;
+            }
+
+            if (level < DefaultSkillLevel)
+            {
+                self.SkillLevels.Remove(skillConfigId);
+                return;
+            }
+
+            self.SkillLevels[skillConfigId] = level;
         }
 
         /// <summary>

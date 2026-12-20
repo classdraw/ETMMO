@@ -230,11 +230,37 @@ namespace ET.Client
             if (response.Error == ErrorCode.ERR_Success)
             {
                 Log.Info(response.Message ?? $"技能 {skillConfigId} 设为 {level} 级");
+                ApplyLocalSkillLevelAfterGm(root, skillConfigId, level);
             }
             else
             {
                 Log.Info($"设置技能等级失败 Error={response.Error} {response.Message}");
             }
+        }
+
+        private static void ApplyLocalSkillLevelAfterGm(Scene root, int skillOrCastConfigId, int level)
+        {
+            int skillConfigId = skillOrCastConfigId;
+            if (!SkillConfigCategory.Instance.Contain(skillConfigId)
+                && SkillConfigLookup.TryGetSkillIdByCastId(skillOrCastConfigId, out int mappedSkillId))
+            {
+                skillConfigId = mappedSkillId;
+            }
+
+            if (!SkillConfigCategory.Instance.Contain(skillConfigId))
+            {
+                return;
+            }
+
+            Unit myUnit = UnitHelper.GetMyUnitFromClientScene(root);
+            if (myUnit == null || myUnit.IsDisposed)
+            {
+                return;
+            }
+
+            ClientSkillStatusComponent skillStatus = myUnit.GetComponent<ClientSkillStatusComponent>()
+                ?? myUnit.AddComponent<ClientSkillStatusComponent>();
+            skillStatus.SetSkillLevel(skillConfigId, level);
         }
 
         private static async ETTask CallGMTestCastAsync(Scene root, Unit playerUnit, int skillConfigId, long targetId, float3 inputPos)

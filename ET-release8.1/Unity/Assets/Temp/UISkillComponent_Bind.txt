@@ -13,6 +13,7 @@ namespace ET.Client
 	public class UISkillComponent : Entity, IAwake, IDestroy
 	{
 		public Button m_btnClose;
+		public Text m_textSkillCount;
 	}
 }
 
@@ -28,6 +29,7 @@ namespace ET.Client
 			UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
 			self.m_btnClose = m_bindComponent.GetComponent<Button>(0);
 			self.m_btnClose.onClick.AddListener(() => { self.OnClose(); });
+			self.m_textSkillCount = m_bindComponent.GetComponent<Text>(1);
 		}
 
 		[EntitySystem]

@@ -13,5 +13,8 @@ namespace ET.Client
 
         /// <summary>SkillConfig.Id → CD 开始时间。</summary>
         public Dictionary<int, long> CoolDownStartTimes = new Dictionary<int, long>();
+
+        /// <summary>SkillConfig.Id → 技能等级（与服务端 SkillStatusComponent.SkillLevels 对齐，用于 UI）。</summary>
+        public Dictionary<int, int> SkillLevels = new Dictionary<int, int>();
     }
 }

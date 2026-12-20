@@ -69,6 +69,8 @@ message UnitInfo
 	int32 Gender = 15;
 	/// 怪物/子弹配表 Id（MonsterConfig / BulletConfig）
 	int32 TableConfigId = 16;
+	/// 已学技能等级 SkillConfig.Id -> 等级（登录/切图 CreateMyUnit 下发）
+	map<int32, int32> SkillLevels = 17;
 }
 
 message M2C_CreateUnits // IMessage

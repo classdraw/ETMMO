@@ -287,6 +287,10 @@ namespace ET
         [MemoryPackOrder(15)]
         public int TableConfigId { get; set; }
 
+        [MongoDB.Bson.Serialization.Attributes.BsonDictionaryOptions(MongoDB.Bson.Serialization.Options.DictionaryRepresentation.ArrayOfArrays)]
+        [MemoryPackOrder(16)]
+        public Dictionary<int, int> SkillLevels { get; set; } = new();
+
         public override void Dispose()
         {
             if (!this.IsFromPool)
@@ -310,6 +314,7 @@ namespace ET
             this.Race = default;
             this.Gender = default;
             this.TableConfigId = default;
+            this.SkillLevels.Clear();
 
             ObjectPool.Instance.Recycle(this);
         }

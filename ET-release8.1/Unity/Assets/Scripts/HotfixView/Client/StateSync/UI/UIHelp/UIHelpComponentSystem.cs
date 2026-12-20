@@ -276,7 +276,13 @@ namespace ET.Client
 				return;
 			}
 
-			BattleHelper.GMSetSkillLevel(self.Root(), skillConfigId, level).Coroutine();
+			GmSetSkillLevelAndRefreshSkillUiAsync(self, skillConfigId, level).Coroutine();
+		}
+
+		private static async ETTask GmSetSkillLevelAndRefreshSkillUiAsync(UIHelpComponent self, int skillConfigId, int level)
+		{
+			await BattleHelper.GMSetSkillLevel(self.Root(), skillConfigId, level);
+			self.Scene().GetComponent<UIComponent>()?.Get(UIType.UISkill)?.GetComponent<UISkillComponent>()?.RefreshSkillPanel();
 		}
 		
 		public static void OnP2SetHPSPFull(this UIHelpComponent self)

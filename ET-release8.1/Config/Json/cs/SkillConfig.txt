@@ -1,6 +1,13 @@
 {"dict": [
-[1, {"_t":"SkillConfig","_id":1,"DisplaySelectType":2,"_CastId":[66001.0],"Title":"血誓斩（牺牲）","CoolDown":500,"MaxLevel":5,"_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
-[2, {"_t":"SkillConfig","_id":2,"DisplaySelectType":2,"_CastId":[66002.0],"Title":"盾徽猛击（重击）","CoolDown":3000,"MaxLevel":5,"_CheckFunc":[],"_ConsumeFunc":[101.0,8.0,2.0]}],
-[3, {"_t":"SkillConfig","_id":3,"DisplaySelectType":4,"_CastId":[66003.0,66004.0],"Title":"圣印矢（圣光弹）","CoolDown":1000,"MaxLevel":5,"_CheckFunc":[],"_ConsumeFunc":[101.0,8.0,3.0]}],
-[4, {"_t":"SkillConfig","_id":4,"DisplaySelectType":2,"_CastId":[66002.0],"Title":"盾徽猛击（重击）机器人测试","CoolDown":3000,"MaxLevel":5,"_CheckFunc":[],"_ConsumeFunc":[]}],
+[1, {"_t":"SkillConfig","_id":1,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66001.0],"Title":"血誓斩（牺牲）","CoolDown":500,"MaxLevel":5,"Desc":"以生命强化武器的一击。","_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
+[2, {"_t":"SkillConfig","_id":2,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66002.0],"Title":"盾徽猛击（重击）","CoolDown":3000,"MaxLevel":5,"Desc":"装备盾牌时攻击单体，造成物理伤害并短暂眩晕。","_CheckFunc":[],"_ConsumeFunc":[101.0,8.0,2.0]}],
+[3, {"_t":"SkillConfig","_id":3,"DisplaySelectType":4,"UnitId":1001,"_CastId":[66003.0,66004.0],"Title":"圣印矢（圣光弹）","CoolDown":1000,"MaxLevel":5,"Desc":"投出一枚神圣印记。选择友方时治疗；选择亡灵或邪魔时造成圣属性魔法伤害。","_CheckFunc":[],"_ConsumeFunc":[101.0,8.0,3.0]}],
+[4, {"_t":"SkillConfig","_id":4,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66001.0],"Title":"连环誓击（热诚）","CoolDown":500,"MaxLevel":5,"Desc":"对当前目标连续攻击；目标死亡时剩余攻击自动寻找附近敌人。","_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
+[5, {"_t":"SkillConfig","_id":5,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66001.0],"Title":"骑士突阵（冲锋）","CoolDown":500,"MaxLevel":5,"Desc":"向可到达的敌人冲锋，抵达后造成物理伤害；不可穿越障碍。","_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
+[6, {"_t":"SkillConfig","_id":6,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66001.0],"Title":"元素裁决（复仇）","CoolDown":500,"MaxLevel":5,"Desc":"近战单体受到一次无属性物理伤害，并额外受到火、水、风三属性物理伤害各一次。","_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
+[7, {"_t":"SkillConfig","_id":7,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66001.0],"Title":"祷文战锤（祝福之锤）","CoolDown":500,"MaxLevel":5,"Desc":"对自身周围敌人各造成一次圣属性魔法伤害。","_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
+[8, {"_t":"SkillConfig","_id":8,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66001.0],"Title":"归誓敕令（转换）","CoolDown":500,"MaxLevel":5,"Desc":"对一个普通怪造成物理伤害，并使其短暂攻击其他怪物；精英和首领只承受伤害。","_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
+[9, {"_t":"SkillConfig","_id":9,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66001.0],"Title":"圣纹壁垒（神圣之盾）","CoolDown":500,"MaxLevel":5,"Desc":"自身获得格挡率和装备 DEF；必须装备盾牌，卸下盾牌时效果结束。","_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
+[10, {"_t":"SkillConfig","_id":10,"DisplaySelectType":2,"UnitId":1001,"_CastId":[66001.0],"Title":"天穹审判（天堂之拳）","CoolDown":500,"MaxLevel":5,"Desc":"指定敌人受到风属性魔法伤害；其周围亡灵与邪魔再受到一次圣属性魔法伤害。","_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
+[99, {"_t":"SkillConfig","_id":99,"DisplaySelectType":2,"UnitId":0,"_CastId":[66002.0],"Title":"盾徽猛击（重击）机器人测试","CoolDown":3000,"MaxLevel":5,"Desc":"装备盾牌时攻击单体，造成物理伤害并短暂眩晕。","_CheckFunc":[],"_ConsumeFunc":[]}],
 ]}

@@ -63,6 +63,8 @@ namespace ET
 		public int Id { get; set; }
 		/// <summary>目标选择方式</summary>
 		public int DisplaySelectType { get; set; }
+		/// <summary>所属UnitId</summary>
+		public int UnitId { get; set; }
 		/// <summary>施法表id</summary>
 		public int[] _CastId;
 		
@@ -82,6 +84,8 @@ namespace ET
 		public int CoolDown { get; set; }
 		/// <summary>最大等级</summary>
 		public int MaxLevel { get; set; }
+		/// <summary>描述</summary>
+		public string Desc { get; set; }
 		/// <summary>释放属性Check</summary>
 		public float[] _CheckFunc;
 		

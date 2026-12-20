@@ -9,6 +9,17 @@ namespace ET.Client
     public class UISkillComponent: Entity, IAwake, IDestroy
     {
         public Button m_btnClose;
+        public Text m_textSkillCount;
+
+        /// <summary>UISkill 内挂点，对应预制体 Panel/SkillWindow/SkillRoot。</summary>
+        public Transform SkillRootAnchor;
+
+        public GameObject SkillPanelInstance;
+
+        public ReferenceCollector SkillPanelCollector;
+
+        /// <summary>当前已加载的技能面板对应的 UnitConfig Id（如 1001）。</summary>
+        public int SkillPanelUnitConfigId;
     }
     
 }

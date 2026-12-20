@@ -16,7 +16,8 @@ namespace ET.Client
 	    public const string UIBag = "UIBag";
 	    public const string UISkill = "UISkill";
 	    public const string UIEquipment = "UIEquipment";
-	    public const string UISessionError = "UISessionError";    
+	    public const string UISessionError = "UISessionError";
+	    public const string UITip = "UITip";
 			    
 	    public const int WINDOW_HIDE_LAYER = 2; // Ignore Raycast
 	    public const int WINDOW_SHOW_LAYER = 5; // UI

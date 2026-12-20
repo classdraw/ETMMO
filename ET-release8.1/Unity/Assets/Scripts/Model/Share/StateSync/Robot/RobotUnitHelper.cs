@@ -19,13 +19,13 @@ namespace ET
         /// <summary>压测 Case（Run 3）使用的 AI 组，见 AIConfig 表 AIConfigId。</summary>
         public const int PressureAiConfigId = 3;
 
-        /// <summary>压测机器人自动施法使用的技能（SkillConfig.Id），对应 Cast 见 <see cref="TryGetPressureAutoCastConfigId"/>。</summary>
-        public const int PressureAutoSkillId = 2;
+        /// <summary>压测机器人自动施法使用的技能（SkillConfig.Id=99 机器人测试），对应 Cast 见 <see cref="TryGetPressureAutoCastConfigId"/>。</summary>
+        public const int PressureAutoSkillId = 99;
 
         /// <summary>与 <see cref="PressureAiConfigId"/> 对应的历史别名。</summary>
         public const int RunCase3AiConfigId = PressureAiConfigId;
 
-        /// <summary>从 SkillConfig 读取压测施法 CastConfigId；表未加载时回退 66002（技能2）。</summary>
+        /// <summary>从 SkillConfig 读取压测施法 CastConfigId；表未加载时回退 66002。</summary>
         public static bool TryGetPressureAutoCastConfigId(out int castConfigId)
         {
             castConfigId = 66002;

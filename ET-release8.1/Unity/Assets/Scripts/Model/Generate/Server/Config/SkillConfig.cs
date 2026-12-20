@@ -63,6 +63,8 @@ namespace ET
 		public int Id { get; set; }
 		/// <summary>目标选择方式</summary>
 		public int DisplaySelectType { get; set; }
+		/// <summary>所属UnitId</summary>
+		public int UnitId { get; set; }
 		/// <summary>施法表id</summary>
 		public int[] _CastId;
 		
