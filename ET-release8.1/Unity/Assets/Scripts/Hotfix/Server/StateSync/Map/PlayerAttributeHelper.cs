@@ -1,6 +1,7 @@
 namespace ET.Server
 {
     [FriendOf(typeof(NumericComponent))]
+    [FriendOf(typeof(UnitDBSaveComponent))]
     public static class PlayerAttributeHelper
     {
         public static bool TryCommitAttributeDeltas(
@@ -95,6 +96,7 @@ namespace ET.Server
 
             numeric.Set(NumericType.RemainingAttributePoints, remaining - totalCost);
             RefreshPrimaryDerivedCombatStats(unit, numeric);
+            unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(NumericComponent));
 
             message = $"已分配属性点 {totalCost}，剩余 {numeric.GetAsInt(NumericType.RemainingAttributePoints)}";
             return true;

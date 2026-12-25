@@ -83,6 +83,27 @@ namespace ET.Client
             return true;
         }
 
+        /// <summary>刷新槽位文本/Tip 后，驱动 SkillRoot 模块（Init 或 Refresh）。</summary>
+        public static void RunSkillRootModules(GameObject skillRoot, int unitConfigId, Unit unit, Scene scene,
+            UISkillComponent owner, SkillRootPanelPhase phase)
+        {
+            if (skillRoot == null)
+            {
+                return;
+            }
+
+            SkillRootPanelContext ctx = new SkillRootPanelContext
+            {
+                Phase = phase,
+                SkillRoot = skillRoot,
+                UnitConfigId = unitConfigId,
+                Unit = unit,
+                Scene = scene,
+                Owner = owner,
+            };
+            SkillRootPanelDispatcher.Run(ctx);
+        }
+
         /// <summary>统计该职业技能树已投入点数与可投入总点数（各技能当前等级之和 / 各技能 MaxLevel 之和）。</summary>
         public static bool TryGetSkillPointSummary(int unitConfigId, Unit unit, out int currentPoints, out int maxPoints)
         {
@@ -198,7 +219,7 @@ namespace ET.Client
             return !string.IsNullOrWhiteSpace(desc);
         }
 
-        private static int GetUnitSkillLevel(Unit unit, int skillConfigId)
+        public static int GetUnitSkillLevel(Unit unit, int skillConfigId)
         {
             if (unit == null || unit.IsDisposed)
             {

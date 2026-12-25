@@ -946,4 +946,20 @@ message M2C_GMNextDayNight // ILocationResponse
 	int32 GameDayTimeSeconds = 5;
 	int32 TotalCycleMilliseconds = 6;
 }
+// ResponseType M2C_AddSkillLevel
+message C2M_AddSkillLevel // ILocationRequest
+{
+	int32 RpcId = 1;
+	int32 SkillConfigId = 2;
+}
+
+message M2C_AddSkillLevel // ILocationResponse
+{
+	int32 RpcId = 1;
+	int32 Error = 2;
+	string Message = 3;
+	int32 SkillConfigId = 4;
+	int32 NewLevel = 5;
+	int32 RemainingSkillPoints = 6;
+}
 //////////////////////相关GM///////////////////////////////////////////

@@ -4237,6 +4237,81 @@ namespace ET
         }
     }
 
+    [MemoryPackable]
+    [Message(OuterMessage.C2M_AddSkillLevel)]
+    [ResponseType(nameof(M2C_AddSkillLevel))]
+    public partial class C2M_AddSkillLevel : MessageObject, ILocationRequest
+    {
+        public static C2M_AddSkillLevel Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(C2M_AddSkillLevel), isFromPool) as C2M_AddSkillLevel;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int SkillConfigId { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.SkillConfigId = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
+    [MemoryPackable]
+    [Message(OuterMessage.M2C_AddSkillLevel)]
+    public partial class M2C_AddSkillLevel : MessageObject, ILocationResponse
+    {
+        public static M2C_AddSkillLevel Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(M2C_AddSkillLevel), isFromPool) as M2C_AddSkillLevel;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int Error { get; set; }
+
+        [MemoryPackOrder(2)]
+        public string Message { get; set; }
+
+        [MemoryPackOrder(3)]
+        public int SkillConfigId { get; set; }
+
+        [MemoryPackOrder(4)]
+        public int NewLevel { get; set; }
+
+        [MemoryPackOrder(5)]
+        public int RemainingSkillPoints { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.Error = default;
+            this.Message = default;
+            this.SkillConfigId = default;
+            this.NewLevel = default;
+            this.RemainingSkillPoints = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
     /// <summary>
     /// 相关GM///////////////////////////////////////////
     /// </summary>
@@ -4360,5 +4435,7 @@ namespace ET
         public const ushort M2C_SyncDayNight = 10117;
         public const ushort C2M_GMNextDayNight = 10118;
         public const ushort M2C_GMNextDayNight = 10119;
+        public const ushort C2M_AddSkillLevel = 10120;
+        public const ushort M2C_AddSkillLevel = 10121;
     }
 }

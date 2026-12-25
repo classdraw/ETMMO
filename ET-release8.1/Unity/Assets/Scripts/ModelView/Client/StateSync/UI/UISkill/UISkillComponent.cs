@@ -8,6 +8,7 @@ namespace ET.Client
     [ComponentOf(typeof(UI))]
     public class UISkillComponent: Entity, IAwake, IDestroy
     {
+        public Text m_textShengYu;
         public Button m_btnClose;
         public Text m_textSkillCount;
 
@@ -20,6 +21,9 @@ namespace ET.Client
 
         /// <summary>当前已加载的技能面板对应的 UnitConfig Id（如 1001）。</summary>
         public int SkillPanelUnitConfigId;
+
+        /// <summary>技能加点 RPC 进行中，用于防连点。</summary>
+        public bool SkillAddRequestInFlight;
     }
     
 }

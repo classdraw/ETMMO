@@ -15,9 +15,10 @@ namespace ET.Client
         private static void Awake(this UISkillComponent self)
         {
             UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
-            self.m_btnClose = m_bindComponent.GetComponent<Button>(0);
+            self.m_textShengYu = m_bindComponent.GetComponent<Text>(0);
+            self.m_btnClose = m_bindComponent.GetComponent<Button>(1);
             self.m_btnClose.onClick.AddListener(() => { self.OnClose(); });
-            self.m_textSkillCount = m_bindComponent.GetComponent<Text>(1);
+            self.m_textSkillCount = m_bindComponent.GetComponent<Text>(2);
 
             Transform skillRoot = self.GetParent<UI>().GameObject.transform.Find(SkillRootNodePath);
             if (skillRoot == null)
@@ -27,6 +28,7 @@ namespace ET.Client
             }
 
             self.SkillRootAnchor = skillRoot;
+            self.RefreshRemainingSkillPointsText();
             LoadCharacterSkillPanelAsync(self).Coroutine();
         }
 
@@ -51,6 +53,10 @@ namespace ET.Client
         {
             if (self.SkillPanelInstance != null)
             {
+                Scene scene = self.Scene();
+                Unit myUnit = scene == null ? null : UnitHelper.GetMyUnitFromCurrentScene(scene);
+                UISkillPanelHelper.RunSkillRootModules(self.SkillPanelInstance, self.SkillPanelUnitConfigId, myUnit, scene,
+                    self, SkillRootPanelPhase.Destroy);
                 UnityEngine.Object.Destroy(self.SkillPanelInstance);
                 self.SkillPanelInstance = null;
             }
@@ -122,7 +128,9 @@ namespace ET.Client
                 return;
             }
 
+            UISkillPanelHelper.RunSkillRootModules(instance, unitConfigId, myUnit, scene, self, SkillRootPanelPhase.Init);
             self.SkillPanelCollector = instance.GetComponent<ReferenceCollector>();
+            self.RefreshRemainingSkillPointsText();
             self.RefreshSkillCountText();
         }
 
@@ -133,9 +141,43 @@ namespace ET.Client
                 return;
             }
 
-            Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(self.Scene());
-            UISkillPanelHelper.TryInitializeSkillRoot(self.SkillPanelInstance, self.SkillPanelUnitConfigId, myUnit, self.Scene());
+            Scene scene = self.Scene();
+            Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(scene);
+            UISkillPanelHelper.TryInitializeSkillRoot(self.SkillPanelInstance, self.SkillPanelUnitConfigId, myUnit, scene);
+            UISkillPanelHelper.RunSkillRootModules(self.SkillPanelInstance, self.SkillPanelUnitConfigId, myUnit, scene, self,
+                SkillRootPanelPhase.Refresh);
+            self.RefreshRemainingSkillPointsText();
             self.RefreshSkillCountText();
+        }
+
+        public static void SetSkillAddRequestInFlight(this UISkillComponent self, bool inFlight)
+        {
+            if (self == null)
+            {
+                return;
+            }
+
+            self.SkillAddRequestInFlight = inFlight;
+            if (self.SkillPanelInstance != null && self.SkillPanelUnitConfigId > 0)
+            {
+                Scene scene = self.Scene();
+                Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(scene);
+                UISkillPanelHelper.RunSkillRootModules(self.SkillPanelInstance, self.SkillPanelUnitConfigId, myUnit, scene,
+                    self, SkillRootPanelPhase.Refresh);
+            }
+        }
+
+        public static void RefreshRemainingSkillPointsText(this UISkillComponent self)
+        {
+            if (self?.m_textShengYu == null)
+            {
+                return;
+            }
+
+            Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(self.Scene());
+            NumericComponent numeric = myUnit?.GetComponent<NumericComponent>();
+            int remaining = numeric?.GetAsInt(NumericType.RemainingSkillPoints) ?? 0;
+            self.m_textShengYu.text = remaining.ToString();
         }
 
         private static void RefreshSkillCountText(this UISkillComponent self)

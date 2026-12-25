@@ -224,6 +224,15 @@ MonoBehaviour:
       - "\u7B49\u7EA7\uFF1A{0}"
       Flags: 000000
       Languages_Touch: []
+    - Term: ui_SkillShengYu
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Remaining points:'
+      - "\u5269\u4F59\u70B9\u6570\uFF1A"
+      - "\u5269\u4F59\u70B9\u6570\uFF1A"
+      Flags: 000000
+      Languages_Touch: []
     CaseInsensitiveTerms: 0
     OnMissingTranslation: 1
     mTerm_AppName: 

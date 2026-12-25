@@ -6,6 +6,7 @@ namespace ET.Client
     /// 主界面头像：按 Job 加载 <c>Head_Single/Avatar_{Job}_Male</c> 单图（不分性别，固定男性）。
     /// </summary>
     [FriendOfAttribute(typeof(ET.Client.UIMainComponent))]
+    [FriendOfAttribute(typeof(ET.Client.ResourcesLoaderComponent))]
     internal static class UIMainHeadHelper
     {
         public const string SpriteFolder = "Assets/Bundles/Texture/Head_Single";

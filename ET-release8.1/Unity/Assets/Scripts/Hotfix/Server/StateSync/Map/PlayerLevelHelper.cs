@@ -1,6 +1,7 @@
 namespace ET.Server
 {
     [FriendOf(typeof(NumericComponent))]
+    [FriendOf(typeof(UnitDBSaveComponent))]
     public static class PlayerLevelHelper
     {
         /// <summary>创角：按当前 <see cref="NumericType.Level"/>（或传入等级）写入经验条与未消耗点。</summary>
@@ -146,6 +147,7 @@ namespace ET.Server
                     numeric.GetAsInt(NumericType.RemainingSkillPoints) + addSkill);
             }
 
+            unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(NumericComponent));
             RefreshPlayerLevelDerived(unit, numeric, newLevel);
         }
 
