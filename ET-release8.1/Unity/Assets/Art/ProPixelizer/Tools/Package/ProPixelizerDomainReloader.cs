@@ -22,7 +22,7 @@ namespace ProPixelizer
         {
             if (didDomainReload)
             {
-                ProPixelizerVerification.ReimportShaders();
+                ProPixelizerVerification.ReimportShadersOncePerSession();
             }
         }
         #endif

@@ -33,11 +33,21 @@ namespace ProPixelizer
         static void OnEditorDelayedInit()
         {
             EnsureShaderGraphVariantLimit();
-            if (!SessionState.GetBool("ProPixelizer.ET.ShadersReimported", false))
+            ReimportShadersOncePerSession();
+        }
+
+        /// <summary>
+        /// 每个 Unity 编辑器会话最多按顺序重导一次 Shader，避免域重载（改脚本等）反复触发。
+        /// </summary>
+        public static void ReimportShadersOncePerSession()
+        {
+            if (SessionState.GetBool("ProPixelizer.ET.ShadersReimported", false))
             {
-                ReimportShaders();
-                SessionState.SetBool("ProPixelizer.ET.ShadersReimported", true);
+                return;
             }
+
+            ReimportShaders(logMessage: false);
+            SessionState.SetBool("ProPixelizer.ET.ShadersReimported", true);
         }
 
         public static void EnsureShaderGraphVariantLimit()
@@ -67,13 +77,16 @@ namespace ProPixelizer
         }
 #endif
 
-        public static void ReimportShaders()
+        public static void ReimportShaders(bool logMessage = true)
         {
 #if UNITY_EDITOR
             AssetDatabase.ImportAsset(Utils.PackageLocation + "/ShaderGraph/ProPixelizerBase.shadergraph", ImportAssetOptions.ForceUpdate);
             AssetDatabase.ImportAsset(Utils.PackageLocation + "/ShaderGraph/ProPixelizerUberShader.shadergraph", ImportAssetOptions.ForceUpdate);
             AssetDatabase.ImportAsset(Utils.PackageLocation + "/SRP/ShaderLibrary/PixelizedWithOutline.shader", ImportAssetOptions.ForceUpdate);
-            Debug.Log("[ProPixelizer] 已按顺序重新导入 ShaderGraph / PixelizedWithOutline（路径: " + Utils.PackageLocation + "）。");
+            if (logMessage)
+            {
+                Debug.Log("[ProPixelizer] 已按顺序重新导入 ShaderGraph / PixelizedWithOutline（路径: " + Utils.PackageLocation + "）。");
+            }
 #endif
         }
 

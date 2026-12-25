@@ -7,9 +7,7 @@
         {
             Log.Error($"session dispose, error: {message.Error}");
 
-            EventSystem.Instance.Publish(entity, new SessionDisposeNotify { Error = message.Error });
-
-            await ETTask.CompletedTask;
+            await EventSystem.Instance.PublishAsync(entity, new SessionDisposeNotify { Error = message.Error });
         }
     }
 }

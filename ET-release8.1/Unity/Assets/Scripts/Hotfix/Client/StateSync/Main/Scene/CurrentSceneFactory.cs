@@ -6,8 +6,7 @@ namespace ET.Client
         {
             Scene currentScene = EntitySceneFactory.CreateScene(currentScenesComponent, id, IdGenerater.Instance.GenerateInstanceId(), SceneType.Current, name);
             currentScenesComponent.Scene = currentScene;
-            
-            EventSystem.Instance.Publish(currentScene, new AfterCreateCurrentScene());
+            // AfterCreateCurrentScene 由 SceneChangeHelper 中 PublishAsync 等待完成后再 SceneChangeStart，避免与场景加载竞态
             return currentScene;
         }
     }

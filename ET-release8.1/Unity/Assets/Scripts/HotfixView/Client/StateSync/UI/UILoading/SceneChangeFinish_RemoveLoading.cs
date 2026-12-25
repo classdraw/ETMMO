@@ -5,7 +5,6 @@ namespace ET.Client
     {
         protected override async ETTask Run(Scene root, SceneChangeFinish args)
         {
-            await root.Root().GetComponent<TimerComponent>().WaitAsync(2000);
             await UIHelper.Remove(root, UIType.UILoading);
         }
     }

@@ -43,7 +43,8 @@ namespace ET.Client
 
             await EventSystem.Instance.PublishAsync(root, new AppStartInitFinish());
 
-            await ClientPreloadHelper.PreloadOnStartupAsync(root);
+            // 图集预加载不阻塞进登录界面；背包等打开前通常已索引完成
+            ClientPreloadHelper.PreloadOnStartupAsync(root).Coroutine();
             //await EventSystem.Instance.PublishAsync(root, new TestEventSee());
         }
     }

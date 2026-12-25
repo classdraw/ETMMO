@@ -5,6 +5,7 @@ namespace ET.Client
     {
         protected override async ETTask Run(Scene root, SessionDisposeNotify args)
         {
+            await UIHelper.Remove(root, UIType.UILoading);
             await UIHelper.Create(root, UIType.UISessionError);
         }
     }

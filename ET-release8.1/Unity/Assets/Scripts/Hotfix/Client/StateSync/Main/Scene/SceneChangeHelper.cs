@@ -11,20 +11,30 @@
             currentScenesComponent.Scene?.Dispose(); // 删除之前的CurrentScene，创建新的
             Scene currentScene = CurrentSceneFactory.Create(sceneInstanceId, sceneName, currentScenesComponent);
             UnitComponent unitComponent = currentScene.AddComponent<UnitComponent>();
-         
-            // 可以订阅这个事件中创建Loading界面
-            EventSystem.Instance.Publish(root, new SceneChangeStart());
-            // 等待CreateMyUnit的消息
-            Wait_CreateMyUnit waitCreateMyUnit = await root.GetComponent<ObjectWait>().Wait<Wait_CreateMyUnit>();
+
+            await EventSystem.Instance.PublishAsync(currentScene, new AfterCreateCurrentScene());
+
+            // 必须先挂上 Wait，再加载场景：服务端在 M2C_StartSceneChange 后会立刻发 M2C_CreateMyUnit，Notify 无等待者会直接丢弃
+            ObjectWait objectWait = root.GetComponent<ObjectWait>();
+            ETTask<Wait_CreateMyUnit> createMyUnitTask = objectWait.Wait<Wait_CreateMyUnit>();
+            await EventSystem.Instance.PublishAsync(root, new SceneChangeStart());
+
+            Wait_CreateMyUnit waitCreateMyUnit = await createMyUnitTask;
+            if (waitCreateMyUnit.Message == null)
+            {
+                Log.Error($"SceneChangeTo 未收到 CreateMyUnit，Error={waitCreateMyUnit.Error}");
+                objectWait.Notify(new Wait_SceneChangeFinish { Error = waitCreateMyUnit.Error });
+                return;
+            }
+
             M2C_CreateMyUnit m2CCreateMyUnit = waitCreateMyUnit.Message;
             Unit unit = UnitFactory.Create(currentScene, m2CCreateMyUnit.Unit);
             unitComponent.Add(unit);
             root.GetComponent<PlayerComponent>().MyId = unit.Id;
             root.RemoveComponent<AIComponent>();
-            
-            EventSystem.Instance.Publish(currentScene, new SceneChangeFinish());//下一个场景要干的事
-            
-            EventSystem.Instance.Publish(root, new SceneChangeFinish());//root场景订阅 那么自己销毁
+
+            await EventSystem.Instance.PublishAsync(currentScene, new SceneChangeFinish());
+            await EventSystem.Instance.PublishAsync(root, new SceneChangeFinish());
             // 通知等待场景切换的协程
             root.GetComponent<ObjectWait>().Notify(new Wait_SceneChangeFinish());
         }
@@ -41,14 +51,14 @@
             Scene currentScene = CurrentSceneFactory.Create(sceneInstanceId, sceneName, currentScenesComponent);
             currentScene.AddComponent<UnitComponent>();
 
-            EventSystem.Instance.Publish(root, new SceneChangeStart());//MAIN
+            await EventSystem.Instance.PublishAsync(currentScene, new AfterCreateCurrentScene());
+            await EventSystem.Instance.PublishAsync(root, new SceneChangeStart());
 
             root.RemoveComponent<AIComponent>();
 
-            EventSystem.Instance.Publish(currentScene, new SceneChangeFinish());
-            EventSystem.Instance.Publish(root, new SceneChangeFinish());//MAIN
+            await EventSystem.Instance.PublishAsync(currentScene, new SceneChangeFinish());
+            await EventSystem.Instance.PublishAsync(root, new SceneChangeFinish());
             root.GetComponent<ObjectWait>().Notify(new Wait_SceneChangeFinish());
-            await ETTask.CompletedTask;
         }
     }
 }
