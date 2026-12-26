@@ -15,10 +15,25 @@ namespace ET.Client
         private static void Awake(this UISkillComponent self)
         {
             UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
-            self.m_textShengYu = m_bindComponent.GetComponent<Text>(0);
-            self.m_btnClose = m_bindComponent.GetComponent<Button>(1);
+            self.m_imgSkillEquip1 = m_bindComponent.GetComponent<Image>(0);
+            self.m_btnEquip1 = m_bindComponent.GetComponent<Button>(1);
+            self.m_btnEquip1.onClick.AddListener(() => { self.OnEquip1(); });
+            self.m_btnNoEquip1 = m_bindComponent.GetComponent<Button>(2);
+            self.m_btnNoEquip1.onClick.AddListener(() => { self.OnNoEquip1(); });
+            self.m_imgSkillEquip2 = m_bindComponent.GetComponent<Image>(3);
+            self.m_btnEquip2 = m_bindComponent.GetComponent<Button>(4);
+            self.m_btnEquip2.onClick.AddListener(() => { self.OnEquip2(); });
+            self.m_btnNoEquip2 = m_bindComponent.GetComponent<Button>(5);
+            self.m_btnNoEquip2.onClick.AddListener(() => { self.OnNoEquip2(); });
+            self.m_imgSkillEquip3 = m_bindComponent.GetComponent<Image>(6);
+            self.m_btnEquip3 = m_bindComponent.GetComponent<Button>(7);
+            self.m_btnEquip3.onClick.AddListener(() => { self.OnEquip3(); });
+            self.m_btnNoEquip3 = m_bindComponent.GetComponent<Button>(8);
+            self.m_btnNoEquip3.onClick.AddListener(() => { self.OnNoEquip3(); });
+            self.m_textShengYu = m_bindComponent.GetComponent<Text>(9);
+            self.m_btnClose = m_bindComponent.GetComponent<Button>(10);
             self.m_btnClose.onClick.AddListener(() => { self.OnClose(); });
-            self.m_textSkillCount = m_bindComponent.GetComponent<Text>(2);
+            self.m_textSkillCount = m_bindComponent.GetComponent<Text>(11);
 
             Transform skillRoot = self.GetParent<UI>().GameObject.transform.Find(SkillRootNodePath);
             if (skillRoot == null)
@@ -28,7 +43,9 @@ namespace ET.Client
             }
 
             self.SkillRootAnchor = skillRoot;
+            self.PendingEquipSlotIndex = -1;
             self.RefreshRemainingSkillPointsText();
+            self.RefreshSkillEquipSlots();
             LoadCharacterSkillPanelAsync(self).Coroutine();
         }
 
@@ -40,7 +57,19 @@ namespace ET.Client
                 self.m_btnClose.onClick.RemoveAllListeners();
             }
 
+            self.RemoveEquipButtonListeners();
+            self.PendingEquipSlotIndex = -1;
             self.ClearSkillPanel();
+        }
+
+        private static void RemoveEquipButtonListeners(this UISkillComponent self)
+        {
+            self.m_btnEquip1?.onClick.RemoveAllListeners();
+            self.m_btnNoEquip1?.onClick.RemoveAllListeners();
+            self.m_btnEquip2?.onClick.RemoveAllListeners();
+            self.m_btnNoEquip2?.onClick.RemoveAllListeners();
+            self.m_btnEquip3?.onClick.RemoveAllListeners();
+            self.m_btnNoEquip3?.onClick.RemoveAllListeners();
         }
 
         public static void OnClose(this UISkillComponent self)
@@ -132,6 +161,7 @@ namespace ET.Client
             self.SkillPanelCollector = instance.GetComponent<ReferenceCollector>();
             self.RefreshRemainingSkillPointsText();
             self.RefreshSkillCountText();
+            self.RefreshSkillEquipSlots();
         }
 
         public static void RefreshSkillPanel(this UISkillComponent self)
@@ -148,6 +178,12 @@ namespace ET.Client
                 SkillRootPanelPhase.Refresh);
             self.RefreshRemainingSkillPointsText();
             self.RefreshSkillCountText();
+            self.RefreshSkillEquipSlots();
+        }
+
+        public static void RefreshSkillEquipSlots(this UISkillComponent self)
+        {
+            UISkillEquipSlotHelper.RefreshAllSlots(self);
         }
 
         public static void SetSkillAddRequestInFlight(this UISkillComponent self, bool inFlight)
@@ -195,6 +231,102 @@ namespace ET.Client
             }
 
             self.m_textSkillCount.text = $"{currentPoints}/{maxPoints}";
+        }
+        
+        public static void OnEquip1(this UISkillComponent self)
+        {
+            self.BeginEquipSlot(SkillEquipDefine.SkillSettingPanelIndexToEquipSlot(0));
+        }
+
+        public static void OnNoEquip1(this UISkillComponent self)
+        {
+            self.TryUnequipSlotAsync(SkillEquipDefine.SkillSettingPanelIndexToEquipSlot(0)).Coroutine();
+        }
+
+        public static void OnEquip2(this UISkillComponent self)
+        {
+            self.BeginEquipSlot(SkillEquipDefine.SkillSettingPanelIndexToEquipSlot(1));
+        }
+
+        public static void OnNoEquip2(this UISkillComponent self)
+        {
+            self.TryUnequipSlotAsync(SkillEquipDefine.SkillSettingPanelIndexToEquipSlot(1)).Coroutine();
+        }
+
+        public static void OnEquip3(this UISkillComponent self)
+        {
+            self.BeginEquipSlot(SkillEquipDefine.SkillSettingPanelIndexToEquipSlot(2));
+        }
+
+        public static void OnNoEquip3(this UISkillComponent self)
+        {
+            self.TryUnequipSlotAsync(SkillEquipDefine.SkillSettingPanelIndexToEquipSlot(2)).Coroutine();
+        }
+
+        private static void BeginEquipSlot(this UISkillComponent self, int slotIndex)
+        {
+            if (self == null || !SkillEquipDefine.IsManualEquipSlot(slotIndex))
+            {
+                return;
+            }
+
+            if (self.SkillEquipRequestInFlight)
+            {
+                return;
+            }
+
+            self.PendingEquipSlotIndex = slotIndex;
+            self.RefreshSkillRootForEquipPick();
+            Log.Info($"[UISkill] 请在左侧点击要装配到槽位 {slotIndex} 的技能图标");
+        }
+
+        public static void RefreshSkillRootForEquipPick(this UISkillComponent self)
+        {
+            if (self?.SkillPanelInstance == null || self.SkillPanelUnitConfigId <= 0)
+            {
+                return;
+            }
+
+            Scene scene = self.Scene();
+            Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(scene);
+            UISkillPanelHelper.RunSkillRootModules(self.SkillPanelInstance, self.SkillPanelUnitConfigId, myUnit, scene, self,
+                SkillRootPanelPhase.Refresh);
+        }
+
+        private static async ETTask TryUnequipSlotAsync(this UISkillComponent self, int slotIndex)
+        {
+            if (self == null || !SkillEquipDefine.IsManualEquipSlot(slotIndex) || self.SkillEquipRequestInFlight)
+            {
+                return;
+            }
+
+            Unit unit = UnitHelper.GetMyUnitFromCurrentScene(self.Scene());
+            ClientSkillStatusComponent skillStatus = unit?.GetComponent<ClientSkillStatusComponent>();
+            if (skillStatus == null || skillStatus.GetEquippedSkill(slotIndex) <= 0)
+            {
+                return;
+            }
+
+            self.SkillEquipRequestInFlight = true;
+            try
+            {
+                Scene root = self.Scene().Root();
+                if (!await SkillEquipHelper.SetSkillEquipSlot(root, slotIndex, 0))
+                {
+                    return;
+                }
+
+                if (self.PendingEquipSlotIndex == slotIndex)
+                {
+                    self.PendingEquipSlotIndex = -1;
+                }
+
+                self.RefreshSkillEquipSlots();
+            }
+            finally
+            {
+                self.SkillEquipRequestInFlight = false;
+            }
         }
     }
 }

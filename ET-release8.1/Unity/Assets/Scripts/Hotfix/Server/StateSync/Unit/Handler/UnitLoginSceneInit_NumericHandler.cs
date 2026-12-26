@@ -33,6 +33,11 @@ namespace ET.Server
                     unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(SkillStatusComponent));
                 }
 
+                if (PlayerSkillHelper.EnsureNormalAttackEquipSlot(unit))
+                {
+                    unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(SkillStatusComponent));
+                }
+
                 if (PlayerSkillHelper.TryReconcileRemainingSkillPoints(unit))
                 {
                     changed = true;

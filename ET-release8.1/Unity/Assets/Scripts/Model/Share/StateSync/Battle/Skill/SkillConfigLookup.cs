@@ -35,6 +35,33 @@ namespace ET
             return matchCount == 1;
         }
 
+        /// <summary>本职业配表中 Id 最小的 <see cref="SkillConfig.BornSkill"/>（战斗栏第 4 槽普攻，写死）。</summary>
+        public static bool TryGetFirstBornSkillId(int unitConfigId, out int skillConfigId)
+        {
+            skillConfigId = 0;
+            if (unitConfigId <= 0 || SkillConfigCategory.Instance == null)
+            {
+                return false;
+            }
+
+            int minId = int.MaxValue;
+            foreach (SkillConfig skillConfig in SkillConfigCategory.Instance.GetAll().Values)
+            {
+                if (!skillConfig.BornSkill || skillConfig.UnitId != unitConfigId)
+                {
+                    continue;
+                }
+
+                if (skillConfig.Id < minId)
+                {
+                    minId = skillConfig.Id;
+                    skillConfigId = skillConfig.Id;
+                }
+            }
+
+            return skillConfigId > 0;
+        }
+
         /// <summary>
         /// 本职业用于点选普攻的出生技能：优先 <see cref="DisplaySelectType.EnemyTarget"/> 的 <see cref="SkillConfig.BornSkill"/>。
         /// </summary>

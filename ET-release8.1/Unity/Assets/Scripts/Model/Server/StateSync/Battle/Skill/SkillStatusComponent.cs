@@ -12,6 +12,10 @@ namespace ET.Server
         [BsonDictionaryOptions(DictionaryRepresentation.ArrayOfArrays)]
         public Dictionary<int, int> SkillLevels = new Dictionary<int, int>();
 
+        /// <summary>技能装配槽：槽位下标(0起) → SkillConfig.Id。</summary>
+        [BsonDictionaryOptions(DictionaryRepresentation.ArrayOfArrays)]
+        public Dictionary<int, int> EquippedSlots = new Dictionary<int, int>();
+
         /// <summary>当前行为技能 Cast 实例 Id（UnBreakTime>=0）</summary>
         [BsonIgnore]
         public long CurrentSkillCastInstanceId = default;

@@ -33,7 +33,7 @@ namespace ET.Client
             }
 
             Log.Info($"[{IconAtlasComponent.LogTag}] 启动预加载图集");
-            await atlas.EnsureIndexedAsync(IconAtlasComponentSystem.CollectItemConfigIconNames());
+            await atlas.EnsureIndexedAsync(IconAtlasComponentSystem.CollectStartupPreloadIconNames());
             int count = atlas.SpriteCache?.Count ?? 0;
             if (count > 0)
             {

@@ -71,6 +71,8 @@ message UnitInfo
 	int32 TableConfigId = 16;
 	/// 已学技能等级 SkillConfig.Id -> 等级（登录/切图 CreateMyUnit 下发）
 	map<int32, int32> SkillLevels = 17;
+	/// 技能装配槽位：槽位下标(0起) -> SkillConfig.Id，未装配槽位不下发
+	map<int32, int32> SkillEquipSlots = 18;
 }
 
 message M2C_CreateUnits // IMessage
@@ -962,5 +964,22 @@ message M2C_AddSkillLevel // ILocationResponse
 	int32 SkillConfigId = 4;
 	int32 NewLevel = 5;
 	int32 RemainingSkillPoints = 6;
+}
+// ResponseType M2C_SetSkillEquipSlot
+message C2M_SetSkillEquipSlot // ILocationRequest
+{
+	int32 RpcId = 1;
+	int32 SlotIndex = 2;
+	int32 SkillConfigId = 3;
+}
+
+message M2C_SetSkillEquipSlot // ILocationResponse
+{
+	int32 RpcId = 1;
+	int32 Error = 2;
+	string Message = 3;
+	int32 SlotIndex = 4;
+	int32 SkillConfigId = 5;
+	map<int32, int32> EquippedSlots = 6;
 }
 //////////////////////相关GM///////////////////////////////////////////

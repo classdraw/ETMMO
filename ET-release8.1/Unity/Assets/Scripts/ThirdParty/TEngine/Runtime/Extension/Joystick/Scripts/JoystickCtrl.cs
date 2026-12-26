@@ -28,6 +28,17 @@ namespace XEngine.UI{
         private Action<Vector2> m_kPointerUpAction=null;
         public void SetPointerUpAction(Action<Vector2> action){m_kPointerUpAction=action;}
 
+        /// <summary>false：点击不弹出遥感底图（技能 JoystickType=1 点按施法）。</summary>
+        private bool m_showBackgroundOnPress = true;
+        public void SetShowBackgroundOnPress(bool show)
+        {
+            m_showBackgroundOnPress = show;
+            if (!show && backGround != null)
+            {
+                backGround.gameObject.SetActive(false);
+            }
+        }
+
         public bool IsDraging { get { return fingerId != int.MinValue; } } //摇杆拖拽状态
         public bool DynamicJoystick //运行时代码配置摇杆是否为动态摇杆
         {
@@ -68,7 +79,7 @@ namespace XEngine.UI{
         void IPointerDownHandler.OnPointerDown(PointerEventData eventData)
         {
             if (eventData.pointerId < -1 || IsDraging) return; //适配 Touch：只响应一个Touch；适配鼠标：只响应左键
-            if (noTouchHide) {
+            if (noTouchHide && m_showBackgroundOnPress) {
                 backGround.gameObject.SetActive(true);
             }
             

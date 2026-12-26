@@ -26,5 +26,8 @@ namespace ET.Client
         public int m_activeSkillSlot = -1;
 
         public CanvasGroup[] m_skillSlotGroups;
+
+        /// <summary>战斗栏 UI 0~3 与装配槽 0~3 对应（0 普攻）。0 表示该 UI 槽无技能。</summary>
+        public readonly int[] SlotSkillConfigIds = new int[4];
     }
 }

@@ -60,6 +60,17 @@ namespace ET.Server
                 }
             }
 
+            if (skillStatus?.EquippedSlots != null)
+            {
+                foreach ((int slotIndex, int skillConfigId) in skillStatus.EquippedSlots)
+                {
+                    if (skillConfigId > 0)
+                    {
+                        unitInfo.SkillEquipSlots[slotIndex] = skillConfigId;
+                    }
+                }
+            }
+
             return unitInfo;
         }
 

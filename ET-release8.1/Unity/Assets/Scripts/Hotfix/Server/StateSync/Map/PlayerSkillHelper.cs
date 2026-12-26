@@ -140,6 +140,36 @@ namespace ET.Server
             return changed;
         }
 
+        /// <summary>装配槽 0：本职业 Id 最小的 BornSkill；创角后登录补全并落库。</summary>
+        public static bool EnsureNormalAttackEquipSlot(Unit unit)
+        {
+            if (unit == null || unit.IsDisposed || !unit.IsPlayer())
+            {
+                return false;
+            }
+
+            if (!SkillConfigLookup.TryGetFirstBornSkillId(unit.ConfigId, out int bornSkillId))
+            {
+                return false;
+            }
+
+            SkillStatusComponent skillStatus = unit.GetComponent<SkillStatusComponent>();
+            if (skillStatus == null)
+            {
+                return false;
+            }
+
+            int slotIndex = SkillEquipDefine.NormalAttackEquipSlotIndex;
+            if (skillStatus.EquippedSlots.TryGetValue(slotIndex, out int currentId) && currentId == bornSkillId)
+            {
+                return false;
+            }
+
+            skillStatus.EquippedSlots[slotIndex] = bornSkillId;
+            unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(SkillStatusComponent));
+            return true;
+        }
+
         /// <summary>登录纠偏：剩余点 = 等级应得总点 − 已投入，修复未落库的剩余点。</summary>
         public static bool TryReconcileRemainingSkillPoints(Unit unit)
         {
@@ -170,6 +200,98 @@ namespace ET.Server
             }
 
             numeric.SetNoEvent(NumericType.RemainingSkillPoints, shouldRemain);
+            return true;
+        }
+
+        public static bool TrySetSkillEquipSlot(Unit unit, int slotIndex, int skillConfigId,
+            out System.Collections.Generic.Dictionary<int, int> equippedSlots, out string message)
+        {
+            equippedSlots = new System.Collections.Generic.Dictionary<int, int>();
+            message = null;
+
+            if (unit == null || unit.IsDisposed)
+            {
+                message = "单位无效";
+                return false;
+            }
+
+            if (slotIndex == SkillEquipDefine.NormalAttackEquipSlotIndex)
+            {
+                message = "普攻槽位不可修改";
+                return false;
+            }
+
+            if (!SkillEquipDefine.IsManualEquipSlot(slotIndex))
+            {
+                message = "槽位无效";
+                return false;
+            }
+
+            SkillStatusComponent skillStatus = unit.GetComponent<SkillStatusComponent>();
+            if (skillStatus == null)
+            {
+                message = "技能组件为空";
+                return false;
+            }
+
+            if (skillConfigId > 0)
+            {
+                if (!SkillConfigCategory.Instance.Contain(skillConfigId))
+                {
+                    message = "技能不存在";
+                    return false;
+                }
+
+                SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+                if (unit.ConfigId != skillConfig.UnitId)
+                {
+                    message = "该技能不属于当前职业";
+                    return false;
+                }
+
+                if (skillConfig.BornSkill)
+                {
+                    message = "出生技能固定在普攻槽";
+                    return false;
+                }
+
+                if (skillStatus.GetSkillLevel(skillConfigId) < SkillStatusComponentSystem.DefaultSkillLevel)
+                {
+                    message = "技能未学习，无法装配";
+                    return false;
+                }
+
+                foreach ((int otherSlot, int otherSkillId) in skillStatus.EquippedSlots)
+                {
+                    if (otherSlot != slotIndex && otherSkillId == skillConfigId)
+                    {
+                        skillStatus.EquippedSlots.Remove(otherSlot);
+                        break;
+                    }
+                }
+
+                skillStatus.EquippedSlots[slotIndex] = skillConfigId;
+            }
+            else
+            {
+                if (!skillStatus.EquippedSlots.Remove(slotIndex))
+                {
+                    message = "槽位未装配技能";
+                    return false;
+                }
+            }
+
+            unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(SkillStatusComponent));
+
+            foreach ((int slot, int skillId) in skillStatus.EquippedSlots)
+            {
+                if (skillId > 0)
+                {
+                    equippedSlots[slot] = skillId;
+                }
+            }
+
+            message = skillConfigId > 0 ? "装配成功" : "已卸下技能";
             return true;
         }
     }

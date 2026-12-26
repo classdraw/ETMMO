@@ -233,6 +233,69 @@ MonoBehaviour:
       - "\u5269\u4F59\u70B9\u6570\uFF1A"
       Flags: 000000
       Languages_Touch: []
+    - Term: ui_SkillEquipTitle
+      TermType: 0
+      Description: 
+      Languages:
+      - SkillSettings
+      - "\u6280\u80FD\u8BBE\u7F6E"
+      - "\u6280\u80FD\u8BBE\u7F6E"
+      Flags: 000000
+      Languages_Touch: []
+    - Term: ui_SkillE1
+      TermType: 0
+      Description: 
+      Languages:
+      - Skill slot1
+      - "\u6280\u80FD\u69FD\u4F4D1"
+      - "\u6280\u80FD\u69FD\u4F4D1"
+      Flags: 000000
+      Languages_Touch: []
+    - Term: ui_SkillE2
+      TermType: 0
+      Description: 
+      Languages:
+      - Skill slot2
+      - "\u6280\u80FD\u69FD\u4F4D2"
+      - "\u6280\u80FD\u69FD\u4F4D2"
+      Flags: 000000
+      Languages_Touch: []
+    - Term: ui_SkillE3
+      TermType: 0
+      Description: 
+      Languages:
+      - Skill slot3
+      - "\u6280\u80FD\u69FD\u4F4D3"
+      - "\u6280\u80FD\u69FD\u4F4D3"
+      Flags: 000000
+      Languages_Touch: []
+    - Term: ui_SkillE4
+      TermType: 0
+      Description: 
+      Languages:
+      - Skill slot4
+      - "\u6280\u80FD\u69FD\u4F4D4"
+      - "\u6280\u80FD\u69FD\u4F4D4"
+      Flags: 000000
+      Languages_Touch: []
+    - Term: ui_SkillAnZhuang
+      TermType: 0
+      Description: 
+      Languages:
+      - Equip
+      - "\u88C5\u5907"
+      - "\u88C5\u5907"
+      Flags: 000000
+      Languages_Touch: []
+    - Term: ui_SkillNoEquip
+      TermType: 0
+      Description: 
+      Languages:
+      - Remove
+      - "\u5378\u4E0B"
+      - "\u5378\u4E0B"
+      Flags: 000000
+      Languages_Touch: []
     CaseInsensitiveTerms: 0
     OnMissingTranslation: 1
     mTerm_AppName: 

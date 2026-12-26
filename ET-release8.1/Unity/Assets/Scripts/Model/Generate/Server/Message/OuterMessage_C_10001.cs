@@ -291,6 +291,10 @@ namespace ET
         [MemoryPackOrder(16)]
         public Dictionary<int, int> SkillLevels { get; set; } = new();
 
+        [MongoDB.Bson.Serialization.Attributes.BsonDictionaryOptions(MongoDB.Bson.Serialization.Options.DictionaryRepresentation.ArrayOfArrays)]
+        [MemoryPackOrder(17)]
+        public Dictionary<int, int> SkillEquipSlots { get; set; } = new();
+
         public override void Dispose()
         {
             if (!this.IsFromPool)
@@ -315,6 +319,7 @@ namespace ET
             this.Gender = default;
             this.TableConfigId = default;
             this.SkillLevels.Clear();
+            this.SkillEquipSlots.Clear();
 
             ObjectPool.Instance.Recycle(this);
         }
@@ -4319,6 +4324,86 @@ namespace ET
         }
     }
 
+    [MemoryPackable]
+    [Message(OuterMessage.C2M_SetSkillEquipSlot)]
+    [ResponseType(nameof(M2C_SetSkillEquipSlot))]
+    public partial class C2M_SetSkillEquipSlot : MessageObject, ILocationRequest
+    {
+        public static C2M_SetSkillEquipSlot Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(C2M_SetSkillEquipSlot), isFromPool) as C2M_SetSkillEquipSlot;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int SlotIndex { get; set; }
+
+        [MemoryPackOrder(2)]
+        public int SkillConfigId { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.SlotIndex = default;
+            this.SkillConfigId = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
+    [MemoryPackable]
+    [Message(OuterMessage.M2C_SetSkillEquipSlot)]
+    public partial class M2C_SetSkillEquipSlot : MessageObject, ILocationResponse
+    {
+        public static M2C_SetSkillEquipSlot Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(M2C_SetSkillEquipSlot), isFromPool) as M2C_SetSkillEquipSlot;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int Error { get; set; }
+
+        [MemoryPackOrder(2)]
+        public string Message { get; set; }
+
+        [MemoryPackOrder(3)]
+        public int SlotIndex { get; set; }
+
+        [MemoryPackOrder(4)]
+        public int SkillConfigId { get; set; }
+
+        [MongoDB.Bson.Serialization.Attributes.BsonDictionaryOptions(MongoDB.Bson.Serialization.Options.DictionaryRepresentation.ArrayOfArrays)]
+        [MemoryPackOrder(5)]
+        public Dictionary<int, int> EquippedSlots { get; set; } = new();
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.Error = default;
+            this.Message = default;
+            this.SlotIndex = default;
+            this.SkillConfigId = default;
+            this.EquippedSlots.Clear();
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
     /// <summary>
     /// 相关GM///////////////////////////////////////////
     /// </summary>
@@ -4444,5 +4529,7 @@ namespace ET
         public const ushort M2C_GMNextDayNight = 10119;
         public const ushort C2M_AddSkillLevel = 10120;
         public const ushort M2C_AddSkillLevel = 10121;
+        public const ushort C2M_SetSkillEquipSlot = 10122;
+        public const ushort M2C_SetSkillEquipSlot = 10123;
     }
 }

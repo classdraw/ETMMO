@@ -16,5 +16,8 @@ namespace ET.Client
 
         /// <summary>SkillConfig.Id → 技能等级（与服务端 SkillStatusComponent.SkillLevels 对齐，用于 UI）。</summary>
         public Dictionary<int, int> SkillLevels = new Dictionary<int, int>();
+
+        /// <summary>技能装配槽：槽位下标(0起) → SkillConfig.Id。</summary>
+        public Dictionary<int, int> EquippedSlots = new Dictionary<int, int>();
     }
 }

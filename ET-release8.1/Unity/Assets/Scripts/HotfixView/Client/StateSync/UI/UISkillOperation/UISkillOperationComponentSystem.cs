@@ -33,15 +33,12 @@ namespace ET.Client
             self.m_activeSkillSlot = -1;
             self.SetupSkillSlotTouchLock();
 
-            self.RegisterSkillJoystick(self.m_joystick1, 0, "joystick1");
-            self.RegisterSkillJoystick(self.m_joystick2, 1, "joystick2");
-            self.RegisterSkillJoystick(self.m_joystick3, 2, "joystick3");
-            self.RegisterSkillJoystick(self.m_joystick4, 3, "joystick4");
+            self.RegisterSkillJoystick(self.m_joystick1, 0);
+            self.RegisterSkillJoystick(self.m_joystick2, 1);
+            self.RegisterSkillJoystick(self.m_joystick3, 2);
+            self.RegisterSkillJoystick(self.m_joystick4, 3);
 
-            self.RegisterSkillIconTouch(self.m_imgIcon1, 0);
-            self.RegisterSkillIconTouch(self.m_imgIcon2, 1);
-            self.RegisterSkillIconTouch(self.m_imgIcon3, 2);
-            self.RegisterSkillIconTouch(self.m_imgIcon4, 3);
+            UISkillOperationSlotHelper.RefreshAllSlotsAsync(self).Coroutine();
         }
 
         [EntitySystem]
@@ -105,16 +102,25 @@ namespace ET.Client
                     continue;
                 }
 
+                if (group.alpha <= 0.01f)
+                {
+                    continue;
+                }
+
                 bool allow = self.m_activeSkillSlot < 0 || self.m_activeSkillSlot == i;
                 group.interactable = allow;
                 group.blocksRaycasts = allow;
             }
         }
 
-        /// <returns>是否允许本次按下（已锁定其它槽则 false）。</returns>
         private static bool TryBeginSkillSlotTouch(this UISkillOperationComponent self, int slotIndex)
         {
             if (slotIndex < 0 || slotIndex >= SkillSlotCount)
+            {
+                return false;
+            }
+
+            if (self.SlotSkillConfigIds[slotIndex] <= 0)
             {
                 return false;
             }
@@ -144,31 +150,7 @@ namespace ET.Client
             self.RefreshSkillSlotTouchLock();
         }
 
-        private static void RegisterSkillIconTouch(this UISkillOperationComponent self, Graphic icon, int slotIndex)
-        {
-            if (icon == null)
-            {
-                return;
-            }
-
-            EventTrigger trigger = icon.gameObject.GetComponent<EventTrigger>();
-            if (trigger == null)
-            {
-                trigger = icon.gameObject.AddComponent<EventTrigger>();
-            }
-
-            AddEventTriggerEntry(trigger, EventTriggerType.PointerDown, _ =>
-            {
-                if (self.TryBeginSkillSlotTouch(slotIndex))
-                {
-                    Log.Info($"skill{slotIndex + 1}:pointerDown");
-                }
-            });
-            AddEventTriggerEntry(trigger, EventTriggerType.PointerUp, _ => { self.EndSkillSlotTouch(slotIndex); });
-        }
-
-        private static void RegisterSkillJoystick(this UISkillOperationComponent self, JoystickCtrl joystick, int slotIndex,
-            string label)
+        private static void RegisterSkillJoystick(this UISkillOperationComponent self, JoystickCtrl joystick, int slotIndex)
         {
             if (joystick == null)
             {
@@ -177,22 +159,20 @@ namespace ET.Client
 
             joystick.SetPointerDownAction(_ =>
             {
-                if (!self.TryBeginSkillSlotTouch(slotIndex))
-                {
-                    return;
-                }
-
-                Log.Info($"{label}:pointerDown");
+                self.TryBeginSkillSlotTouch(slotIndex);
             });
-            joystick.SetPointerUpAction(_ => { self.EndSkillSlotTouch(slotIndex); });
-            joystick.SetValueChangeAction(value =>
+            joystick.SetPointerUpAction(_ =>
             {
                 if (self.m_activeSkillSlot != slotIndex)
                 {
                     return;
                 }
 
-                Log.Info($"{label}:{value.x:F1},{value.y:F1}");
+                self.TryRequestCastSkill(slotIndex).Coroutine();
+                self.EndSkillSlotTouch(slotIndex);
+            });
+            joystick.SetValueChangeAction(_ =>
+            {
             });
         }
 
@@ -208,11 +188,17 @@ namespace ET.Client
             joystick.SetValueChangeAction(null);
         }
 
-        private static void AddEventTriggerEntry(EventTrigger trigger, EventTriggerType eventType, UnityEngine.Events.UnityAction<BaseEventData> callback)
+        private static async ETTask TryRequestCastSkill(this UISkillOperationComponent self, int slotIndex)
         {
-            EventTrigger.Entry entry = new EventTrigger.Entry { eventID = eventType };
-            entry.callback.AddListener(callback);
-            trigger.triggers.Add(entry);
+            int skillConfigId = self.SlotSkillConfigIds[slotIndex];
+            if (skillConfigId <= 0)
+            {
+                return;
+            }
+
+            Scene root = self.Scene().Root();
+            await BattleHelper.RequestCastSkill(root, skillConfigId);
         }
+
     }
 }

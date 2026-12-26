@@ -20,6 +20,7 @@ namespace ET.Client
             self.CoolDownEndTimes.Clear();
             self.CoolDownStartTimes.Clear();
             self.SkillLevels.Clear();
+            self.EquippedSlots.Clear();
         }
 
         public static int GetSkillLevel(this ClientSkillStatusComponent self, int skillConfigId)
@@ -130,6 +131,41 @@ namespace ET.Client
             }
 
             return TimeInfo.Instance.ServerFrameTime() <= coolDownEndTime;
+        }
+
+        public static int GetEquippedSkill(this ClientSkillStatusComponent self, int slotIndex)
+        {
+            if (self == null || self.IsDisposed || slotIndex < 0)
+            {
+                return 0;
+            }
+
+            return self.EquippedSlots.TryGetValue(slotIndex, out int skillConfigId) ? skillConfigId : 0;
+        }
+
+        public static void ApplyEquippedSlots(this ClientSkillStatusComponent self,
+            System.Collections.Generic.Dictionary<int, int> equippedSlots)
+        {
+            if (self == null || self.IsDisposed)
+            {
+                return;
+            }
+
+            self.EquippedSlots.Clear();
+            if (equippedSlots == null || equippedSlots.Count == 0)
+            {
+                return;
+            }
+
+            foreach (System.Collections.Generic.KeyValuePair<int, int> kv in equippedSlots)
+            {
+                if (kv.Key < 0 || kv.Key >= SkillEquipDefine.MaxSlotCount || kv.Value <= 0)
+                {
+                    continue;
+                }
+
+                self.EquippedSlots[kv.Key] = kv.Value;
+            }
         }
     }
 }

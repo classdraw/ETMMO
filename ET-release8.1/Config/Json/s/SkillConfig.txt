@@ -19,6 +19,6 @@
 [18, {"_t":"SkillConfig","_id":18,"DisplaySelectType":2,"BornSkill":false,"UnitId":1001,"_CastId":[66001.0],"Title":"逐亡圣域（庇护所）","CoolDown":500,"MaxLevel":5,"_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
 [19, {"_t":"SkillConfig","_id":19,"DisplaySelectType":2,"BornSkill":false,"UnitId":1001,"_CastId":[66001.0],"Title":"军团狂热（狂热）","CoolDown":500,"MaxLevel":5,"_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
 [20, {"_t":"SkillConfig","_id":20,"DisplaySelectType":2,"BornSkill":false,"UnitId":1001,"_CastId":[66001.0],"Title":"破邪宣告（信念）","CoolDown":500,"MaxLevel":5,"_CheckFunc":[300.0,20.0],"_ConsumeFunc":[100.0,2.0,4.0,2.0]}],
-[90, {"_t":"SkillConfig","_id":90,"DisplaySelectType":2,"BornSkill":true,"UnitId":1001,"_CastId":[67001.0],"Title":"骑士普攻","CoolDown":0,"MaxLevel":1,"_CheckFunc":[0.0],"_ConsumeFunc":[0.0]}],
+[90, {"_t":"SkillConfig","_id":90,"DisplaySelectType":2,"BornSkill":true,"UnitId":1001,"_CastId":[67001.0],"Title":"骑士普攻","CoolDown":0,"MaxLevel":1,"_CheckFunc":[],"_ConsumeFunc":[]}],
 [99, {"_t":"SkillConfig","_id":99,"DisplaySelectType":2,"BornSkill":false,"UnitId":0,"_CastId":[66002.0],"Title":"盾徽猛击（重击）机器人测试","CoolDown":3000,"MaxLevel":5,"_CheckFunc":[],"_ConsumeFunc":[]}],
 ]}

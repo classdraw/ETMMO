@@ -12,6 +12,15 @@ namespace ET.Client
 	[ComponentOf(typeof(UI))]
 	public class UISkillComponent : Entity, IAwake, IDestroy
 	{
+		public Image m_imgSkillEquip1;
+		public Button m_btnEquip1;
+		public Button m_btnNoEquip1;
+		public Image m_imgSkillEquip2;
+		public Button m_btnEquip2;
+		public Button m_btnNoEquip2;
+		public Image m_imgSkillEquip3;
+		public Button m_btnEquip3;
+		public Button m_btnNoEquip3;
 		public Text m_textShengYu;
 		public Button m_btnClose;
 		public Text m_textSkillCount;
@@ -28,14 +37,53 @@ namespace ET.Client
 		private static void Awake(this UISkillComponent self)
 		{
 			UIBindComponent m_bindComponent = self.GetParent<UI>().GameObject.GetComponent<UIBindComponent>();
-			self.m_textShengYu = m_bindComponent.GetComponent<Text>(0);
-			self.m_btnClose = m_bindComponent.GetComponent<Button>(1);
+			self.m_imgSkillEquip1 = m_bindComponent.GetComponent<Image>(0);
+			self.m_btnEquip1 = m_bindComponent.GetComponent<Button>(1);
+			self.m_btnEquip1.onClick.AddListener(() => { self.OnEquip1(); });
+			self.m_btnNoEquip1 = m_bindComponent.GetComponent<Button>(2);
+			self.m_btnNoEquip1.onClick.AddListener(() => { self.OnNoEquip1(); });
+			self.m_imgSkillEquip2 = m_bindComponent.GetComponent<Image>(3);
+			self.m_btnEquip2 = m_bindComponent.GetComponent<Button>(4);
+			self.m_btnEquip2.onClick.AddListener(() => { self.OnEquip2(); });
+			self.m_btnNoEquip2 = m_bindComponent.GetComponent<Button>(5);
+			self.m_btnNoEquip2.onClick.AddListener(() => { self.OnNoEquip2(); });
+			self.m_imgSkillEquip3 = m_bindComponent.GetComponent<Image>(6);
+			self.m_btnEquip3 = m_bindComponent.GetComponent<Button>(7);
+			self.m_btnEquip3.onClick.AddListener(() => { self.OnEquip3(); });
+			self.m_btnNoEquip3 = m_bindComponent.GetComponent<Button>(8);
+			self.m_btnNoEquip3.onClick.AddListener(() => { self.OnNoEquip3(); });
+			self.m_textShengYu = m_bindComponent.GetComponent<Text>(9);
+			self.m_btnClose = m_bindComponent.GetComponent<Button>(10);
 			self.m_btnClose.onClick.AddListener(() => { self.OnClose(); });
-			self.m_textSkillCount = m_bindComponent.GetComponent<Text>(2);
+			self.m_textSkillCount = m_bindComponent.GetComponent<Text>(11);
 		}
 
 		[EntitySystem]
 		private static void Destroy(this UISkillComponent self)
+		{
+		}
+
+		public static void OnEquip1(this UISkillComponent self)
+		{
+		}
+
+		public static void OnNoEquip1(this UISkillComponent self)
+		{
+		}
+
+		public static void OnEquip2(this UISkillComponent self)
+		{
+		}
+
+		public static void OnNoEquip2(this UISkillComponent self)
+		{
+		}
+
+		public static void OnEquip3(this UISkillComponent self)
+		{
+		}
+
+		public static void OnNoEquip3(this UISkillComponent self)
 		{
 		}
 

@@ -236,6 +236,35 @@ namespace ET.Client
             }
         }
 
+        public static IEnumerable<string> CollectSkillConfigIconNames()
+        {
+            if (SkillConfigCategory.Instance == null)
+            {
+                yield break;
+            }
+
+            foreach (SkillConfig config in SkillConfigCategory.Instance.GetAll().Values)
+            {
+                if (config != null && !string.IsNullOrEmpty(config.Icon))
+                {
+                    yield return config.Icon;
+                }
+            }
+        }
+
+        public static IEnumerable<string> CollectStartupPreloadIconNames()
+        {
+            foreach (string name in CollectItemConfigIconNames())
+            {
+                yield return name;
+            }
+
+            foreach (string name in CollectSkillConfigIconNames())
+            {
+                yield return name;
+            }
+        }
+
         private static ResourcesLoaderComponent GetResourcesLoader(IconAtlasComponent self)
         {
             return self?.Root()?.GetComponent<ResourcesLoaderComponent>();

@@ -114,6 +114,10 @@ namespace ET
 				return _ConsumeFunc;
 			}
 		}
+		/// <summary>遥感方式</summary>
+		public int JoystickType { get; set; }
+		/// <summary>技能icon</summary>
+		public string Icon { get; set; }
 
 	}
 }
