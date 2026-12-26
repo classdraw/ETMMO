@@ -18,7 +18,6 @@ namespace ET.Server
                     player.Name,
                     UnitType.Player);
                 player.ApplyProfileToUnit(unit);
-                UnitCacheHelper.AddOrUpdateUnitAllCache(unit);
             }
             else
             {
@@ -51,6 +50,12 @@ namespace ET.Server
             }
 
             UnitLoginSceneInitHelper.Apply(unit, persistToCache: !isNewUnit);
+
+            // 新号：须在 EnsureBornSkills 等登录初始化之后再落库，否则 SkillLevels 为空
+            if (isNewUnit)
+            {
+                UnitCacheHelper.AddOrUpdateUnitAllCache(unit);
+            }
 
             return (isNewUnit, unit);
         }

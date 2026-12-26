@@ -100,6 +100,64 @@ namespace ET
             return (currentStatValue - 1) / 10 + 2;
         }
 
+        /// <summary>校验预分配增量是否合法，并计算总消耗（与服务端 <c>TryCommitAttributeDeltas</c> 一致）。</summary>
+        public static bool TryGetAttributeCommitCost(
+            int strBase,
+            int agiBase,
+            int vitBase,
+            int intBase,
+            int dexBase,
+            int lukBase,
+            int deltaStr,
+            int deltaAgi,
+            int deltaVit,
+            int deltaInt,
+            int deltaDex,
+            int deltaLuk,
+            int remainingPoints,
+            out int totalCost,
+            out string message)
+        {
+            totalCost = 0;
+            message = null;
+
+            if (deltaStr < 0 || deltaAgi < 0 || deltaVit < 0 || deltaInt < 0 || deltaDex < 0 || deltaLuk < 0)
+            {
+                message = "属性增量不能为负";
+                return false;
+            }
+
+            int deltaSum = deltaStr + deltaAgi + deltaVit + deltaInt + deltaDex + deltaLuk;
+            if (deltaSum <= 0)
+            {
+                message = "未分配任何属性点";
+                return false;
+            }
+
+            int maxStat = GetMaxPrimaryStatValue();
+            if (strBase + deltaStr > maxStat || agiBase + deltaAgi > maxStat || vitBase + deltaVit > maxStat ||
+                intBase + deltaInt > maxStat || dexBase + deltaDex > maxStat || lukBase + deltaLuk > maxStat)
+            {
+                message = $"单项属性不能超过 {maxStat}";
+                return false;
+            }
+
+            totalCost += ComputeAttributePointCostForIncreaseRange(strBase, deltaStr);
+            totalCost += ComputeAttributePointCostForIncreaseRange(agiBase, deltaAgi);
+            totalCost += ComputeAttributePointCostForIncreaseRange(vitBase, deltaVit);
+            totalCost += ComputeAttributePointCostForIncreaseRange(intBase, deltaInt);
+            totalCost += ComputeAttributePointCostForIncreaseRange(dexBase, deltaDex);
+            totalCost += ComputeAttributePointCostForIncreaseRange(lukBase, deltaLuk);
+
+            if (totalCost > remainingPoints)
+            {
+                message = $"属性点不足，需要 {totalCost}，剩余 {remainingPoints}";
+                return false;
+            }
+
+            return true;
+        }
+
         /// <summary>从 <paramref name="statAtStart"/> 起连续加 <paramref name="increaseCount"/> 点属性所消耗的总属性点。</summary>
         public static int ComputeAttributePointCostForIncreaseRange(int statAtStart, int increaseCount)
         {

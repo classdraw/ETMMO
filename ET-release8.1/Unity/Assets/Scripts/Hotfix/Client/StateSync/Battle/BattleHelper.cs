@@ -31,13 +31,101 @@ namespace ET.Client
             }
 
             SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
-            if (!TryBuildGMTestCastInput(root, playerUnit, skillConfig, out long targetId, out float3 inputPos, out string failReason))
+            if (!TryBuildCastInput(root, playerUnit, skillConfig, 0, out long targetId, out float3 inputPos, out string failReason))
             {
                 Log.Console(failReason);
                 return;
             }
 
             await CallGMTestCastAsync(root, playerUnit, skillConfigId, targetId, inputPos);
+        }
+
+        /// <summary>点选敌人普攻：本职业出生技能（如骑士 90 → Cast 67001），走正式 <see cref="C2M_CastInput"/>。</summary>
+        public static async ETTask RequestBornSkillAttackOnTarget(Scene root, Unit targetUnit)
+        {
+            Unit playerUnit = UnitHelper.GetMyUnitFromClientScene(root);
+            if (playerUnit == null || playerUnit.IsDisposed || targetUnit == null || targetUnit.IsDisposed)
+            {
+                return;
+            }
+
+            if (!CampHelper.IsHostile(playerUnit, targetUnit) || !targetUnit.IsBattleUnit())
+            {
+                return;
+            }
+
+            if (!SkillConfigLookup.TryGetBornEnemyTargetSkillId(playerUnit.ConfigId, out int skillConfigId))
+            {
+                return;
+            }
+
+            await RequestCastSkill(root, skillConfigId, targetUnit.Id);
+        }
+
+        /// <summary>正式施法：协议字段 CastConfigId 语义为 SkillConfig.Id。</summary>
+        public static async ETTask RequestCastSkill(Scene root, int skillConfigId, long targetId = 0)
+        {
+            Unit playerUnit = UnitHelper.GetMyUnitFromClientScene(root);
+            if (playerUnit == null || playerUnit.IsDisposed)
+            {
+                return;
+            }
+
+            if (playerUnit.IsForbidSkill())
+            {
+                EventSystem.Instance.Publish(root.CurrentScene(), new CastError() { CasterId = playerUnit.Id });
+                return;
+            }
+
+            if (playerUnit.IsCasting())
+            {
+                return;
+            }
+
+            if (!SkillConfigCategory.Instance.Contain(skillConfigId))
+            {
+                return;
+            }
+
+            ClientSkillStatusComponent skillStatus = playerUnit.GetComponent<ClientSkillStatusComponent>();
+            if (skillStatus != null && skillStatus.GetSkillLevel(skillConfigId) < ClientSkillStatusComponentSystem.DefaultSkillLevel)
+            {
+                Log.Warning($"[Cast] 未学习技能 skillId={skillConfigId}");
+                return;
+            }
+
+            if (skillStatus != null && skillStatus.IsCoolDown(skillConfigId))
+            {
+                return;
+            }
+
+            SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+            if (!TryBuildCastInput(root, playerUnit, skillConfig, targetId, out long resolvedTargetId, out float3 inputPos,
+                    out string failReason))
+            {
+                if (!string.IsNullOrEmpty(failReason))
+                {
+                    Log.Info($"[Cast] skillId={skillConfigId} {failReason}");
+                }
+
+                return;
+            }
+
+            C2M_CastInput request = C2M_CastInput.Create();
+            request.CastConfigId = skillConfigId;
+            request.TargetId = resolvedTargetId;
+            request.InputPos = inputPos;
+            M2C_CastInput response = await root.GetComponent<ClientSenderComponent>().Call(request) as M2C_CastInput;
+            if (response == null)
+            {
+                Log.Warning("[Cast] C2M_CastInput 无响应");
+                return;
+            }
+
+            if (response.Error != ErrorCode.ERR_Success)
+            {
+                EventSystem.Instance.Publish(root.CurrentScene(), new CastError() { CasterId = playerUnit.Id });
+            }
         }
 
         /// <summary>
@@ -72,10 +160,11 @@ namespace ET.Client
         }
 
         /// <summary>
-        /// 按 SkillConfig.DisplaySelectType 构造 GM 施法输入（与 C2M_CastInput 一致：TargetId 即 InputUnitId）。
+        /// 按 SkillConfig.DisplaySelectType 构造施法输入（与 C2M_CastInput 一致：TargetId 即 InputUnitId）。
+        /// <paramref name="preferredTargetId"/> 非 0 时优先使用点选目标（须满足阵营与战斗单位校验）。
         /// </summary>
-        private static bool TryBuildGMTestCastInput(Scene root, Unit playerUnit, SkillConfig skillConfig, out long targetId,
-        out float3 inputPos, out string failReason)
+        private static bool TryBuildCastInput(Scene root, Unit playerUnit, SkillConfig skillConfig, long preferredTargetId,
+            out long targetId, out float3 inputPos, out string failReason)
         {
             targetId = 0;
             inputPos = playerUnit.Position;
@@ -88,6 +177,13 @@ namespace ET.Client
                     return true;
                 case DisplaySelectType.FriendlyTarget:
                 {
+                    if (TryResolvePreferredTarget(playerUnit, preferredTargetId, requireHostile: false, requireAlly: true,
+                            out Unit preferred))
+                    {
+                        targetId = preferred.Id;
+                        return true;
+                    }
+
                     Unit targetUnit = GetNearestAllyBattleUnit(playerUnit, radiusMm);
                     if (targetUnit == null || targetUnit.IsDisposed)
                     {
@@ -100,6 +196,13 @@ namespace ET.Client
                 }
                 case DisplaySelectType.EnemyTarget:
                 {
+                    if (TryResolvePreferredTarget(playerUnit, preferredTargetId, requireHostile: true, requireAlly: false,
+                            out Unit preferred))
+                    {
+                        targetId = preferred.Id;
+                        return true;
+                    }
+
                     Unit targetUnit = GetNearestHostileBattleUnit(playerUnit, radiusMm);
                     if (targetUnit == null || targetUnit.IsDisposed)
                     {
@@ -113,6 +216,13 @@ namespace ET.Client
                 case DisplaySelectType.All:
                 case DisplaySelectType.CampBranch:
                 {
+                    if (TryResolvePreferredTarget(playerUnit, preferredTargetId, requireHostile: false, requireAlly: false,
+                            out Unit preferred))
+                    {
+                        targetId = preferred.Id;
+                        return true;
+                    }
+
                     // CampBranch 不能把「自己」当友方目标，否则永远走治疗 Cast；先其他友军，再敌人。
                     Unit targetUnit = GetNearestOtherAllyBattleUnit(playerUnit, radiusMm);
                     if (targetUnit == null || targetUnit.IsDisposed)
@@ -133,6 +243,37 @@ namespace ET.Client
                     failReason = $"未知 DisplaySelectType: {skillConfig.DisplaySelectType}";
                     return false;
             }
+        }
+
+        private static bool TryResolvePreferredTarget(Unit playerUnit, long preferredTargetId, bool requireHostile, bool requireAlly,
+            out Unit targetUnit)
+        {
+            targetUnit = null;
+            if (preferredTargetId == 0)
+            {
+                return false;
+            }
+
+            targetUnit = playerUnit.Scene()?.GetComponent<UnitComponent>()?.Get(preferredTargetId);
+            if (targetUnit == null || targetUnit.IsDisposed || !targetUnit.IsBattleUnit())
+            {
+                targetUnit = null;
+                return false;
+            }
+
+            if (requireHostile && !CampHelper.IsHostile(playerUnit, targetUnit))
+            {
+                targetUnit = null;
+                return false;
+            }
+
+            if (requireAlly && !CampHelper.IsAlly(playerUnit, targetUnit))
+            {
+                targetUnit = null;
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>GM：当前角色 HP/SP 回满，无参数。</summary>

@@ -179,6 +179,7 @@ namespace ET.Client
                         Log.Info($"[Pick] collider={hit.collider.name}, identityRoot={identity.gameObject.name}\n{identity.FormatDetails()}");
                     }
 
+                    self.RequestAttackOnPickedUnit(pickUnit).Coroutine();
                     return;
                 }
 
@@ -269,10 +270,21 @@ namespace ET.Client
             return Camera.main;
         }
 
-        /// <summary>Q：GM 施法 SkillConfig Id=1。</summary>
+        private static async ETTask RequestAttackOnPickedUnit(this OperaComponent self, Unit pickUnit)
+        {
+            Scene scene = self.ResolveOperaScene();
+            if (scene == null)
+            {
+                return;
+            }
+
+            await BattleHelper.RequestBornSkillAttackOnTarget(self.Root(), pickUnit);
+        }
+
+        /// <summary>Q：GM 施法骑士普攻 SkillConfig Id=90。</summary>
         private static async ETTask Test1(this OperaComponent self)
         {
-            await BattleHelper.GMCastSimple(self.Root(), 1);
+            await BattleHelper.GMCastSimple(self.Root(), 90);
         }
 
         /// <summary>W：GM 施法 SkillConfig Id=2。</summary>

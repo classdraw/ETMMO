@@ -28,6 +28,11 @@ namespace ET.Server
                     changed = true;
                 }
 
+                if (PlayerSkillHelper.EnsureBornSkills(unit))
+                {
+                    unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(SkillStatusComponent));
+                }
+
                 if (PlayerSkillHelper.TryReconcileRemainingSkillPoints(unit))
                 {
                     changed = true;

@@ -34,6 +34,24 @@ namespace ET.Server
         public long InputUnitId;//输入的id
         public float3 InputPos;
         public long StartTime;//技能开始时间
+
+        [BsonIgnore]
+        public bool ScaleTimelineByAtkSpeed;
+
+        [BsonIgnore]
+        public int EffectiveTotalTime;
+
+        [BsonIgnore]
+        public int EffectiveUnBreakTime;
+
+        [BsonIgnore]
+        public List<int> EffectiveTimes = new();
+
+        [BsonIgnore]
+        public MultiMap<int, CastActionTimes> EffectiveTimesDict = new();
+
+        [BsonIgnore]
+        public int PlayDurationMs;
     }
 }
 

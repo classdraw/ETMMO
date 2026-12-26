@@ -22,45 +22,19 @@ namespace ET.Server
                 return false;
             }
 
-            if (deltaStr < 0 || deltaAgi < 0 || deltaVit < 0 || deltaInt < 0 || deltaDex < 0 || deltaLuk < 0)
-            {
-                message = "属性增量不能为负";
-                return false;
-            }
-
-            if (deltaStr + deltaAgi + deltaVit + deltaInt + deltaDex + deltaLuk <= 0)
-            {
-                message = "未分配任何属性点";
-                return false;
-            }
-
             int str = numeric.GetPrimaryStatBase(NumericType.STR);
             int agi = numeric.GetPrimaryStatBase(NumericType.AGI);
             int vit = numeric.GetPrimaryStatBase(NumericType.VIT);
             int intell = numeric.GetPrimaryStatBase(NumericType.INT);
             int dex = numeric.GetPrimaryStatBase(NumericType.DEX);
             int luk = numeric.GetPrimaryStatBase(NumericType.LUK);
-
-            int maxStat = RoClassicLevelHelper.GetMaxPrimaryStatValue();
-            if (str + deltaStr > maxStat || agi + deltaAgi > maxStat || vit + deltaVit > maxStat ||
-                intell + deltaInt > maxStat || dex + deltaDex > maxStat || luk + deltaLuk > maxStat)
-            {
-                message = $"单项属性不能超过 {maxStat}";
-                return false;
-            }
-
-            int totalCost = 0;
-            totalCost += RoClassicLevelHelper.ComputeAttributePointCostForIncreaseRange(str, deltaStr);
-            totalCost += RoClassicLevelHelper.ComputeAttributePointCostForIncreaseRange(agi, deltaAgi);
-            totalCost += RoClassicLevelHelper.ComputeAttributePointCostForIncreaseRange(vit, deltaVit);
-            totalCost += RoClassicLevelHelper.ComputeAttributePointCostForIncreaseRange(intell, deltaInt);
-            totalCost += RoClassicLevelHelper.ComputeAttributePointCostForIncreaseRange(dex, deltaDex);
-            totalCost += RoClassicLevelHelper.ComputeAttributePointCostForIncreaseRange(luk, deltaLuk);
-
             int remaining = numeric.GetAsInt(NumericType.RemainingAttributePoints);
-            if (totalCost > remaining)
+
+            if (!RoClassicLevelHelper.TryGetAttributeCommitCost(
+                    str, agi, vit, intell, dex, luk,
+                    deltaStr, deltaAgi, deltaVit, deltaInt, deltaDex, deltaLuk,
+                    remaining, out int totalCost, out message))
             {
-                message = $"属性点不足，需要 {totalCost}，剩余 {remaining}";
                 return false;
             }
 
@@ -96,10 +70,35 @@ namespace ET.Server
 
             numeric.Set(NumericType.RemainingAttributePoints, remaining - totalCost);
             RefreshPrimaryDerivedCombatStats(unit, numeric);
+            NoticePrimaryStatBasesToClient(unit, numeric);
             unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(NumericComponent));
 
             message = $"已分配属性点 {totalCost}，剩余 {numeric.GetAsInt(NumericType.RemainingAttributePoints)}";
             return true;
+        }
+
+        /// <summary>
+        /// 六项主属性 Base 变更时不会触发 Final 的 <see cref="NumbericChange"/>，客户端只收到重算后的 AGI 等 Final，Base 会停在创角值，导致加点费用显示与服务端不一致。
+        /// </summary>
+        private static void NoticePrimaryStatBasesToClient(Unit unit, NumericComponent numeric)
+        {
+            NumericNoticeComponent notice = unit?.GetComponent<NumericNoticeComponent>();
+            if (notice == null || numeric == null)
+            {
+                return;
+            }
+
+            NoticeStatBase(notice, numeric, NumericType.STRBase);
+            NoticeStatBase(notice, numeric, NumericType.AGIBase);
+            NoticeStatBase(notice, numeric, NumericType.VITBase);
+            NoticeStatBase(notice, numeric, NumericType.INTBase);
+            NoticeStatBase(notice, numeric, NumericType.DEXBase);
+            NoticeStatBase(notice, numeric, NumericType.LUKBase);
+        }
+
+        private static void NoticeStatBase(NumericNoticeComponent notice, NumericComponent numeric, int baseKey)
+        {
+            notice.NoticeImmediately(baseKey, numeric.GetByKey(baseKey));
         }
 
         /// <summary>按当前六维与等级重算 HP/SP 与攻/防/命中/闪避等（创角、升级、加点后需调用）。</summary>

@@ -3085,6 +3085,12 @@ namespace ET
         [MemoryPackOrder(7)]
         public Unity.Mathematics.float3 Forward { get; set; }
 
+        /// <summary>
+        /// 受攻速缩放后的播放总时长；0 表示用 Cast 表 TotalTime
+        /// </summary>
+        [MemoryPackOrder(8)]
+        public int PlayDurationMs { get; set; }
+
         public override void Dispose()
         {
             if (!this.IsFromPool)
@@ -3100,6 +3106,7 @@ namespace ET
             this.CastConfigId = default;
             this.TargetsId.Clear();
             this.Forward = default;
+            this.PlayDurationMs = default;
 
             ObjectPool.Instance.Recycle(this);
         }

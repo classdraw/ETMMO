@@ -7,7 +7,9 @@ namespace ET
         public long CastId;
         public long CasterId;
         public int CasterConfigId;
-        
+
+        /// <summary>0 表示视图层使用 Cast 表 TotalTime。</summary>
+        public int PlayDurationMs;
     }
     
     //技能命中

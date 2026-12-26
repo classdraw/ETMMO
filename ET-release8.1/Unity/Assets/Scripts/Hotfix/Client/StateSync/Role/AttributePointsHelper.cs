@@ -11,6 +11,29 @@ namespace ET.Client
             int deltaDex,
             int deltaLuk)
         {
+            Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(root?.CurrentScene());
+            NumericComponent numeric = myUnit?.GetComponent<NumericComponent>();
+            if (numeric == null)
+            {
+                Log.Warning("CommitAttributePoints：本地 Numeric 为空");
+                return false;
+            }
+
+            if (!RoClassicLevelHelper.TryGetAttributeCommitCost(
+                    numeric.GetPrimaryStatBase(NumericType.STR),
+                    numeric.GetPrimaryStatBase(NumericType.AGI),
+                    numeric.GetPrimaryStatBase(NumericType.VIT),
+                    numeric.GetPrimaryStatBase(NumericType.INT),
+                    numeric.GetPrimaryStatBase(NumericType.DEX),
+                    numeric.GetPrimaryStatBase(NumericType.LUK),
+                    deltaStr, deltaAgi, deltaVit, deltaInt, deltaDex, deltaLuk,
+                    numeric.GetAsInt(NumericType.RemainingAttributePoints),
+                    out _, out string localMessage))
+            {
+                Log.Warning($"CommitAttributePoints 本地校验失败：{localMessage}");
+                return false;
+            }
+
             C2M_CommitAttributePoints request = C2M_CommitAttributePoints.Create();
             request.DeltaStr = deltaStr;
             request.DeltaAgi = deltaAgi;

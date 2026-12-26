@@ -95,6 +95,8 @@ namespace ET
 		}
 		/// <summary>通知客户端类型</summary>
 		public int NoticeClientType { get; set; }
+		/// <summary>攻速缩减技能</summary>
+		public bool ScaleTimelineByAtkSpeed { get; set; }
 		/// <summary>命中行为</summary>
 		public int[] _HitAction;
 		

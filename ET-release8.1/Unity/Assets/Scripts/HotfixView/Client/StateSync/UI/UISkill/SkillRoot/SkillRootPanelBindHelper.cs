@@ -112,6 +112,12 @@ namespace ET.Client
                 }
 
                 SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+                if (skillConfig.BornSkill)
+                {
+                    addGo.SetActive(false);
+                    return;
+                }
+
                 int maxLevel = skillConfig.MaxLevel > 0 ? skillConfig.MaxLevel : 1;
                 int currentLevel = UISkillPanelHelper.GetUnitSkillLevel(unit, skillConfigId);
                 bool canAdd = currentLevel < maxLevel;

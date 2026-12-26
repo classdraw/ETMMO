@@ -62,6 +62,7 @@ namespace ET.Client
             }
 
             CastConfig castConfig = CastConfigCategory.Instance.Get(args.CasterConfigId);
+            int playDurationMs = args.PlayDurationMs > 0 ? args.PlayDurationMs : castConfig.TotalTime;
             if (castConfig.StartAnimation <= 0)
             {
                 return;
@@ -81,7 +82,7 @@ namespace ET.Client
 
             if (UnitViewAnimatorHelper.Uses3DAnimator(unit))
             {
-                UnitViewAnimatorHelper.TryPlayMotionInTime(unit, motionType, castConfig.TotalTime);
+                UnitViewAnimatorHelper.TryPlayMotionInTime(unit, motionType, playDurationMs);
                 return;
             }
 
@@ -109,9 +110,9 @@ namespace ET.Client
             animator.SyncFacingFromUnit();
             float speed = 1f;
             float clipDuration = animator.AnimationTime(motionType);
-            if (castConfig.TotalTime > 0 && clipDuration > 0f)
+            if (playDurationMs > 0 && clipDuration > 0f)
             {
-                speed = clipDuration / (castConfig.TotalTime / 1000f);
+                speed = clipDuration / (playDurationMs / 1000f);
                 if (speed < 0.01f || speed > 1000f)
                 {
                     Log.Error($"motionSpeed数值异常, {speed}, 动作 {motionType} 按原速播放");

@@ -176,8 +176,17 @@ namespace ET.Client
                     self.PendingInt,
                     self.PendingDex,
                     self.PendingLuk);
-                if (!ok || self == null || self.IsDisposed)
+                if (self == null || self.IsDisposed)
                 {
+                    return;
+                }
+
+                if (!ok)
+                {
+                    Log.Warning("属性点提交失败，已取消本次预分配并关闭界面");
+                    self.ClearPendingAllocation();
+                    self.RefreshPlayerInfo();
+                    self.RemoveEquipmentUi();
                     return;
                 }
 
@@ -297,7 +306,8 @@ namespace ET.Client
             // 预制体左侧 TextPoint（I2）负责「剩余点数：」，此处仅写数字
             if (self.m_textPoint != null)
             {
-                self.m_textPoint.text = Mathf.Max(0, allocatableRemaining).ToString();
+                int alloc = Mathf.Max(0, allocatableRemaining);
+                self.m_textPoint.text = pendingSpent > 0 ? $"{alloc}（本次{pendingSpent}）" : alloc.ToString();
             }
 
             SetStatAdjustButtons(self.m_btnStrLeft, self.m_btnStrRight, self.PendingStr,
@@ -329,20 +339,35 @@ namespace ET.Client
             return total;
         }
 
-        private static bool TryIncreasePending(this UIEquipmentComponent self, ref int pending, int baseValue, int allocatableRemaining)
+        private static bool TryIncreasePending(
+            this UIEquipmentComponent self,
+            ref int pending,
+            int baseValue,
+            NumericComponent numeric)
         {
             if (baseValue + pending >= RoClassicLevelHelper.GetMaxPrimaryStatValue())
             {
                 return false;
             }
 
-            int nextCost = RoClassicLevelHelper.GetAttributePointCostToIncrease(baseValue + pending);
-            if (allocatableRemaining < nextCost)
+            pending++;
+            int str = numeric.GetPrimaryStatBase(NumericType.STR);
+            int agi = numeric.GetPrimaryStatBase(NumericType.AGI);
+            int vit = numeric.GetPrimaryStatBase(NumericType.VIT);
+            int intell = numeric.GetPrimaryStatBase(NumericType.INT);
+            int dex = numeric.GetPrimaryStatBase(NumericType.DEX);
+            int luk = numeric.GetPrimaryStatBase(NumericType.LUK);
+            int remaining = numeric.GetAsInt(NumericType.RemainingAttributePoints);
+
+            if (!RoClassicLevelHelper.TryGetAttributeCommitCost(
+                    str, agi, vit, intell, dex, luk,
+                    self.PendingStr, self.PendingAgi, self.PendingVit, self.PendingInt, self.PendingDex, self.PendingLuk,
+                    remaining, out _, out _))
             {
+                pending--;
                 return false;
             }
 
-            pending++;
             self.RefreshPlayerInfo();
             return true;
         }
@@ -545,33 +570,30 @@ namespace ET.Client
             int intell = numeric.GetPrimaryStatBase(NumericType.INT);
             int dex = numeric.GetPrimaryStatBase(NumericType.DEX);
             int luk = numeric.GetPrimaryStatBase(NumericType.LUK);
-            int serverRemaining = numeric.GetAsInt(NumericType.RemainingAttributePoints);
-            int allocatableRemaining = serverRemaining - ComputePendingPointsSpent(self, str, agi, vit, intell, dex, luk);
-
             switch (statIndex)
             {
                 case 0:
-                    if (increase) { self.TryIncreasePending(ref self.PendingStr, str, allocatableRemaining); }
+                    if (increase) { self.TryIncreasePending(ref self.PendingStr, str, numeric); }
                     else { self.TryDecreasePending(ref self.PendingStr); }
                     break;
                 case 1:
-                    if (increase) { self.TryIncreasePending(ref self.PendingAgi, agi, allocatableRemaining); }
+                    if (increase) { self.TryIncreasePending(ref self.PendingAgi, agi, numeric); }
                     else { self.TryDecreasePending(ref self.PendingAgi); }
                     break;
                 case 2:
-                    if (increase) { self.TryIncreasePending(ref self.PendingVit, vit, allocatableRemaining); }
+                    if (increase) { self.TryIncreasePending(ref self.PendingVit, vit, numeric); }
                     else { self.TryDecreasePending(ref self.PendingVit); }
                     break;
                 case 3:
-                    if (increase) { self.TryIncreasePending(ref self.PendingInt, intell, allocatableRemaining); }
+                    if (increase) { self.TryIncreasePending(ref self.PendingInt, intell, numeric); }
                     else { self.TryDecreasePending(ref self.PendingInt); }
                     break;
                 case 4:
-                    if (increase) { self.TryIncreasePending(ref self.PendingDex, dex, allocatableRemaining); }
+                    if (increase) { self.TryIncreasePending(ref self.PendingDex, dex, numeric); }
                     else { self.TryDecreasePending(ref self.PendingDex); }
                     break;
                 case 5:
-                    if (increase) { self.TryIncreasePending(ref self.PendingLuk, luk, allocatableRemaining); }
+                    if (increase) { self.TryIncreasePending(ref self.PendingLuk, luk, numeric); }
                     else { self.TryDecreasePending(ref self.PendingLuk); }
                     break;
             }

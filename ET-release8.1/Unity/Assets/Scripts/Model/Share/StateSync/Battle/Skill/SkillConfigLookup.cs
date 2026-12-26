@@ -35,6 +35,46 @@ namespace ET
             return matchCount == 1;
         }
 
+        /// <summary>
+        /// 本职业用于点选普攻的出生技能：优先 <see cref="DisplaySelectType.EnemyTarget"/> 的 <see cref="SkillConfig.BornSkill"/>。
+        /// </summary>
+        public static bool TryGetBornEnemyTargetSkillId(int unitConfigId, out int skillConfigId)
+        {
+            skillConfigId = 0;
+            if (unitConfigId <= 0 || SkillConfigCategory.Instance == null)
+            {
+                return false;
+            }
+
+            int fallbackBornId = 0;
+            foreach (SkillConfig skillConfig in SkillConfigCategory.Instance.GetAll().Values)
+            {
+                if (!skillConfig.BornSkill || skillConfig.UnitId != unitConfigId)
+                {
+                    continue;
+                }
+
+                if (skillConfig.DisplaySelectType == (int)DisplaySelectType.EnemyTarget)
+                {
+                    skillConfigId = skillConfig.Id;
+                    return true;
+                }
+
+                if (fallbackBornId <= 0)
+                {
+                    fallbackBornId = skillConfig.Id;
+                }
+            }
+
+            if (fallbackBornId > 0)
+            {
+                skillConfigId = fallbackBornId;
+                return true;
+            }
+
+            return false;
+        }
+
         public static bool SkillConfigContainsCastId(SkillConfig skillConfig, int castConfigId)
         {
             if (skillConfig == null || castConfigId <= 0)

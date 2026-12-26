@@ -8,7 +8,6 @@ namespace ET.Client
     {
         protected override async ETTask Run(Scene root, M2C_CastStart message)
         {
-            Log.Console($"玩家 {message.CasterId} 开始释放 {message.CastConfigId} 技能 {message.CastId} ！！！");
             Scene currentScene = root.CurrentScene();
             UnitComponent unitComponent = currentScene?.GetComponent<UnitComponent>();
             if (unitComponent == null)
@@ -36,6 +35,7 @@ namespace ET.Client
             castStart.CastId = message.CastId;
             castStart.CasterId = message.CasterId;
             castStart.CasterConfigId = message.CastConfigId;
+            castStart.PlayDurationMs = message.PlayDurationMs;
             EventSystem.Instance.Publish(currentScene, castStart);
             await ETTask.CompletedTask;
         }

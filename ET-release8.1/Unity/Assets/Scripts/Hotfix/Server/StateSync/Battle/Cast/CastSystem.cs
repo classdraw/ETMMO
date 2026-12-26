@@ -27,6 +27,12 @@ namespace ET.Server
             self.InputPos = default;
             self.StartTime = 0;
             self.InputUnit = null;
+            self.ScaleTimelineByAtkSpeed = false;
+            self.EffectiveTotalTime = 0;
+            self.EffectiveUnBreakTime = 0;
+            self.PlayDurationMs = 0;
+            self.EffectiveTimes.Clear();
+            self.EffectiveTimesDict.Clear();
         }
         
 
@@ -54,6 +60,7 @@ namespace ET.Server
             }
 
             cast.StartTime = TimeInfo.Instance.ServerFrameTime();
+            cast.ResolveRuntimeTimeline();
             Unit caster = cast.Caster;
             if (CastSkillKind.IsBehaviorSkill(cast))
             {
@@ -302,13 +309,19 @@ namespace ET.Server
             m2CCastStart.CastId = cast.Id;
             m2CCastStart.CastConfigId = cast.ConfigId;
             m2CCastStart.Forward = caster.Forward;
+            m2CCastStart.PlayDurationMs = cast.PlayDurationMs;
             m2CCastStart.TargetsId = new List<long>();
             m2CCastStart.TargetsId.AddRange(cast.Targets);
             
             MapMessageHelper.SendClient(caster,m2CCastStart,(NoticeClientType)cast.Config.NoticeClientType);
 
             CastConfig config = cast.Config;
-            if (config.Times.Count <= 0)
+            List<int> timelineTimes = cast.ScaleTimelineByAtkSpeed ? cast.EffectiveTimes : config.Times;
+            MultiMap<int, CastActionTimes> timelineDict =
+                cast.ScaleTimelineByAtkSpeed ? cast.EffectiveTimesDict : config.TimesDict;
+            int runtimeTotalTime = cast.GetRuntimeTotalTime();
+
+            if (timelineTimes.Count <= 0)
             {
                 if (config.HitAction.Length > 0 || config.SelfHitAction.Length > 0)
                 {
@@ -316,11 +329,11 @@ namespace ET.Server
                         $"CastConfig {cast.ConfigId} 有 HitAction/SelfHitAction 但 HitActionTimes/SelfHitActionTimes 为空，命中不会触发");
                 }
 
-                if (config.TotalTime > 0)//如果没有配置times 理论上totaltime应该是0 如果配置，那么就是需要延迟销毁
+                if (runtimeTotalTime > 0)//如果没有配置times 理论上totaltime应该是0 如果配置，那么就是需要延迟销毁
                 {
                     long castInstaceId = cast.InstanceId;
                     long casterInstanceId = caster.InstanceId;
-                    await cast.Root().GetComponent<TimerComponent>().WaitTillAsync(cast.StartTime + config.TotalTime);
+                    await cast.Root().GetComponent<TimerComponent>().WaitTillAsync(cast.StartTime + runtimeTotalTime);
                     if (!cast.CheckAsyncInvalid(castInstaceId, casterInstanceId))
                     {
                         return;
@@ -331,7 +344,7 @@ namespace ET.Server
                 return;
             }
             
-            foreach (int time in config.Times)
+            foreach (int time in timelineTimes)
             {
                 long castInstaceId = cast.InstanceId;
                 long casterInstanceId = caster.InstanceId;
@@ -344,7 +357,7 @@ namespace ET.Server
                     return;
                 }
                 //创建技能行为实体
-                foreach (CastActionTimes castActionTimes in config.TimesDict[time])
+                foreach (CastActionTimes castActionTimes in timelineDict[time])
                 {
                     if (castActionTimes.IsSelfHit)
                     {
@@ -357,11 +370,11 @@ namespace ET.Server
                 }
             }
 
-            if (config.TotalTime>0)
+            if (runtimeTotalTime > 0)
             {
                 long castInstaceId = cast.InstanceId;
                 long casterInstanceId = caster.InstanceId;
-                await cast.Root().GetComponent<TimerComponent>().WaitTillAsync(cast.StartTime + config.TotalTime);
+                await cast.Root().GetComponent<TimerComponent>().WaitTillAsync(cast.StartTime + runtimeTotalTime);
                 if (!cast.CheckAsyncInvalid(castInstaceId,casterInstanceId))
                 {
                     Log.Warning($"Cast AsyncInvalid {castInstaceId} {casterInstanceId} Over");

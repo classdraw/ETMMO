@@ -707,6 +707,7 @@ message M2C_CastStart // IMessage
 	int32 CastConfigId = 6;//技能配置表id
 	repeated int64 TargetsId = 7;//所有目标
 	Unity.Mathematics.float3 Forward = 8;//施法者朝向
+	int32 PlayDurationMs = 9;//受攻速缩放后的播放总时长；0 表示客户端用 Cast 表 TotalTime
 }
 //cast结束
 message M2C_CastFinish // IMessage

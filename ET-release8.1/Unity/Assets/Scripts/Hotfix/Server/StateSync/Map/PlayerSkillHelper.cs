@@ -30,6 +30,12 @@ namespace ET.Server
                 return false;
             }
 
+            if (skillConfig.BornSkill)
+            {
+                message = "出生技能无法使用技能点升级";
+                return false;
+            }
+
             SkillStatusComponent skillStatus = unit.GetComponent<SkillStatusComponent>();
             NumericComponent numeric = unit.GetComponent<NumericComponent>();
             if (skillStatus == null || numeric == null)
@@ -72,15 +78,66 @@ namespace ET.Server
             }
 
             int spent = 0;
-            foreach ((_, int level) in skillStatus.SkillLevels)
+            foreach ((int skillConfigId, int level) in skillStatus.SkillLevels)
             {
-                if (level > 0)
+                if (level <= 0)
                 {
-                    spent += level;
+                    continue;
                 }
+
+                if (SkillConfigCategory.Instance.Contain(skillConfigId)
+                    && SkillConfigCategory.Instance.Get(skillConfigId).BornSkill)
+                {
+                    continue;
+                }
+
+                spent += level;
             }
 
             return spent;
+        }
+
+        /// <summary>
+        /// 创角 / 登录补全：本职业 <see cref="SkillConfig.BornSkill"/> 技能直接升至配置 <see cref="SkillConfig.MaxLevel"/>，不消耗技能点。
+        /// </summary>
+        public static bool EnsureBornSkills(Unit unit)
+        {
+            if (unit == null || unit.IsDisposed || !unit.IsPlayer())
+            {
+                return false;
+            }
+
+            SkillStatusComponent skillStatus = unit.GetComponent<SkillStatusComponent>();
+            if (skillStatus == null)
+            {
+                return false;
+            }
+
+            int unitConfigId = unit.ConfigId;
+            if (unitConfigId <= 0 || SkillConfigCategory.Instance == null)
+            {
+                return false;
+            }
+
+            bool changed = false;
+            foreach (SkillConfig skillConfig in SkillConfigCategory.Instance.GetAll().Values)
+            {
+                if (!skillConfig.BornSkill || skillConfig.UnitId != unitConfigId)
+                {
+                    continue;
+                }
+
+                int maxLevel = skillConfig.MaxLevel > 0 ? skillConfig.MaxLevel : SkillStatusComponentSystem.DefaultSkillLevel;
+                if (skillStatus.GetSkillLevel(skillConfig.Id) >= maxLevel)
+                {
+                    continue;
+                }
+
+                skillStatus.SetSkillLevel(skillConfig.Id, maxLevel);
+                changed = true;
+            }
+
+            return changed;
         }
 
         /// <summary>登录纠偏：剩余点 = 等级应得总点 − 已投入，修复未落库的剩余点。</summary>

@@ -101,7 +101,7 @@ namespace ET.Server
                     continue;
                 }
 
-                int unBreakTime = casting.Config.UnBreakTime;
+                int unBreakTime = casting.GetRuntimeUnBreakTime();
 
                 if (casting.StartTime <= 0)
                 {
@@ -121,7 +121,7 @@ namespace ET.Server
 
             foreach (Cast casting in breakList)
             {
-                Log.Console($"[Cast] 玩家 {unit.Id} 打断技能 {casting.Id}({casting.ConfigId})，已施法 {now - casting.StartTime}ms，UnBreakTime={casting.Config.UnBreakTime}ms");
+                Log.Console($"[Cast] 玩家 {unit.Id} 打断技能 {casting.Id}({casting.ConfigId})，已施法 {now - casting.StartTime}ms，UnBreakTime={casting.GetRuntimeUnBreakTime()}ms");
                 casting.CastBreak();
             }
 

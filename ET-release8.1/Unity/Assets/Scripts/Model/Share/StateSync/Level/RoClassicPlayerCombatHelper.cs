@@ -70,15 +70,46 @@ namespace ET
             return level + agi;
         }
 
+        public const int MinAttackIntervalMs = 250;
+
+        /// <summary>策划武器表：徒手／兽形 <c>T_base_ms</c>（装备系统接入前默认空手）。</summary>
+        public const int UnarmedAttackIntervalBaseMs = 850;
+
+        /// <summary>玩家未识别武器时的普攻基础间隔，当前等同空手。</summary>
+        public const int DefaultWeaponAttackIntervalMs = UnarmedAttackIntervalBaseMs;
+
+        /// <summary>新角色默认空手；装备系统上线后在此按主手武器返回 <c>T_base_ms</c>。</summary>
+        public static int GetPlayerWeaponBaseIntervalMs()
+        {
+            return UnarmedAttackIntervalBaseMs;
+        }
+
+        public static int AttackSpeedBp(int agi, int dex, int bonusBp = 0)
+        {
+            int agiUsed = Math.Clamp(agi, 0, 200);
+            int dexUsed = Math.Clamp(dex, 0, 200);
+            return Math.Clamp(30 * agiUsed + 10 * dexUsed + bonusBp, -5000, 5000);
+        }
+
+        /// <summary>普攻间隔毫秒（策划文档 T_attack_ms；与 Skill CD 无关）。</summary>
+        public static int CalcAttackIntervalMs(int agi, int dex, int weaponBaseMs = DefaultWeaponAttackIntervalMs, int bonusBp = 0)
+        {
+            weaponBaseMs = Math.Max(1, weaponBaseMs);
+            int bp = AttackSpeedBp(agi, dex, bonusBp);
+            long scaled = ((long)weaponBaseMs * (10000 - bp) + 9999) / 10000;
+            return (int)Math.Max(MinAttackIntervalMs, scaled);
+        }
+
+        /// <summary>面板展示：每秒攻击次数（默认空手 <c>T_base</c>）。</summary>
         public static float CalcPlayerAtkSpeed(int agi, int dex)
         {
-            float denominator = 200f - (agi + dex / 4f);
-            if (denominator <= 0f)
-            {
-                return 0f;
-            }
+            return CalcPlayerAtkSpeed(agi, dex, GetPlayerWeaponBaseIntervalMs());
+        }
 
-            return 50f / denominator;
+        public static float CalcPlayerAtkSpeed(int agi, int dex, int weaponBaseMs)
+        {
+            int intervalMs = CalcAttackIntervalMs(agi, dex, weaponBaseMs);
+            return 1000f / intervalMs;
         }
     }
 }
