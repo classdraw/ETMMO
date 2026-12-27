@@ -18,7 +18,8 @@
         "UniTask",
         "Unity.TEngine",
         "Unity.2D.Tilemap.Editor",
-        "Unity.CloudShadows"
+        "Unity.CloudShadows",
+        "Unity.ProceduralMeshGeneration"
     ],
     "includePlatforms": [
         "Editor"

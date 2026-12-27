@@ -44,6 +44,7 @@ namespace ET.Client
         [EntitySystem]
         private static void Destroy(this UISkillOperationComponent self)
         {
+            SkillJoystickIndicatorHelper.Cancel(self.Root().CurrentScene());
             self.UnregisterSkillJoystick(self.m_joystick1);
             self.UnregisterSkillJoystick(self.m_joystick2);
             self.UnregisterSkillJoystick(self.m_joystick3);
@@ -159,7 +160,17 @@ namespace ET.Client
 
             joystick.SetPointerDownAction(_ =>
             {
-                self.TryBeginSkillSlotTouch(slotIndex);
+                if (!self.TryBeginSkillSlotTouch(slotIndex))
+                {
+                    return;
+                }
+
+                Scene currentScene = self.Root().CurrentScene();
+                int skillConfigId = self.SlotSkillConfigIds[slotIndex];
+                if (SkillJoystickIndicatorHelper.IsSupported(currentScene, skillConfigId))
+                {
+                    SkillJoystickIndicatorHelper.BeginAsync(currentScene, skillConfigId).Coroutine();
+                }
             });
             joystick.SetPointerUpAction(_ =>
             {
@@ -168,11 +179,18 @@ namespace ET.Client
                     return;
                 }
 
-                self.TryRequestCastSkill(slotIndex).Coroutine();
+                Scene currentScene = self.Root().CurrentScene();
+                self.TryRequestCastSkill(slotIndex, currentScene).Coroutine();
                 self.EndSkillSlotTouch(slotIndex);
             });
-            joystick.SetValueChangeAction(_ =>
+            joystick.SetValueChangeAction(value =>
             {
+                if (self.m_activeSkillSlot != slotIndex)
+                {
+                    return;
+                }
+
+                SkillJoystickIndicatorHelper.UpdateJoystick(self.Root().CurrentScene(), value);
             });
         }
 
@@ -188,7 +206,7 @@ namespace ET.Client
             joystick.SetValueChangeAction(null);
         }
 
-        private static async ETTask TryRequestCastSkill(this UISkillOperationComponent self, int slotIndex)
+        private static async ETTask TryRequestCastSkill(this UISkillOperationComponent self, int slotIndex, Scene currentScene)
         {
             int skillConfigId = self.SlotSkillConfigIds[slotIndex];
             if (skillConfigId <= 0)
@@ -196,8 +214,18 @@ namespace ET.Client
                 return;
             }
 
-            Scene root = self.Scene().Root();
-            await BattleHelper.RequestCastSkill(root, skillConfigId);
+            long targetId = SkillJoystickIndicatorHelper.EndAndGetTargetId(currentScene);
+            if (SkillConfigCategory.Instance.Contain(skillConfigId))
+            {
+                SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+                if (SkillJoystickSelectHelper.TryGetJoystickFanParam(skillConfig, out _, out _) && targetId == 0)
+                {
+                    return;
+                }
+            }
+
+            Scene root = self.Root();
+            await BattleHelper.RequestCastSkill(root, skillConfigId, targetId);
         }
 
     }

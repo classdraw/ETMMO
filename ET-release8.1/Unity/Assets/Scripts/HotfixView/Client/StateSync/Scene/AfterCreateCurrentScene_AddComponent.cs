@@ -10,6 +10,7 @@ namespace ET.Client
             scene.AddComponent<PoolComponent>();
             scene.AddComponent<DayNightClockComponent>();
             scene.AddComponent<DayNightSceneLightingStateComponent>();
+            scene.AddComponent<SkillJoystickIndicatorComponent>();
             await ETTask.CompletedTask;
         }
     }

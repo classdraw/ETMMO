@@ -14,7 +14,8 @@
         "Unity.CustomFrame",
         "Unity.TEngine",
         "UniTask",
-        "Cinemachine"
+        "Cinemachine",
+        "Unity.ProceduralMeshGeneration"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

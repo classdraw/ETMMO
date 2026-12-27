@@ -25,7 +25,7 @@ namespace XEngine.Hud
             TryUnRegisterTitle();
         }
 
-        public void DisplayPlayer(string sname) {
+        public void DisplayPlayer(string sname, Enum_HudBloodType bloodType = Enum_HudBloodType.Blood_Green) {
             TryRegisterTitle();
             HudTitleInfo titleInfo = HudTitleRender.GetInstance().GetTitle(m_iTitleUUID);
             titleInfo.Clear();
@@ -34,7 +34,7 @@ namespace XEngine.Hud
             titleInfo.ShowTitle();
 
             titleInfo.BeginTitle();
-            titleInfo.PushBlood(Enum_HudBloodType.Blood_Green, 1f);
+            titleInfo.PushBlood(bloodType, 1f);
             titleInfo.EndTitle();
             
             titleInfo.BeginTitle();
@@ -47,7 +47,7 @@ namespace XEngine.Hud
             
 
         }
-        public void DisplayMonster(string sname)
+        public void DisplayMonster(string sname, Enum_HudBloodType bloodType = Enum_HudBloodType.Blood_Red)
         {
             TryRegisterTitle();
             HudTitleInfo titleInfo = HudTitleRender.GetInstance().GetTitle(m_iTitleUUID);
@@ -57,7 +57,7 @@ namespace XEngine.Hud
             titleInfo.ShowTitle();
 
             titleInfo.BeginTitle();
-            titleInfo.PushBlood(Enum_HudBloodType.Blood_Green, 1f);
+            titleInfo.PushBlood(bloodType, 1f);
             titleInfo.EndTitle();
 
             titleInfo.BeginTitle();

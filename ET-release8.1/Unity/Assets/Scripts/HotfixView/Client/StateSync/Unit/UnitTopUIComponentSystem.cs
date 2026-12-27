@@ -30,13 +30,14 @@ namespace ET.Client
 
             var unit = self.GetParent<Unit>();
             string displayName = UnitTopUINameHelper.GetDisplayName(unit);
+            Enum_HudBloodType bloodType = UnitTopUIBloodHelper.ResolveBloodType(unit);
             if (unit.IsMonster())
             {
-                self.HudInfoScript.DisplayMonster(displayName);
+                self.HudInfoScript.DisplayMonster(displayName, bloodType);
             }
             else
             {
-                self.HudInfoScript.DisplayPlayer(displayName);
+                self.HudInfoScript.DisplayPlayer(displayName, bloodType);
             }
 
             self.RefreshHpBar();

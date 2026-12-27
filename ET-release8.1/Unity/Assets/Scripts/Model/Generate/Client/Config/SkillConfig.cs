@@ -116,6 +116,19 @@ namespace ET
 		}
 		/// <summary>遥感方式</summary>
 		public int JoystickType { get; set; }
+		/// <summary>指示器参数</summary>
+		public int[] _JoystickSelectParam;
+		
+		[BsonIgnore]
+		public int[] JoystickSelectParam
+		{
+			get
+			{
+				if(_JoystickSelectParam == null)
+					_JoystickSelectParam = new int[] { };
+				return _JoystickSelectParam;
+			}
+		}
 		/// <summary>技能icon</summary>
 		public string Icon { get; set; }
 

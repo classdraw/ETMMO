@@ -170,6 +170,11 @@ namespace ET.Client
             inputPos = playerUnit.Position;
             failReason = null;
 
+            if (SkillJoystickSelectHelper.TryGetJoystickFanParam(skillConfig, out _, out _))
+            {
+                return TryBuildJoystickFanCastInput(playerUnit, skillConfig, preferredTargetId, out targetId, out failReason);
+            }
+
             int radiusMm = GmCastSelectRadiusMm;
             switch ((DisplaySelectType)skillConfig.DisplaySelectType)
             {
@@ -243,6 +248,47 @@ namespace ET.Client
                     failReason = $"未知 DisplaySelectType: {skillConfig.DisplaySelectType}";
                     return false;
             }
+        }
+
+        /// <summary>遥感扇形技能：必须使用该次预览锁定的目标，不做 5 米最近兜底。</summary>
+        private static bool TryBuildJoystickFanCastInput(Unit playerUnit, SkillConfig skillConfig, long preferredTargetId,
+            out long targetId, out string failReason)
+        {
+            targetId = 0;
+            failReason = null;
+
+            if (preferredTargetId == 0)
+            {
+                failReason = $"扇形内无有效目标（skillId={skillConfig.Id}）";
+                return false;
+            }
+
+            DisplaySelectType displayType = (DisplaySelectType)skillConfig.DisplaySelectType;
+            if (displayType == DisplaySelectType.Self)
+            {
+                return true;
+            }
+
+            Unit preferred = null;
+            bool resolved = displayType switch
+            {
+                DisplaySelectType.FriendlyTarget => TryResolvePreferredTarget(playerUnit, preferredTargetId, false, true,
+                    out preferred),
+                DisplaySelectType.EnemyTarget => TryResolvePreferredTarget(playerUnit, preferredTargetId, true, false,
+                    out preferred),
+                DisplaySelectType.All or DisplaySelectType.CampBranch => TryResolvePreferredTarget(playerUnit,
+                    preferredTargetId, false, false, out preferred),
+                _ => false,
+            };
+
+            if (!resolved || preferred == null || preferred.IsDisposed)
+            {
+                failReason = $"遥感选中的目标无效（skillId={skillConfig.Id}）";
+                return false;
+            }
+
+            targetId = preferred.Id;
+            return true;
         }
 
         private static bool TryResolvePreferredTarget(Unit playerUnit, long preferredTargetId, bool requireHostile, bool requireAlly,
