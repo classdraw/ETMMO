@@ -96,7 +96,7 @@ namespace ET.Client
             }
 
             self.TargetUnitId = unitId;
-            UIMainTargetHelper.RefreshTargetFrame(scene);
+            RefreshUIMainTargetFrame(scene);
             return true;
         }
 
@@ -110,12 +110,34 @@ namespace ET.Client
 
             Scene scene = self.ResolveOperaScene();
             Unit target = scene?.GetComponent<UnitComponent>()?.Get(self.TargetUnitId);
-            if (UIMainTargetHelper.IsTargetAvailable(target))
+            if (IsTargetAvailableForOpera(target))
             {
                 return;
             }
 
             self.SetTargetUnit(0);
+        }
+
+        private static void RefreshUIMainTargetFrame(Scene currentScene)
+        {
+            if (currentScene == null)
+            {
+                return;
+            }
+
+            UI mainUi = currentScene.GetComponent<UIComponent>()?.Get(UIType.UIMain);
+            mainUi?.GetComponent<UIMainComponent>()?.RefreshTargetFrame();
+        }
+
+        private static bool IsTargetAvailableForOpera(Unit target)
+        {
+            if (target == null || target.IsDisposed)
+            {
+                return false;
+            }
+
+            GameObjectComponent view = target.GetComponent<GameObjectComponent>();
+            return view != null && view.GameObject != null;
         }
 
         private static Scene ResolveOperaScene(this OperaComponent self)

@@ -5,6 +5,7 @@ namespace ET.Client
 {
     [EntitySystemOf(typeof(SkillJoystickIndicatorComponent))]
     [FriendOf(typeof(SkillJoystickIndicatorComponent))]
+    [FriendOfAttribute(typeof(ET.Client.CameraPlayComponent))]
     public static partial class SkillJoystickIndicatorComponentSystem
     {
         private const string ConeAssetPath = "Assets/Bundles/Effect/Indicator_Cone_Lines_Loop.prefab";

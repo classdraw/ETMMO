@@ -61,7 +61,43 @@ namespace XEngine.Hud
             info.Init("TNum", "TNumAdd", "TNumSub","2006",new Vector2(0f,30f));
             m_kNumberSetting.Add(Enum_NumberRender_Type.HUD_SHOW_HP_Crit, info);
 
+            info = new HudNumberData();
+            info.Init("TNum", null, null, null, new Vector2(0f, 24f));
+            m_kNumberSetting.Add(Enum_NumberRender_Type.HUD_SHOW_SPECIAL_1, info);
+            m_kNumberSetting.Add(Enum_NumberRender_Type.HUD_SHOW_SPECIAL_2, info);
+            m_kNumberSetting.Add(Enum_NumberRender_Type.HUD_SHOW_SPECIAL_3, info);
+
             m_fCurrentDuration = HudBoardSetting.GetInstance().m_fDurationTime;
+        }
+
+        public static Enum_NumberRender_Type SpecialColorIndexToRenderType(int specialColorIndex)
+        {
+            return specialColorIndex switch
+            {
+                1 => Enum_NumberRender_Type.HUD_SHOW_SPECIAL_1,
+                2 => Enum_NumberRender_Type.HUD_SHOW_SPECIAL_2,
+                3 => Enum_NumberRender_Type.HUD_SHOW_SPECIAL_3,
+                _ => Enum_NumberRender_Type.HUD_SHOW_SPECIAL_1,
+            };
+        }
+
+        static bool TryGetSpecialColorIndex(Enum_NumberRender_Type numberRenderType, out int specialColorIndex)
+        {
+            specialColorIndex = 0;
+            switch (numberRenderType)
+            {
+                case Enum_NumberRender_Type.HUD_SHOW_SPECIAL_1:
+                    specialColorIndex = 1;
+                    return true;
+                case Enum_NumberRender_Type.HUD_SHOW_SPECIAL_2:
+                    specialColorIndex = 2;
+                    return true;
+                case Enum_NumberRender_Type.HUD_SHOW_SPECIAL_3:
+                    specialColorIndex = 3;
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private HudNumberInfo QueryHudNumber(Enum_NumberRender_Type numberRender) {
@@ -312,7 +348,16 @@ namespace XEngine.Hud
             bool showAdd = false;
             bool showSub = false;
             Color vertexColor = Color.white;
-            if (number < 0)
+            if (TryGetSpecialColorIndex(numberRenderType, out int specialColorIndex))
+            {
+                if (number < 0)
+                {
+                    number = -number;
+                }
+
+                vertexColor = attr.GetSpecialColor(specialColorIndex);
+            }
+            else if (number < 0)
             {
                 showSub = true;
                 number = -number;

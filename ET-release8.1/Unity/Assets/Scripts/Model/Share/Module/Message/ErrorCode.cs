@@ -69,6 +69,7 @@ namespace ET
         public const int ERR_GMSetSkillLevelError = 200064;//GM设置技能等级失败
         public const int ERR_GMLevelUpError = 200069;//GM升级失败
         public const int ERR_GMAddBaseExpError = 200070;//GM加经验失败
+        public const int ERR_GMCleanCooldownError = 200071;//GM清技能CD失败
         public const int ERR_CommitAttributePointsError = 200071;//提交属性点失败
         public const int ERR_AddSkillLevelError = 200072;//技能加点失败
         public const int ERR_SetSkillEquipSlotError = 200073;//技能装配失败

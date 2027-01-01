@@ -344,6 +344,28 @@ namespace ET.Client
             }
         }
 
+        /// <summary>GM：清除当前角色全部技能 CD。</summary>
+        public static async ETTask GMCleanCooldown(Scene root)
+        {
+            C2M_GMCleanCooldown request = C2M_GMCleanCooldown.Create();
+            M2C_GMCleanCooldown response =
+                await root.GetComponent<ClientSenderComponent>().Call(request) as M2C_GMCleanCooldown;
+            if (response == null)
+            {
+                Log.Warning("GMCleanCooldown 无响应");
+                return;
+            }
+
+            if (response.Error == ErrorCode.ERR_Success)
+            {
+                Log.Info(response.Message ?? $"已清除 {response.ClearedCount} 个技能 CD");
+            }
+            else
+            {
+                Log.Info($"清除技能 CD 失败 Error={response.Error} {response.Message}");
+            }
+        }
+
         /// <summary>GM：升 <paramref name="count"/> 个基础等级（发放属性点与技能点，不扣当前经验条）。</summary>
         public static async ETTask GMLevelUp(Scene root, int count)
         {

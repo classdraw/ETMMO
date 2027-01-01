@@ -1,4 +1,5 @@
 {"dict": [
+[77000, {"_t":"ActionsConfig","_id":77000,"Type":2,"_ActionsParam":[0.0,0.0,500.0,100.0,0.0,-1.0]}],
 [77001, {"_t":"ActionsConfig","_id":77001,"Type":2,"_ActionsParam":[0.0,0.0,500.0,130.0,35.0,-1.0]}],
 [77002, {"_t":"ActionsConfig","_id":77002,"Type":2,"_ActionsParam":[0.0,0.0,500.0,100.0,30.0,-1.0]}],
 [77003, {"_t":"ActionsConfig","_id":77003,"Type":1,"_ActionsParam":[1070.0,1.0]}],
@@ -6,4 +7,5 @@
 [77005, {"_t":"ActionsConfig","_id":77005,"Type":2,"_ActionsParam":[6.0,1.0,501.0,70.0,20.0,60.0,1.0]}],
 [77006, {"_t":"ActionsConfig","_id":77006,"Type":2,"_ActionsParam":[6.0,1.0,501.0,100.0,35.0,0.0,-1.0]}],
 [77007, {"_t":"ActionsConfig","_id":77007,"Type":4,"_ActionsParam":[22008.0,300.0]}],
+[77008, {"_t":"ActionsConfig","_id":77008,"Type":2,"_ActionsParam":[0.0,0.0,500.0,65.0,5.0,-1.0]}],
 ]}

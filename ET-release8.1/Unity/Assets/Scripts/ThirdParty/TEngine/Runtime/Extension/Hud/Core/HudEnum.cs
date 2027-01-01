@@ -56,7 +56,11 @@ namespace XEngine.Hud{
 
         //项目内用的
         HUD_SHOW_HP_Crit=3,//新的受伤
-        
+        /// <summary>特殊跳字颜色 1（见 <see cref="HudAnimeAttribute.SpecialColor1"/>）。</summary>
+        HUD_SHOW_SPECIAL_1 = 4,
+        HUD_SHOW_SPECIAL_2 = 5,
+        HUD_SHOW_SPECIAL_3 = 6,
+
         HUD_SHOW_NUMBER
     }
 
@@ -81,7 +85,28 @@ namespace XEngine.Hud{
 
         public Color HurtColor;//受伤颜色
         public Color HurtCritColor;//受伤暴击颜色
+        public Color SpecialColor1;//特殊跳字颜色 1
+        public Color SpecialColor2;//特殊跳字颜色 2
+        public Color SpecialColor3;//特殊跳字颜色 3
 
+        public Color GetSpecialColor(int specialColorIndex)
+        {
+            Color Resolve(Color c) => c.a > 0f ? c : DefaultSpecialColor1Fallback();
+
+            return specialColorIndex switch
+            {
+                1 => Resolve(SpecialColor1),
+                2 => SpecialColor2.a > 0f ? SpecialColor2 : Resolve(SpecialColor1),
+                3 => SpecialColor3.a > 0f ? SpecialColor3 : Resolve(SpecialColor1),
+                _ => Resolve(SpecialColor1),
+            };
+        }
+
+        static Color DefaultSpecialColor1Fallback()
+        {
+            // 与 HudAniSetting 默认 SpecialColor1 一致：淡金青白，连击段数提示
+            return new Color(0.55f, 0.92f, 1f, 1f);
+        }
     }
 
     public enum Title_Effect_Type : byte

@@ -90,6 +90,53 @@ namespace ET
             sortedTimes.Sort();
         }
 
+        /// <summary>
+        /// 对已生成的时间轴（如动态随机轴）按攻速缩放；<paramref name="timelineBaseTotalMs"/> 为缩放基准总时长（动态轴用本次 count*interval）。
+        /// </summary>
+        public static void ResolveScaledRuntimeTimeline(
+            int timelineBaseTotalMs,
+            int timelineBaseUnBreakMs,
+            List<int> sourceSortedTimes,
+            MultiMap<int, CastActionTimes> sourceTimesDict,
+            int attackIntervalMs,
+            List<int> sortedTimes,
+            MultiMap<int, CastActionTimes> timesDict,
+            out int effectiveTotalMs,
+            out int effectiveUnBreakMs)
+        {
+            int timelineBaseMs = timelineBaseTotalMs > 0 ? timelineBaseTotalMs : 1000;
+            attackIntervalMs = Math.Max(RoClassicPlayerCombatHelper.MinAttackIntervalMs, attackIntervalMs);
+            effectiveTotalMs = attackIntervalMs;
+            effectiveUnBreakMs = ScaleTimelineMs(timelineBaseUnBreakMs, attackIntervalMs, timelineBaseMs);
+            if (timelineBaseUnBreakMs > 0 && effectiveUnBreakMs > effectiveTotalMs)
+            {
+                effectiveUnBreakMs = effectiveTotalMs;
+            }
+
+            sortedTimes.Clear();
+            timesDict.Clear();
+            if (sourceSortedTimes == null || sourceTimesDict == null)
+            {
+                return;
+            }
+
+            foreach (int sourceTime in sourceSortedTimes)
+            {
+                int scaledTime = ScaleTimelineMs(sourceTime, attackIntervalMs, timelineBaseMs);
+                if (!sortedTimes.Contains(scaledTime))
+                {
+                    sortedTimes.Add(scaledTime);
+                }
+
+                foreach (CastActionTimes action in sourceTimesDict[sourceTime])
+                {
+                    timesDict.Add(scaledTime, action);
+                }
+            }
+
+            sortedTimes.Sort();
+        }
+
         private static void AppendScaledHitTimes(
             int[] configTimes,
             bool isSelfHit,

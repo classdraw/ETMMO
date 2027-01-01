@@ -101,7 +101,7 @@ namespace ET.Client
 
             DayNightPendingLightingComponent pending = scene.GetComponent<DayNightPendingLightingComponent>();
             bool hasPending = pending != null && pending.HasPending;
-            if (!state.NeedsResync() && !hasPending)
+            if (!LightingNeedsResync(state) && !hasPending)
             {
                 return;
             }
@@ -122,7 +122,7 @@ namespace ET.Client
                 return;
             }
 
-            bool forceSnap = state.NeedsResync() || hasPending;
+            bool forceSnap = LightingNeedsResync(state) || hasPending;
             TryApplyForScene(scene, clock.DayNightValue, forceSnap);
         }
 
@@ -214,7 +214,29 @@ namespace ET.Client
         {
             DayNightSceneLightingStateComponent state =
                 scene.GetComponent<DayNightSceneLightingStateComponent>() ?? scene.AddComponent<DayNightSceneLightingStateComponent>();
-            state.MarkLightingDirty();
+            SetLightingDirty(state);
+        }
+
+        private static bool LightingNeedsResync(DayNightSceneLightingStateComponent state)
+        {
+            if (state.LightingDirty)
+            {
+                return true;
+            }
+
+            if (!state.HasApplied)
+            {
+                return true;
+            }
+
+            return state.AppliedInstanceVersion != SceneDirectionalLight.InstanceVersion;
+        }
+
+        private static void SetLightingDirty(DayNightSceneLightingStateComponent state)
+        {
+            state.LightingDirty = true;
+            state.HasApplied = false;
+            state.AppliedInstanceVersion = 0;
         }
 
         private static bool ApplyToLight(Scene scene, int serverDayNightValue, bool forceSnap, float toR, float toG, float toB,
@@ -252,7 +274,7 @@ namespace ET.Client
 
             if (snap && !VerifyApplied(controller, toR, toG, toB, toIntensity))
             {
-                state.MarkLightingDirty();
+                SetLightingDirty(state);
                 return false;
             }
 

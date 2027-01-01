@@ -52,6 +52,14 @@ namespace ET.Server
 
         [BsonIgnore]
         public int PlayDurationMs;
+
+        /// <summary>本次施法使用动态随机时间轴（见 <see cref="CastDynamicTimelineHelper"/>）。</summary>
+        [BsonIgnore]
+        public bool UseDynamicTimeline;
+
+        /// <summary>与 <see cref="EffectiveTimesDict"/> 中 Index 对应，长度即随机段数。</summary>
+        [BsonIgnore]
+        public int[] RuntimeHitActions;
     }
 }
 

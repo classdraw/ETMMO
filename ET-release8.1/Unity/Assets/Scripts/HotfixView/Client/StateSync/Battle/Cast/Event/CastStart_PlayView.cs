@@ -16,9 +16,21 @@ namespace ET.Client
             }
             //播放动画
             PlayStartAnimation(unit, args);
+            TryShowDynamicTimelineHitCount(scene, unit, args);
             await PlayStartEffect(unit, args.CasterConfigId);
 
             await ETTask.CompletedTask;
+        }
+
+        private static void TryShowDynamicTimelineHitCount(Scene scene, Unit unit, CastStart args)
+        {
+            if (!CastConfigCategory.Instance.Contain(args.CasterConfigId))
+            {
+                return;
+            }
+
+            CastConfig castConfig = CastConfigCategory.Instance.Get(args.CasterConfigId);
+            BattleHudHelper.TryShowDynamicTimelineRandomHitCount(scene, unit, castConfig, args.RuntimeHitCount);
         }
 
         private static async ETTask PlayStartEffect(Unit unit, int castConfigId)

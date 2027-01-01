@@ -710,6 +710,7 @@ message M2C_CastStart // IMessage
 	repeated int64 TargetsId = 7;//所有目标
 	Unity.Mathematics.float3 Forward = 8;//施法者朝向
 	int32 PlayDurationMs = 9;//受攻速缩放后的播放总时长；0 表示客户端用 Cast 表 TotalTime
+	int32 RuntimeHitCount = 10;//动态时间轴本次随机命中段数；0 表示走 Cast 表 HitActionTimes/HitEffect
 }
 //cast结束
 message M2C_CastFinish // IMessage
@@ -874,6 +875,19 @@ message M2C_GMLevelUp // ILocationResponse
 	int32 Error = 2;
 	string Message = 3;
 	int32 NewLevel = 4;
+}
+// ResponseType M2C_GMCleanCooldown
+message C2M_GMCleanCooldown // ILocationRequest
+{
+	int32 RpcId = 1;
+}
+
+message M2C_GMCleanCooldown // ILocationResponse
+{
+	int32 RpcId = 1;
+	int32 Error = 2;
+	string Message = 3;
+	int32 ClearedCount = 4;
 }
 // ResponseType M2C_GMAddBaseExp
 message C2M_GMAddBaseExp // ILocationRequest

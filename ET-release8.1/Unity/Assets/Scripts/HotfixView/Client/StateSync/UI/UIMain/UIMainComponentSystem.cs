@@ -188,9 +188,10 @@ namespace ET.Client
             }
 
             Unit target = currentScene.GetComponent<UnitComponent>()?.Get(opera.TargetUnitId);
-            if (!UIMainTargetHelper.IsTargetAvailable(target))
+            if (!IsTargetAvailableForFrame(target))
             {
-                opera.SetTargetUnit(0);
+                opera.TargetUnitId = 0;
+                self.SetTargetFrameVisible(false);
                 return;
             }
 
@@ -505,6 +506,17 @@ namespace ET.Client
             self.ClearJoystickMoveDirection();
             C2M_Stop c2MStop = C2M_Stop.Create();
             self.Root().GetComponent<ClientSenderComponent>().Send(c2MStop);
+        }
+
+        private static bool IsTargetAvailableForFrame(Unit target)
+        {
+            if (target == null || target.IsDisposed)
+            {
+                return false;
+            }
+
+            GameObjectComponent view = target.GetComponent<GameObjectComponent>();
+            return view != null && view.GameObject != null;
         }
     }
 }

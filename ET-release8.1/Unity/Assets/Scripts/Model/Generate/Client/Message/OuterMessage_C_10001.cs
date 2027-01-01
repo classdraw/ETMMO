@@ -3096,6 +3096,12 @@ namespace ET
         [MemoryPackOrder(8)]
         public int PlayDurationMs { get; set; }
 
+        /// <summary>
+        /// 动态时间轴本次随机命中段数；0 表示走 Cast 表 HitActionTimes/HitEffect
+        /// </summary>
+        [MemoryPackOrder(9)]
+        public int RuntimeHitCount { get; set; }
+
         public override void Dispose()
         {
             if (!this.IsFromPool)
@@ -3112,6 +3118,7 @@ namespace ET
             this.TargetsId.Clear();
             this.Forward = default;
             this.PlayDurationMs = default;
+            this.RuntimeHitCount = default;
 
             ObjectPool.Instance.Recycle(this);
         }
@@ -3925,6 +3932,69 @@ namespace ET
     }
 
     [MemoryPackable]
+    [Message(OuterMessage.C2M_GMCleanCooldown)]
+    [ResponseType(nameof(M2C_GMCleanCooldown))]
+    public partial class C2M_GMCleanCooldown : MessageObject, ILocationRequest
+    {
+        public static C2M_GMCleanCooldown Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(C2M_GMCleanCooldown), isFromPool) as C2M_GMCleanCooldown;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
+    [MemoryPackable]
+    [Message(OuterMessage.M2C_GMCleanCooldown)]
+    public partial class M2C_GMCleanCooldown : MessageObject, ILocationResponse
+    {
+        public static M2C_GMCleanCooldown Create(bool isFromPool = false)
+        {
+            return ObjectPool.Instance.Fetch(typeof(M2C_GMCleanCooldown), isFromPool) as M2C_GMCleanCooldown;
+        }
+
+        [MemoryPackOrder(0)]
+        public int RpcId { get; set; }
+
+        [MemoryPackOrder(1)]
+        public int Error { get; set; }
+
+        [MemoryPackOrder(2)]
+        public string Message { get; set; }
+
+        [MemoryPackOrder(3)]
+        public int ClearedCount { get; set; }
+
+        public override void Dispose()
+        {
+            if (!this.IsFromPool)
+            {
+                return;
+            }
+
+            this.RpcId = default;
+            this.Error = default;
+            this.Message = default;
+            this.ClearedCount = default;
+
+            ObjectPool.Instance.Recycle(this);
+        }
+    }
+
+    [MemoryPackable]
     [Message(OuterMessage.C2M_GMAddBaseExp)]
     [ResponseType(nameof(M2C_GMAddBaseExp))]
     public partial class C2M_GMAddBaseExp : MessageObject, ILocationRequest
@@ -4531,5 +4601,7 @@ namespace ET
         public const ushort M2C_AddSkillLevel = 10121;
         public const ushort C2M_SetSkillEquipSlot = 10122;
         public const ushort M2C_SetSkillEquipSlot = 10123;
+        public const ushort C2M_GMCleanCooldown = 10124;
+        public const ushort M2C_GMCleanCooldown = 10125;
     }
 }

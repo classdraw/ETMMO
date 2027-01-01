@@ -14,6 +14,9 @@ namespace ET.Client
         public long CasterId;
 
         public List<long> TargetsId = new List<long>();
+
+        /// <summary>服务端动态时间轴下发的命中段数；0 表示使用 Cast 表静态 HitEffect。</summary>
+        public int RuntimeHitCount;
     }
 }
 

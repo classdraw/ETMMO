@@ -15,6 +15,7 @@ namespace ET.Client
             
             ClientCast clientCast = clientCastComponent.AddChildWithId<ClientCast, int>(message.CastId, message.CastConfigId);
             clientCast.CasterId = message.CasterId;
+            clientCast.RuntimeHitCount = message.RuntimeHitCount;
             clientCast.TargetsId.Clear();
             if (message.TargetsId != null)
             {

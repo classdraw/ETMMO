@@ -36,6 +36,7 @@ namespace ET.Client
             castStart.CasterId = message.CasterId;
             castStart.CasterConfigId = message.CastConfigId;
             castStart.PlayDurationMs = message.PlayDurationMs;
+            castStart.RuntimeHitCount = message.RuntimeHitCount;
             EventSystem.Instance.Publish(currentScene, castStart);
             await ETTask.CompletedTask;
         }

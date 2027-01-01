@@ -33,6 +33,8 @@ namespace ET.Server
             self.PlayDurationMs = 0;
             self.EffectiveTimes.Clear();
             self.EffectiveTimesDict.Clear();
+            self.UseDynamicTimeline = false;
+            self.RuntimeHitActions = null;
         }
         
 
@@ -310,15 +312,19 @@ namespace ET.Server
             m2CCastStart.CastConfigId = cast.ConfigId;
             m2CCastStart.Forward = caster.Forward;
             m2CCastStart.PlayDurationMs = cast.PlayDurationMs;
+            m2CCastStart.RuntimeHitCount = cast.UseDynamicTimeline && cast.RuntimeHitActions != null
+                ? cast.RuntimeHitActions.Length
+                : 0;
             m2CCastStart.TargetsId = new List<long>();
             m2CCastStart.TargetsId.AddRange(cast.Targets);
             
             MapMessageHelper.SendClient(caster,m2CCastStart,(NoticeClientType)cast.Config.NoticeClientType);
 
             CastConfig config = cast.Config;
-            List<int> timelineTimes = cast.ScaleTimelineByAtkSpeed ? cast.EffectiveTimes : config.Times;
+            bool useRuntimeTimeline = cast.UseDynamicTimeline || cast.ScaleTimelineByAtkSpeed;
+            List<int> timelineTimes = useRuntimeTimeline ? cast.EffectiveTimes : config.Times;
             MultiMap<int, CastActionTimes> timelineDict =
-                cast.ScaleTimelineByAtkSpeed ? cast.EffectiveTimesDict : config.TimesDict;
+                useRuntimeTimeline ? cast.EffectiveTimesDict : config.TimesDict;
             int runtimeTotalTime = cast.GetRuntimeTotalTime();
 
             if (timelineTimes.Count <= 0)
@@ -418,7 +424,9 @@ namespace ET.Server
 
         public static void HandleTargetHit(this Cast cast, int index)
         {
-            int[] actions = cast.Config.HitAction;
+            int[] actions = cast.UseDynamicTimeline && cast.RuntimeHitActions != null
+                ? cast.RuntimeHitActions
+                : cast.Config.HitAction;
             if (index >=0 && index <= actions.Length-1)
             {
                 int actionId = actions[index];

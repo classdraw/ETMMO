@@ -10,6 +10,9 @@ namespace ET
 
         /// <summary>0 表示视图层使用 Cast 表 TotalTime。</summary>
         public int PlayDurationMs;
+
+        /// <summary>动态时间轴本次随机命中段数；0 表示非动态或未下发。</summary>
+        public int RuntimeHitCount;
     }
     
     //技能命中

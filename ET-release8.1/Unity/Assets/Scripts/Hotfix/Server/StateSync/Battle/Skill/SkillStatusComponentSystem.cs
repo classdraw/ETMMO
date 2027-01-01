@@ -83,6 +83,51 @@ namespace ET.Server
             CoolDownNoticeHelper.SendCoolDownChange(self.GetParent<Unit>(), skillConfigId, self.CoolDowns[skillConfigId], now);
         }
 
+        /// <summary>GM：清除全部技能 CD，并通知客户端。</summary>
+        public static int GmClearAllCoolDowns(this SkillStatusComponent self)
+        {
+            if (self == null || self.IsDisposed || self.CoolDowns.Count == 0)
+            {
+                return 0;
+            }
+
+            Unit unit = self.GetParent<Unit>();
+            if (unit == null || unit.IsDisposed)
+            {
+                return 0;
+            }
+
+            long now = TimeInfo.Instance.ServerFrameTime();
+            M2C_CoolDownChange message = M2C_CoolDownChange.Create();
+            System.Collections.Generic.List<int> skillConfigIds = new System.Collections.Generic.List<int>(self.CoolDowns.Keys);
+            foreach (int skillConfigId in skillConfigIds)
+            {
+                if (skillConfigId <= 0)
+                {
+                    continue;
+                }
+
+                self.CoolDowns.Remove(skillConfigId);
+                self.CoolDownStartTimes.Remove(skillConfigId);
+                message.SkillConfigIds.Add(skillConfigId);
+                message.CoolDownTimes.Add(0);
+                message.CoolDownStartTimes.Add(now);
+            }
+
+            int cleared = message.SkillConfigIds.Count;
+            if (cleared > 0)
+            {
+                MapMessageHelper.SendClient(unit, message, NoticeClientType.Self);
+            }
+            else
+            {
+                message.Dispose();
+            }
+
+            unit.GetComponent<UnitDBSaveComponent>()?.AddChange(typeof(SkillStatusComponent));
+            return cleared;
+        }
+
         /// <summary>
         /// 行为技能（UnBreakTime>=0）开始释放时写入 CurrentSkill；附属技能不写入（CD 见 SetCoolDown，施法时间见 Cast.StartTime）。
         /// </summary>

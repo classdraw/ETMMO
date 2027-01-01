@@ -480,6 +480,9 @@ MonoBehaviour:
     ScreenAlignType: 2
     HurtColor: {r: 0.54509807, g: 0.101960786, b: 0.101960786, a: 1}
     HurtCritColor: {r: 0.72156864, g: 0.5254902, b: 0.043137256, a: 1}
+    SpecialColor1: {r: 0.55, g: 0.92, b: 1, a: 1}
+    SpecialColor2: {r: 0, g: 0, b: 0, a: 0}
+    SpecialColor3: {r: 0, g: 0, b: 0, a: 0}
   RecoverAnimAttibute:
     AlphaCurve:
       serializedVersion: 2
@@ -652,3 +655,6 @@ MonoBehaviour:
     ScreenAlignType: 0
     HurtColor: {r: 1, g: 1, b: 1, a: 1}
     HurtCritColor: {r: 1, g: 1, b: 1, a: 1}
+    SpecialColor1: {r: 0, g: 0, b: 0, a: 0}
+    SpecialColor2: {r: 0, g: 0, b: 0, a: 0}
+    SpecialColor3: {r: 0, g: 0, b: 0, a: 0}

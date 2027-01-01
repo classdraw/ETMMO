@@ -97,6 +97,21 @@ namespace ET
 		public int NoticeClientType { get; set; }
 		/// <summary>攻速缩减技能</summary>
 		public bool ScaleTimelineByAtkSpeed { get; set; }
+		/// <summary>动态时间轴类型</summary>
+		public int DynamicTimelineType { get; set; }
+		/// <summary>动态时间轴参数</summary>
+		public int[] _DynamicTimelineParam;
+		
+		[BsonIgnore]
+		public int[] DynamicTimelineParam
+		{
+			get
+			{
+				if(_DynamicTimelineParam == null)
+					_DynamicTimelineParam = new int[] { };
+				return _DynamicTimelineParam;
+			}
+		}
 		/// <summary>命中行为</summary>
 		public int[] _HitAction;
 		

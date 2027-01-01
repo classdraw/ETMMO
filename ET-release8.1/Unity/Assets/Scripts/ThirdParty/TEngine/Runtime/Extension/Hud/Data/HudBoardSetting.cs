@@ -84,6 +84,9 @@ namespace XEngine.Hud{
             NumberAttributes[(int)Enum_NumberRender_Type.HUD_SHOW_HP_ADD] = hudAniSetting.RecoverAnimAttibute;
             NumberAttributes[(int)Enum_NumberRender_Type.HUD_SHOW_TIP_NUM] = hudAniSetting.HurtAnimAttibute;
             NumberAttributes[(int)Enum_NumberRender_Type.HUD_SHOW_HP_Crit] = hudAniSetting.HurtAnimAttibute;
+            NumberAttributes[(int)Enum_NumberRender_Type.HUD_SHOW_SPECIAL_1] = hudAniSetting.HurtAnimAttibute;
+            NumberAttributes[(int)Enum_NumberRender_Type.HUD_SHOW_SPECIAL_2] = hudAniSetting.HurtAnimAttibute;
+            NumberAttributes[(int)Enum_NumberRender_Type.HUD_SHOW_SPECIAL_3] = hudAniSetting.HurtAnimAttibute;
 
 
 

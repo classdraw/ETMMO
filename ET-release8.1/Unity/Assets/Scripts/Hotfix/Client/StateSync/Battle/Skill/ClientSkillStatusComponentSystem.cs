@@ -107,11 +107,19 @@ namespace ET.Client
             }
 
             int count = message.SkillConfigIds.Count;
+            long now = TimeInfo.Instance.ServerFrameTime();
             for (int i = 0; i < count; i++)
             {
                 int skillConfigId = message.SkillConfigIds[i];
                 long coolDownEndTime = message.CoolDownTimes[i];
                 long coolDownStartTime = message.CoolDownStartTimes[i];
+                if (skillConfigId <= 0 || coolDownEndTime <= 0 || coolDownEndTime < now)
+                {
+                    self.CoolDownEndTimes.Remove(skillConfigId);
+                    self.CoolDownStartTimes.Remove(skillConfigId);
+                    continue;
+                }
+
                 self.CoolDownEndTimes[skillConfigId] = coolDownEndTime;
                 self.CoolDownStartTimes[skillConfigId] = coolDownStartTime;
             }

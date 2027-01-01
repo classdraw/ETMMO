@@ -104,7 +104,7 @@ namespace ET.Client
                     continue;
                 }
 
-                if (!unit.IsBattleUnit() || !BattleHelper.IsAliveUnit(unit) || !matchCamp(unit))
+                if (!unit.IsBattleUnit() || !IsAliveUnit(unit) || !matchCamp(unit))
                 {
                     continue;
                 }
@@ -145,7 +145,7 @@ namespace ET.Client
 
         private static bool IsPreviewTargetValid(Unit caster, Unit target, DisplaySelectType displayType)
         {
-            if (!target.IsBattleUnit() || !BattleHelper.IsAliveUnit(target))
+            if (!target.IsBattleUnit() || !IsAliveUnit(target))
             {
                 return false;
             }
@@ -159,6 +159,17 @@ namespace ET.Client
                     (CampHelper.IsAlly(caster, target) || CampHelper.IsHostile(caster, target)),
                 _ => false,
             };
+        }
+
+        private static bool IsAliveUnit(Unit unit)
+        {
+            NumericComponent numericComponent = unit?.GetComponent<NumericComponent>();
+            if (numericComponent == null)
+            {
+                return true;
+            }
+
+            return numericComponent[NumericType.Hp] > 0;
         }
     }
 }

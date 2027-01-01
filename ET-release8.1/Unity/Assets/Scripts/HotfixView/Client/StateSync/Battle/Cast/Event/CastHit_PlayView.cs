@@ -33,7 +33,7 @@ namespace ET.Client
             if (args.IsSelf)
             {
                 PlayHitAnimation(clientCast.Config, true, caster);
-                await PlayHitEffect(clientCast.Config, true, args.HitIndex, caster);
+                await PlayHitEffect(clientCast, true, args.HitIndex, caster);
             }
             else
             {
@@ -44,7 +44,7 @@ namespace ET.Client
                 }
 
                 PlayHitAnimation(clientCast.Config, false, target);
-                await PlayHitEffect(clientCast.Config, false, args.HitIndex, target);
+                await PlayHitEffect(clientCast, false, args.HitIndex, target);
             }
         }
 
@@ -113,15 +113,10 @@ namespace ET.Client
             animator.PlayInTime(motionType, UnitViewAnimatorHelper.HitPlayDurationMs / 1000f);
         }
 
-        private static async ETTask PlayHitEffect(CastConfig castConfig, bool isSelf, int hitIndex, Unit effectUnit)
+        private static async ETTask PlayHitEffect(ClientCast clientCast, bool isSelf, int hitIndex, Unit effectUnit)
         {
-            int[] effectIds = isSelf ? castConfig.SelfHitEffect : castConfig.HitEffect;
-            if (effectIds == null || hitIndex < 0 || hitIndex >= effectIds.Length)
-            {
-                return;
-            }
-
-            int effectConfigId = effectIds[hitIndex];
+            CastConfig castConfig = clientCast.Config;
+            int effectConfigId = ResolveHitEffectId(castConfig, clientCast.RuntimeHitCount, isSelf, hitIndex);
             if (effectConfigId == 0)
             {
                 return;
@@ -134,6 +129,38 @@ namespace ET.Client
             }
 
             await mountComponent.MountEffect(effectConfigId);
+        }
+
+        private static int ResolveHitEffectId(CastConfig castConfig, int runtimeHitCount, bool isSelf, int hitIndex)
+        {
+            if (isSelf)
+            {
+                int[] selfEffects = castConfig.SelfHitEffect;
+                if (selfEffects == null || hitIndex < 0 || hitIndex >= selfEffects.Length)
+                {
+                    return 0;
+                }
+
+                return selfEffects[hitIndex];
+            }
+
+            if (runtimeHitCount > 0 && CastDynamicTimelineHelper.IsRandomTimeline(castConfig))
+            {
+                if (hitIndex < 0 || hitIndex >= runtimeHitCount)
+                {
+                    return 0;
+                }
+
+                return CastDynamicTimelineHelper.GetRandomHitEffectId(castConfig);
+            }
+
+            int[] effectIds = castConfig.HitEffect;
+            if (effectIds == null || hitIndex < 0 || hitIndex >= effectIds.Length)
+            {
+                return 0;
+            }
+
+            return effectIds[hitIndex];
         }
     }
 }
