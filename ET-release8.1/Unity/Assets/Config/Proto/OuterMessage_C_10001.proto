@@ -711,6 +711,7 @@ message M2C_CastStart // IMessage
 	Unity.Mathematics.float3 Forward = 8;//施法者朝向
 	int32 PlayDurationMs = 9;//受攻速缩放后的播放总时长；0 表示客户端用 Cast 表 TotalTime
 	int32 RuntimeHitCount = 10;//动态时间轴本次随机命中段数；0 表示走 Cast 表 HitActionTimes/HitEffect
+	Unity.Mathematics.float3 InputPos = 11;//坐标施法落点（SelectType.Position）；非坐标技可为默认
 }
 //cast结束
 message M2C_CastFinish // IMessage

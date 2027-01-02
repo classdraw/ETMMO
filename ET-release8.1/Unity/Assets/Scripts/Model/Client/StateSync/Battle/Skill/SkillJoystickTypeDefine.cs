@@ -6,7 +6,10 @@ namespace ET.Client
         /// <summary>无遥感：点击抬起后按 DisplaySelectType 自动选最近目标并施法。</summary>
         public const int Instant = 1;
 
-        /// <summary>按下显示遥感，抬起后自动选最近目标并施法（方向指示器后续扩展）。</summary>
+        /// <summary>扇形遥感：锁定扇内单体目标。</summary>
         public const int Joystick = 2;
+
+        /// <summary>双圈指示选地面落点（<see cref="SkillConfig.JoystickSelectParam"/>：射程 mm、落点标记圆 mm）。</summary>
+        public const int PositionCircle = 3;
     }
 }

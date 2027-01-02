@@ -274,5 +274,57 @@ namespace ET.Server
                 TryAddCollectedUnit(output, unit);
             }
         }
+
+        /// <summary>以施法者为中心、按阵营筛选，收集范围内战斗单位（MoveToTarget 步进蹭伤等）。</summary>
+        public static void CollectUnitsInRangeByCamp(Unit center, float rangeMm, SelectCampType camp, List<Unit> output)
+        {
+            if (center == null || center.IsDisposed || output == null)
+            {
+                return;
+            }
+
+            float rangeSq = (rangeMm / 1000f) * (rangeMm / 1000f);
+            using (ListComponent<Unit> inRange = ListComponent<Unit>.Create())
+            {
+                CollectBeSeeUnitsInRange(center, rangeSq, inRange);
+                foreach (Unit unit in inRange)
+                {
+                    if (unit == null || unit.IsDisposed || !unit.IsBattleUnit())
+                    {
+                        continue;
+                    }
+
+                    bool match = camp switch
+                    {
+                        SelectCampType.Ally => CampHelper.IsAlly(center, unit),
+                        SelectCampType.Hostile => CampHelper.IsHostile(center, unit),
+                        _ => false,
+                    };
+                    if (match)
+                    {
+                        TryAddCollectedUnit(output, unit);
+                    }
+                }
+            }
+        }
+
+        /// <summary>对单个目标执行 Cast 下某 Damage Action（临时改写 Targets，避免污染落点选敌）。</summary>
+        public static void RunCastDamageOnUnit(Cast cast, int damageActionId, Unit caster, Unit target)
+        {
+            if (cast == null || cast.IsDisposed || caster == null || target == null || target.IsDisposed || damageActionId == 0)
+            {
+                return;
+            }
+
+            using (ListComponent<long> savedTargets = ListComponent<long>.Create())
+            {
+                savedTargets.AddRange(cast.Targets);
+                cast.Targets.Clear();
+                cast.Targets.Add(target.Id);
+                cast.CreateActions(damageActionId, caster, ActionsRunType.CastHit, false);
+                cast.Targets.Clear();
+                cast.Targets.AddRange(savedTargets);
+            }
+        }
     }
 }

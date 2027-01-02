@@ -13,11 +13,13 @@ namespace ET
         Death02 = 5,
         
         
+        
         Attack1 = 20,//攻击1
         Attack2 = 21,//攻击2
         Attack3 = 22,//攻击3
         Attack4 = 23,//攻击4
         AttackShield01 = 24,//盾牌攻击1
         AttackShield02 = 25,//盾牌攻击2
+        Rush = 26,//冲锋
     }
 }

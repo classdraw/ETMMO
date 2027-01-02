@@ -1,3 +1,4 @@
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace ET.Client
@@ -15,7 +16,8 @@ namespace ET.Client
             }
 
             SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
-            return SkillJoystickSelectHelper.TryGetJoystickFanParam(skillConfig, out _, out _);
+            return SkillJoystickSelectHelper.TryGetJoystickFanParam(skillConfig, out _, out _)
+                || SkillJoystickSelectHelper.TryGetJoystickPositionCircleParam(skillConfig, out _, out _, out _);
         }
 
         public static async ETTask BeginAsync(Scene currentScene, int skillConfigId)
@@ -51,6 +53,18 @@ namespace ET.Client
         {
             SkillJoystickIndicatorComponent component = GetComponentOrNull(currentScene);
             component?.Cancel();
+        }
+
+        public static bool EndAndTryGetInputPosition(Scene currentScene, out float3 inputPos)
+        {
+            inputPos = default;
+            SkillJoystickIndicatorComponent component = GetComponentOrNull(currentScene);
+            if (component == null)
+            {
+                return false;
+            }
+
+            return component.EndAndTryGetInputPosition(out inputPos);
         }
 
         private static SkillJoystickIndicatorComponent GetComponentOrNull(Scene currentScene)

@@ -1,4 +1,5 @@
 using System;
+using Unity.Mathematics;
 
 namespace ET.Client
 {
@@ -18,8 +19,38 @@ namespace ET.Client
             PlayStartAnimation(unit, args);
             TryShowDynamicTimelineHitCount(scene, unit, args);
             await PlayStartEffect(unit, args.CasterConfigId);
+            await PlayInputPosStartEffect(scene, unit, args);
 
             await ETTask.CompletedTask;
+        }
+
+        private static async ETTask PlayInputPosStartEffect(Scene scene, Unit unit, CastStart args)
+        {
+            if (!CastConfigCategory.Instance.Contain(args.CasterConfigId))
+            {
+                return;
+            }
+
+            CastConfig castConfig = CastConfigCategory.Instance.Get(args.CasterConfigId);
+            if ((SelectType)castConfig.SelectType != SelectType.Position)
+            {
+                return;
+            }
+
+            int[] startEffects = castConfig.StartEffect;
+            if (startEffects == null || startEffects.Length == 0 || startEffects[0] == 0)
+            {
+                return;
+            }
+
+            if (math.lengthsq(args.InputPos) <= 0.001f)
+            {
+                return;
+            }
+
+            float3 pos = args.InputPos;
+            pos.y = unit.Position.y;
+            await EffectHelper.PlayWorldEffectAsync(scene, startEffects[0], pos);
         }
 
         private static void TryShowDynamicTimelineHitCount(Scene scene, Unit unit, CastStart args)
@@ -42,6 +73,11 @@ namespace ET.Client
             }
 
             CastConfig castConfig = CastConfigCategory.Instance.Get(castConfigId);
+            if ((SelectType)castConfig.SelectType == SelectType.Position)
+            {
+                return;
+            }
+
             int[] startEffects = castConfig.StartEffect;
             if (startEffects == null || startEffects.Length == 0)
             {

@@ -3102,6 +3102,12 @@ namespace ET
         [MemoryPackOrder(9)]
         public int RuntimeHitCount { get; set; }
 
+        /// <summary>
+        /// 坐标施法落点
+        /// </summary>
+        [MemoryPackOrder(10)]
+        public Unity.Mathematics.float3 InputPos { get; set; }
+
         public override void Dispose()
         {
             if (!this.IsFromPool)
@@ -3119,6 +3125,7 @@ namespace ET
             this.Forward = default;
             this.PlayDurationMs = default;
             this.RuntimeHitCount = default;
+            this.InputPos = default;
 
             ObjectPool.Instance.Recycle(this);
         }

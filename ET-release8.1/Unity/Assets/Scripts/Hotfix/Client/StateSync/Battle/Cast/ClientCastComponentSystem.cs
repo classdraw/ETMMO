@@ -19,6 +19,7 @@ namespace ET.Client
 
         public static void Add(this ClientCastComponent self,ClientCast clientCast)
         {
+            self.FinishedCastViewSnapshots.Remove(clientCast.Id);
             self.Casts.TryAdd(clientCast.Id, clientCast);
         }
 
@@ -46,6 +47,16 @@ namespace ET.Client
             }
 
             ClientCast clientCast = castRef;
+            if (clientCast != null && !clientCast.IsDisposed && clientCast.ConfigId > 0)
+            {
+                self.FinishedCastViewSnapshots[castId] = new ClientCastViewSnapshot
+                {
+                    ConfigId = clientCast.ConfigId,
+                    InputPos = clientCast.InputPos,
+                    RuntimeHitCount = clientCast.RuntimeHitCount,
+                };
+            }
+
             clientCast?.Dispose();
         }
         
@@ -58,6 +69,7 @@ namespace ET.Client
             }
 
             self.Casts.Clear();
+            self.FinishedCastViewSnapshots.Clear();
         }
 
         public static bool HasOtherCast(this ClientCastComponent self, long castId)

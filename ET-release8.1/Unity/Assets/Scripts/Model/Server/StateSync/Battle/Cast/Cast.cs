@@ -60,6 +60,10 @@ namespace ET.Server
         /// <summary>与 <see cref="EffectiveTimesDict"/> 中 Index 对应，长度即随机段数。</summary>
         [BsonIgnore]
         public int[] RuntimeHitActions;
+
+        /// <summary>本次施法 MoveToTarget 蹭伤已结算过的单位（每名敌人至多 1 次途经伤）。</summary>
+        [BsonIgnore]
+        public HashSet<long> PathTouchHitUnitIds = new();
     }
 }
 

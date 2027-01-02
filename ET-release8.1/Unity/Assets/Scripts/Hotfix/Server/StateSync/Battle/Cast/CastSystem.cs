@@ -14,6 +14,7 @@ namespace ET.Server
         private static void Awake(this ET.Server.Cast self,int configId)
         {
             self.ConfigId = configId;
+            self.PathTouchHitUnitIds.Clear();
             self.AddComponent<ActionsTempComponent>();
         }
         [EntitySystem]
@@ -33,6 +34,7 @@ namespace ET.Server
             self.PlayDurationMs = 0;
             self.EffectiveTimes.Clear();
             self.EffectiveTimesDict.Clear();
+            self.PathTouchHitUnitIds.Clear();
             self.UseDynamicTimeline = false;
             self.RuntimeHitActions = null;
         }
@@ -317,7 +319,11 @@ namespace ET.Server
                 : 0;
             m2CCastStart.TargetsId = new List<long>();
             m2CCastStart.TargetsId.AddRange(cast.Targets);
-            
+            if ((SelectType)cast.Config.SelectType == SelectType.Position)
+            {
+                m2CCastStart.InputPos = cast.InputPos;
+            }
+
             MapMessageHelper.SendClient(caster,m2CCastStart,(NoticeClientType)cast.Config.NoticeClientType);
 
             CastConfig config = cast.Config;

@@ -42,11 +42,58 @@ namespace ET.Server
             }
 
             MoveUnitStep(unit, destination, snapNavMesh);
+            TryRunStepTouchActions(actions, actionsRunType, unit, config);
         }
 
         private static void MoveUnitStep(Unit unit, float3 destination, bool snapNavMesh)
         {
+            if (snapNavMesh)
+            {
+                unit.ActionStepSetPosition(destination, true);
+                return;
+            }
+
             unit.ActionDisplacementMove(destination, snapNavMesh);
+        }
+
+        private static void TryRunStepTouchActions(Actions actions, ActionsRunType actionsRunType, Unit mover, ActionsConfig config)
+        {
+            if (actionsRunType != ActionsRunType.CastHit || config.ActionsParam.Length < 5)
+            {
+                return;
+            }
+
+            float touchRangeMm = config.ActionsParam[3];
+            int touchActionId = (int)config.ActionsParam[4];
+            if (touchRangeMm <= 0 || touchActionId == 0)
+            {
+                return;
+            }
+
+            Cast cast = actions.CastSelf;
+            if (cast == null || cast.IsDisposed)
+            {
+                return;
+            }
+
+            SelectCampType camp = config.ActionsParam.Length >= 6
+                ? (SelectCampType)config.ActionsParam[5]
+                : SelectCampType.Hostile;
+
+            using (ListComponent<Unit> touchTargets = ListComponent<Unit>.Create())
+            {
+                ActionsHelper.CollectUnitsInRangeByCamp(mover, touchRangeMm, camp, touchTargets);
+                foreach (Unit target in touchTargets)
+                {
+                    if (cast.PathTouchHitUnitIds.Contains(target.Id))
+                    {
+                        continue;
+                    }
+
+                    cast.PathTouchHitUnitIds.Add(target.Id);
+                    ActionsHelper.RunCastDamageOnUnit(cast, touchActionId, mover, target);
+                }
+            }
         }
 
         private static bool TryComputeMoveDestination(Actions actions, ActionsRunType actionsRunType, Unit unit,

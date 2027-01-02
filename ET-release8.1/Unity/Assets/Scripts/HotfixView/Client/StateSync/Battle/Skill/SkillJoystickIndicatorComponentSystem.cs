@@ -10,6 +10,8 @@ namespace ET.Client
     {
         private const string ConeAssetPath = "Assets/Bundles/Effect/Indicator_Cone_Lines_Loop.prefab";
         private const string BeamAssetPath = "Assets/Bundles/Effect/Indicator_TargetSelect_Beam.prefab";
+        private const string CircleBgAssetPath = "Assets/Bundles/Effect/Indicator_Circle_Tech_Bg_Loop.prefab";
+        private const string CircleMarkerAssetPath = "Assets/Bundles/Effect/Indicator_Circle_Tech_Loop.prefab";
         private const float ConePrefabOuterRadiusM = 2f;
         private const float ConePrefabDefaultAngleDeg = 60f;
 
@@ -38,15 +40,26 @@ namespace ET.Client
             }
 
             SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+            if (SkillJoystickSelectHelper.TryGetJoystickPositionCircleParam(skillConfig, out int rangeMm, out int markerDiameterMm,
+                    out int bgDiameterMm))
+            {
+                await self.BeginPositionCircleAsync(skillConfigId, rangeMm, markerDiameterMm, bgDiameterMm);
+                return;
+            }
+
             if (!SkillJoystickSelectHelper.TryGetJoystickFanParam(skillConfig, out int radiusMm, out int angleDeg))
             {
                 return;
             }
 
+            self.Mode = SkillJoystickIndicatorComponent.ModeFan;
             self.ActiveSkillConfigId = skillConfigId;
             self.RadiusMm = radiusMm;
             self.AngleDeg = angleDeg;
+            self.MarkerDiameterMm = 0;
+            self.BgDiameterMm = 0;
             self.SelectedTargetId = 0;
+            self.HasValidInputPos = false;
 
             Scene scene = self.Scene();
             GameObject coneGo = await EffectHelper.GetEffect(scene, ConeAssetPath);
@@ -69,7 +82,19 @@ namespace ET.Client
 
         public static void UpdateJoystick(this SkillJoystickIndicatorComponent self, Vector2 joystickValue)
         {
-            if (self == null || self.ConeGo == null)
+            if (self == null)
+            {
+                return;
+            }
+
+            self.LastJoystickValue = joystickValue;
+            if (self.Mode == SkillJoystickIndicatorComponent.ModePositionCircle)
+            {
+                self.UpdatePositionCircle(joystickValue);
+                return;
+            }
+
+            if (self.ConeGo == null)
             {
                 return;
             }
@@ -112,6 +137,39 @@ namespace ET.Client
             return targetId;
         }
 
+        public static bool EndAndTryGetInputPosition(this SkillJoystickIndicatorComponent self, out float3 inputPos)
+        {
+            inputPos = default;
+            if (self == null)
+            {
+                return false;
+            }
+
+            if (self.Mode == SkillJoystickIndicatorComponent.ModePositionCircle)
+            {
+                if (self.HasValidInputPos)
+                {
+                    inputPos = self.SelectedInputPos;
+                    self.Cancel();
+                    return true;
+                }
+
+                Scene scene = self.Scene();
+                Unit player = UnitHelper.GetMyUnitFromCurrentScene(scene);
+                if (player != null && !player.IsDisposed && self.RadiusMm > 0
+                    && SkillJoystickPositionPickHelper.TryComputeInputPosition(scene, player, self.LastJoystickValue, self.RadiusMm,
+                        out float3 recomputed))
+                {
+                    inputPos = recomputed;
+                    self.Cancel();
+                    return true;
+                }
+            }
+
+            self.Cancel();
+            return false;
+        }
+
         public static void Cancel(this SkillJoystickIndicatorComponent self)
         {
             if (self == null)
@@ -127,11 +185,103 @@ namespace ET.Client
 
             ReturnEffect(scene, ref self.ConeGo, self.ConePoolKey);
             ReturnEffect(scene, ref self.BeamGo, self.BeamPoolKey);
+            ReturnEffect(scene, ref self.CircleBgGo, self.CircleBgPoolKey);
+            ReturnEffect(scene, ref self.CircleMarkerGo, self.CircleMarkerPoolKey);
             self.ConePoolKey = null;
             self.BeamPoolKey = null;
+            self.CircleBgPoolKey = null;
+            self.CircleMarkerPoolKey = null;
+            self.Mode = SkillJoystickIndicatorComponent.ModeNone;
             self.ActiveSkillConfigId = 0;
             self.SelectedTargetId = 0;
+            self.HasValidInputPos = false;
             self.BeamLoading = false;
+        }
+
+        private static async ETTask BeginPositionCircleAsync(this SkillJoystickIndicatorComponent self, int skillConfigId,
+            int rangeMm, int markerDiameterMm, int bgDiameterMm)
+        {
+            self.Mode = SkillJoystickIndicatorComponent.ModePositionCircle;
+            self.ActiveSkillConfigId = skillConfigId;
+            self.RadiusMm = rangeMm;
+            self.MarkerDiameterMm = markerDiameterMm;
+            self.BgDiameterMm = bgDiameterMm;
+            self.AngleDeg = 0;
+            self.SelectedTargetId = 0;
+            self.HasValidInputPos = false;
+            self.LastJoystickValue = Vector2.zero;
+
+            Scene scene = self.Scene();
+            GameObject bgGo = await EffectHelper.GetEffect(scene, CircleBgAssetPath);
+            GameObject markerGo = await EffectHelper.GetEffect(scene, CircleMarkerAssetPath);
+            if (self.IsDisposed || self.ActiveSkillConfigId != skillConfigId)
+            {
+                EffectHelper.ReturnEffect(scene, CircleBgAssetPath, bgGo);
+                EffectHelper.ReturnEffect(scene, CircleMarkerAssetPath, markerGo);
+                return;
+            }
+
+            if (bgGo == null || markerGo == null)
+            {
+                EffectHelper.ReturnEffect(scene, CircleBgAssetPath, bgGo);
+                EffectHelper.ReturnEffect(scene, CircleMarkerAssetPath, markerGo);
+                return;
+            }
+
+            self.CircleBgGo = bgGo;
+            self.CircleBgPoolKey = CircleBgAssetPath;
+            self.CircleMarkerGo = markerGo;
+            self.CircleMarkerPoolKey = CircleMarkerAssetPath;
+            ApplyCircleIndicatorScale(bgGo, bgDiameterMm);
+            ApplyCircleIndicatorScale(markerGo, markerDiameterMm);
+            self.UpdatePositionCircle(Vector2.zero);
+        }
+
+        private static void UpdatePositionCircle(this SkillJoystickIndicatorComponent self, Vector2 joystickValue)
+        {
+            if (self.CircleBgGo == null || self.CircleMarkerGo == null)
+            {
+                return;
+            }
+
+            Scene scene = self.Scene();
+            Unit player = UnitHelper.GetMyUnitFromCurrentScene(scene);
+            if (player == null || player.IsDisposed)
+            {
+                return;
+            }
+
+            float3 origin = player.Position;
+            origin.y = GetGroundY(player);
+            self.CircleBgGo.transform.position = new Vector3(origin.x, origin.y, origin.z);
+
+            bool hasPos = SkillJoystickPositionPickHelper.TryComputeInputPosition(scene, player, joystickValue, self.RadiusMm,
+                out float3 inputPos);
+            if (!hasPos)
+            {
+                self.HasValidInputPos = false;
+                self.CircleMarkerGo.SetActive(true);
+                self.CircleMarkerGo.transform.position = new Vector3(origin.x, origin.y, origin.z);
+                return;
+            }
+
+            inputPos.y = origin.y;
+            self.SelectedInputPos = inputPos;
+            self.HasValidInputPos = true;
+            self.CircleMarkerGo.SetActive(true);
+            self.CircleMarkerGo.transform.position = new Vector3(inputPos.x, inputPos.y, inputPos.z);
+        }
+
+        /// <summary>Piloto 圆环 prefab 在 scale=1 时地径约 1m；sizeMm 为地径毫米。</summary>
+        private static void ApplyCircleIndicatorScale(GameObject go, int diameterMm)
+        {
+            if (go == null || diameterMm <= 0)
+            {
+                return;
+            }
+
+            float scale = diameterMm / 1000f;
+            go.transform.localScale = new Vector3(scale, scale, scale);
         }
 
         private static void UpdateBeam(this SkillJoystickIndicatorComponent self, Unit target)

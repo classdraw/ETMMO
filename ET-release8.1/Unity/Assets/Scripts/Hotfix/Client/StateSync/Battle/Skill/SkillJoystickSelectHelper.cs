@@ -31,6 +31,48 @@ namespace ET.Client
             return true;
         }
 
+        /// <summary>
+        /// 类型 3（Piloto 圆环 prefab scale=1 地径约 1m，显示倍率 = 地径mm/1000）。
+        /// 填 2 个：param[0] 脚下大圈地径(mm)，param[1] 摇杆半径(mm)；落点小圈地径与 param[1] 相同。
+        /// 填 3 个：param[0] 大圈地径，param[1] 落点小圈地径，param[2] 摇杆拖拽半径(mm)。
+        /// </summary>
+        public static bool TryGetJoystickPositionCircleParam(SkillConfig skillConfig, out int rangeMm, out int markerDiameterMm,
+            out int bgDiameterMm)
+        {
+            rangeMm = 0;
+            markerDiameterMm = 0;
+            bgDiameterMm = 0;
+            if (skillConfig == null || skillConfig.JoystickType != SkillJoystickTypeDefine.PositionCircle)
+            {
+                return false;
+            }
+
+            int[] param = skillConfig.JoystickSelectParam;
+            if (param == null || param.Length < 2 || param[0] <= 0 || param[1] <= 0)
+            {
+                return false;
+            }
+
+            if (param.Length == 2)
+            {
+                bgDiameterMm = param[0];
+                rangeMm = param[1];
+                markerDiameterMm = param[1];
+                return true;
+            }
+
+            bgDiameterMm = param[0];
+            markerDiameterMm = param[1];
+            rangeMm = param[2] > 0 ? param[2] : param[1];
+            int maxDragMm = bgDiameterMm > 0 ? bgDiameterMm / 2 : rangeMm;
+            if (rangeMm > maxDragMm)
+            {
+                rangeMm = maxDragMm;
+            }
+
+            return true;
+        }
+
         /// <summary>扇形内到中轴线垂直距离最小者；同线时取平面距离更近。CampBranch 友/敌同一池按中轴选，施法时再分支 Cast。</summary>
         public static Unit PickFanTarget(Unit caster, DisplaySelectType displayType, int radiusMm, int angleDeg, float3 forward)
         {

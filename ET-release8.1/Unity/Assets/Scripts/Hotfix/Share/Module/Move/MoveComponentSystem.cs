@@ -44,6 +44,7 @@ namespace ET
             self.N = 0;
             self.TurnTime = 0;
             self.DisableMoveRotation = false;
+            self.MoveSessionId = 0;
         }
         
         public static bool IsArrived(this MoveComponent self)
@@ -87,6 +88,8 @@ namespace ET
                 return false;
             }
 
+            bool pathContinuation = self.StartTime != 0;
+            int sessionId = ++self.MoveSessionId;
             self.Stop(false);
 
             foreach (float3 v in target)
@@ -102,10 +105,17 @@ namespace ET
 
             self.StartMove();
 
-            EventSystem.Instance.Publish(self.Scene(), new MoveStart() {Unit = self.GetParent<Unit>()});
-            
+            if (!pathContinuation)
+            {
+                EventSystem.Instance.Publish(self.Scene(), new MoveStart() {Unit = self.GetParent<Unit>()});
+            }
+
             bool moveRet = await self.tcs;
-            EventSystem.Instance.Publish(self.Scene(), new MoveStop() {Unit = self.GetParent<Unit>()});
+            if (self.MoveSessionId == sessionId)
+            {
+                EventSystem.Instance.Publish(self.Scene(), new MoveStop() {Unit = self.GetParent<Unit>()});
+            }
+
             return moveRet;
         }
 

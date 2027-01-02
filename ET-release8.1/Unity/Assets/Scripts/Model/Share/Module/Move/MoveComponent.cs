@@ -84,5 +84,8 @@ namespace ET
         public quaternion From;
 
         public quaternion To;
+
+        /// <summary>每次 <see cref="MoveComponentSystem.MoveToAsync"/> 递增；用于忽略被新路径打断的上一次移动的 MoveStop。</summary>
+        public int MoveSessionId;
     }
 }

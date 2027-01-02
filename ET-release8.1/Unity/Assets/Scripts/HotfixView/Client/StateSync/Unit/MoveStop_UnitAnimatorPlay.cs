@@ -23,6 +23,12 @@ namespace ET.Client
 
             if (UnitViewAnimatorHelper.Uses3DAnimator(unit))
             {
+                if (unit.IsCasting())
+                {
+                    await ETTask.CompletedTask;
+                    return;
+                }
+
                 UnitViewAnimatorHelper.TryPlayMotion(unit, MotionType.Idle, 1f);
                 await ETTask.CompletedTask;
                 return;

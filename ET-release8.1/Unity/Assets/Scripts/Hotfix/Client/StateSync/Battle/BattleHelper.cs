@@ -31,7 +31,8 @@ namespace ET.Client
             }
 
             SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
-            if (!TryBuildCastInput(root, playerUnit, skillConfig, 0, out long targetId, out float3 inputPos, out string failReason))
+            if (!TryBuildCastInput(root, playerUnit, skillConfig, 0, default, false, out long targetId, out float3 inputPos,
+                    out string failReason))
             {
                 Log.Console(failReason);
                 return;
@@ -63,7 +64,8 @@ namespace ET.Client
         }
 
         /// <summary>正式施法：协议字段 CastConfigId 语义为 SkillConfig.Id。</summary>
-        public static async ETTask RequestCastSkill(Scene root, int skillConfigId, long targetId = 0)
+        public static async ETTask RequestCastSkill(Scene root, int skillConfigId, long targetId = 0, float3 inputPosOverride = default,
+            bool useInputPosOverride = false)
         {
             Unit playerUnit = UnitHelper.GetMyUnitFromClientScene(root);
             if (playerUnit == null || playerUnit.IsDisposed)
@@ -100,8 +102,8 @@ namespace ET.Client
             }
 
             SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
-            if (!TryBuildCastInput(root, playerUnit, skillConfig, targetId, out long resolvedTargetId, out float3 inputPos,
-                    out string failReason))
+            if (!TryBuildCastInput(root, playerUnit, skillConfig, targetId, inputPosOverride, useInputPosOverride,
+                    out long resolvedTargetId, out float3 inputPos, out string failReason))
             {
                 if (!string.IsNullOrEmpty(failReason))
                 {
@@ -164,11 +166,25 @@ namespace ET.Client
         /// <paramref name="preferredTargetId"/> 非 0 时优先使用点选目标（须满足阵营与战斗单位校验）。
         /// </summary>
         private static bool TryBuildCastInput(Scene root, Unit playerUnit, SkillConfig skillConfig, long preferredTargetId,
-            out long targetId, out float3 inputPos, out string failReason)
+            float3 inputPosOverride, bool useInputPosOverride, out long targetId, out float3 inputPos, out string failReason)
         {
             targetId = 0;
             inputPos = playerUnit.Position;
             failReason = null;
+
+            if (SkillJoystickSelectHelper.TryGetJoystickPositionCircleParam(skillConfig, out _, out _, out _))
+            {
+                if (!useInputPosOverride)
+                {
+                    failReason = $"未选定落点（skillId={skillConfig.Id}）";
+                    return false;
+                }
+
+                targetId = 0;
+                inputPos = inputPosOverride;
+                inputPos.y = playerUnit.Position.y;
+                return true;
+            }
 
             if (SkillJoystickSelectHelper.TryGetJoystickFanParam(skillConfig, out _, out _))
             {

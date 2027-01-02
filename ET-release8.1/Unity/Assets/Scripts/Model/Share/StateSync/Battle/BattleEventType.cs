@@ -13,6 +13,9 @@ namespace ET
 
         /// <summary>动态时间轴本次随机命中段数；0 表示非动态或未下发。</summary>
         public int RuntimeHitCount;
+
+        /// <summary>坐标施法落点（与 M2C_CastStart.InputPos 一致）。</summary>
+        public Unity.Mathematics.float3 InputPos;
     }
     
     //技能命中
@@ -23,6 +26,15 @@ namespace ET
         public long TargetId;
         public int HitIndex;
         public bool IsSelf;
+
+        /// <summary>施法表 Id；Finish 后 ClientCast 可能已销毁，表现层勿只依赖 ClientCast.ConfigId。</summary>
+        public int CastConfigId;
+
+        /// <summary>坐标施法落点（与 ClientCast.InputPos 一致）。</summary>
+        public Unity.Mathematics.float3 InputPos;
+
+        /// <summary>动态时间轴命中段数；0 表示使用 Cast 表静态 HitEffect。</summary>
+        public int RuntimeHitCount;
     }
     
     //技能结束

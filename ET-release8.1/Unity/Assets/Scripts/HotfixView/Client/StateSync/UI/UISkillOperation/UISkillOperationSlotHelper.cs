@@ -171,7 +171,8 @@ namespace ET.Client
             }
 
             SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
-            bool useJoystickMode = skillConfig.JoystickType == SkillJoystickTypeDefine.Joystick;
+            bool useJoystickMode = skillConfig.JoystickType == SkillJoystickTypeDefine.Joystick
+                || skillConfig.JoystickType == SkillJoystickTypeDefine.PositionCircle;
 
             ClientSkillStatusComponent skillStatus = unit.GetComponent<ClientSkillStatusComponent>();
             ApplyCooldownMask(mask, skillStatus, skillConfigId);

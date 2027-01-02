@@ -1,3 +1,4 @@
 {"dict": [
 [55001, {"_t":"BuffConfig","_id":55001,"Type":0,"Name":"","ConverType":4,"NoticeClientType":2,"FirstAddLayer":1,"LayerLimit":1,"_TotalTime":[300.0,100.0],"_AddAction":[77003.0],"TickTime":0,"_TickAction":[],"_RemoveAction":[77003.0],"_OwnerEffect":[22003.0]}],
+[55002, {"_t":"BuffConfig","_id":55002,"Type":0,"Name":"","ConverType":3,"NoticeClientType":0,"FirstAddLayer":1,"LayerLimit":1,"_TotalTime":[500.0,0.0],"_AddAction":[77012.0],"TickTime":0,"_TickAction":[],"_RemoveAction":[77012.0],"_OwnerEffect":[]}],
 ]}

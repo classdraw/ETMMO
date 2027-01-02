@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace ET.Client
 {
     [MessageHandler(SceneType.StateSync)]
@@ -27,18 +29,66 @@ namespace ET.Client
             }
 
             ClientCast clientCast = clientCastComponent.Get(message.CastId);
-            if (clientCast == null || clientCast.IsDisposed)
+
+            int castConfigId = 0;
+            int runtimeHitCount = 0;
+            Unity.Mathematics.float3 inputPos = default;
+            List<long> targetIds = message.TargetsId;
+
+            if (clientCast != null && !clientCast.IsDisposed)
+            {
+                castConfigId = clientCast.ConfigId;
+                runtimeHitCount = clientCast.RuntimeHitCount;
+                inputPos = clientCast.InputPos;
+                clientCast.TargetsId.Clear();
+                if (message.TargetsId != null)
+                {
+                    clientCast.TargetsId.AddRange(message.TargetsId);
+                }
+
+                targetIds = clientCast.TargetsId;
+            }
+            else if (clientCastComponent.FinishedCastViewSnapshots.TryGetValue(message.CastId,
+                         out ClientCastViewSnapshot snapshot))
+            {
+                castConfigId = snapshot.ConfigId;
+                runtimeHitCount = snapshot.RuntimeHitCount;
+                inputPos = snapshot.InputPos;
+            }
+
+            if (castConfigId <= 0 || !CastConfigCategory.Instance.Contain(castConfigId))
             {
                 return;
             }
 
-            clientCast.TargetsId.Clear();
-            if (message.TargetsId != null)
+            CastConfig castConfig = CastConfigCategory.Instance.Get(castConfigId);
+
+            void FillCastHitCommon(ref CastHit hit)
             {
-                clientCast.TargetsId.AddRange(message.TargetsId);
+                hit.CastId = message.CastId;
+                hit.CasterId = message.CasterId;
+                hit.HitIndex = message.HitIndex;
+                hit.CastConfigId = castConfigId;
+                hit.InputPos = inputPos;
+                hit.RuntimeHitCount = runtimeHitCount;
             }
 
-            foreach (long targetId in clientCast.TargetsId)
+            if (!message.IsSelf && (SelectType)castConfig.SelectType == SelectType.Position)
+            {
+                CastHit groundHit = new CastHit();
+                FillCastHitCommon(ref groundHit);
+                groundHit.TargetId = 0;
+                groundHit.IsSelf = false;
+                EventSystem.Instance.Publish(currentScene, groundHit);
+            }
+
+            if (targetIds == null)
+            {
+                await ETTask.CompletedTask;
+                return;
+            }
+
+            foreach (long targetId in targetIds)
             {
                 Unit target = unitComponent.Get(targetId);
                 if (target==null||target.IsDisposed)
@@ -47,10 +97,8 @@ namespace ET.Client
                 }
                 Log.Console($" 玩家 {message.CasterId} 技能 {message.CastId} 命中 {targetId} ");
                 CastHit castHit = new CastHit();
-                castHit.CastId = message.CastId;
-                castHit.CasterId = message.CasterId;
+                FillCastHitCommon(ref castHit);
                 castHit.TargetId = targetId;
-                castHit.HitIndex = message.HitIndex;
                 castHit.IsSelf = message.IsSelf;
                 EventSystem.Instance.Publish(currentScene, castHit);
             }

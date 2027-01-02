@@ -1,4 +1,5 @@
 using System;
+using Unity.Mathematics;
 
 namespace ET.Client
 {
@@ -24,16 +25,41 @@ namespace ET.Client
                 return;
             }
 
-            ClientCast clientCast = clientCastComponent.Get(args.CastId);
-            if (clientCast == null || clientCast.IsDisposed)
+            if (!TryGetCastConfig(args, clientCastComponent, out CastConfig castConfig))
             {
                 return;
             }
 
+            ClientCast clientCast = clientCastComponent.Get(args.CastId);
+            int runtimeHitCount = args.RuntimeHitCount;
+            if (clientCast != null && !clientCast.IsDisposed)
+            {
+                runtimeHitCount = clientCast.RuntimeHitCount;
+            }
+            else if (runtimeHitCount == 0
+                     && clientCastComponent.FinishedCastViewSnapshots.TryGetValue(args.CastId,
+                         out ClientCastViewSnapshot snapshot))
+            {
+                runtimeHitCount = snapshot.RuntimeHitCount;
+            }
+
             if (args.IsSelf)
             {
-                PlayHitAnimation(clientCast.Config, true, caster);
-                await PlayHitEffect(clientCast, true, args.HitIndex, caster);
+                PlayHitAnimation(castConfig, true, caster);
+                await PlayHitEffect(castConfig, runtimeHitCount, true, args.HitIndex, caster);
+            }
+            else if (args.TargetId == 0 && (SelectType)castConfig.SelectType == SelectType.Position)
+            {
+                int effectId = ResolveHitEffectId(castConfig, runtimeHitCount, false, args.HitIndex);
+                float3 inputPos = clientCast != null && !clientCast.IsDisposed ? clientCast.InputPos : args.InputPos;
+                if (effectId != 0 && math.lengthsq(inputPos) > 0.001f)
+                {
+                    float3 pos = inputPos;
+                    pos.y = caster.Position.y;
+                    await EffectHelper.PlayWorldEffectAsync(scene, effectId, pos);
+                }
+
+                PlayHitAnimation(castConfig, false, caster);
             }
             else
             {
@@ -43,9 +69,41 @@ namespace ET.Client
                     return;
                 }
 
-                PlayHitAnimation(clientCast.Config, false, target);
-                await PlayHitEffect(clientCast, false, args.HitIndex, target);
+                if ((SelectType)castConfig.SelectType == SelectType.Position)
+                {
+                    return;
+                }
+
+                PlayHitAnimation(castConfig, false, target);
+                await PlayHitEffect(castConfig, runtimeHitCount, false, args.HitIndex, target);
             }
+        }
+
+        private static bool TryGetCastConfig(CastHit args, ClientCastComponent clientCastComponent, out CastConfig castConfig)
+        {
+            castConfig = null;
+            int configId = args.CastConfigId;
+            if (configId <= 0 && clientCastComponent != null)
+            {
+                ClientCast clientCast = clientCastComponent.Get(args.CastId);
+                if (clientCast != null && !clientCast.IsDisposed && clientCast.ConfigId > 0)
+                {
+                    configId = clientCast.ConfigId;
+                }
+                else if (clientCastComponent.FinishedCastViewSnapshots.TryGetValue(args.CastId,
+                             out ClientCastViewSnapshot snapshot))
+                {
+                    configId = snapshot.ConfigId;
+                }
+            }
+
+            if (configId <= 0 || !CastConfigCategory.Instance.Contain(configId))
+            {
+                return false;
+            }
+
+            castConfig = CastConfigCategory.Instance.Get(configId);
+            return true;
         }
 
         private static void PlayHitAnimation(CastConfig castConfig, bool isSelf, Unit unit)
@@ -113,10 +171,9 @@ namespace ET.Client
             animator.PlayInTime(motionType, UnitViewAnimatorHelper.HitPlayDurationMs / 1000f);
         }
 
-        private static async ETTask PlayHitEffect(ClientCast clientCast, bool isSelf, int hitIndex, Unit effectUnit)
+        private static async ETTask PlayHitEffect(CastConfig castConfig, int runtimeHitCount, bool isSelf, int hitIndex, Unit effectUnit)
         {
-            CastConfig castConfig = clientCast.Config;
-            int effectConfigId = ResolveHitEffectId(castConfig, clientCast.RuntimeHitCount, isSelf, hitIndex);
+            int effectConfigId = ResolveHitEffectId(castConfig, runtimeHitCount, isSelf, hitIndex);
             if (effectConfigId == 0)
             {
                 return;

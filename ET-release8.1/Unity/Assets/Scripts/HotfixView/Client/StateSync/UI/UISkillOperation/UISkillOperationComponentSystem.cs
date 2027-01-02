@@ -1,5 +1,6 @@
 using ET;
 using GameLogic;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -215,6 +216,22 @@ namespace ET.Client
                 return;
             }
 
+            Scene root = self.Root();
+            if (SkillConfigCategory.Instance.Contain(skillConfigId))
+            {
+                SkillConfig skillConfig = SkillConfigCategory.Instance.Get(skillConfigId);
+                if (SkillJoystickSelectHelper.TryGetJoystickPositionCircleParam(skillConfig, out _, out _, out _))
+                {
+                    if (!SkillJoystickIndicatorHelper.EndAndTryGetInputPosition(currentScene, out float3 inputPos))
+                    {
+                        return;
+                    }
+
+                    await BattleHelper.RequestCastSkill(root, skillConfigId, 0, inputPos, true);
+                    return;
+                }
+            }
+
             long targetId = SkillJoystickIndicatorHelper.EndAndGetTargetId(currentScene);
             if (SkillConfigCategory.Instance.Contain(skillConfigId))
             {
@@ -225,7 +242,6 @@ namespace ET.Client
                 }
             }
 
-            Scene root = self.Root();
             await BattleHelper.RequestCastSkill(root, skillConfigId, targetId);
         }
 

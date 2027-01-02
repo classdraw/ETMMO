@@ -104,6 +104,8 @@ namespace ET
     /// <summary>
     /// MoveToTarget ActionsParam[0]。异常（无输入、无目标等）一律走 Forward。
     /// ActionsParam[1]：每步距离（毫米）。ActionsParam[2]：<see cref="MoveToTargetNavSnap"/>，缺省为 Straight。
+    /// ActionsParam[3]：可选，步进后范围（毫米），0 不触发。ActionsParam[4]：可选，范围内对每个新目标执行的 Damage ActionsConfig Id。
+    /// ActionsParam[5]：可选，<see cref="SelectCampType"/>，缺省 Hostile。
     /// </summary>
     public enum MoveToTargetMode : byte
     {

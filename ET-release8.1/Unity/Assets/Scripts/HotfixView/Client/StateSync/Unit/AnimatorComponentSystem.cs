@@ -7,6 +7,13 @@ namespace ET.Client
 	[FriendOf(typeof(AnimatorComponent))]
 	public static partial class AnimatorComponentSystem
 	{
+		/// <summary>Rush 内置播放倍率（仅实际 Set 到 Animator.speed）；外层 PlayInTime 仍可照常算 MontionSpeed。</summary>
+		private const float RushBuiltinPlaybackSpeed = 3f;
+
+		private static bool IsRushMotion(MotionType motionType)
+		{
+			return motionType == MotionType.Rush;
+		}
 		[EntitySystem]
 		private static void Destroy(this AnimatorComponent self)
 		{
@@ -91,15 +98,24 @@ namespace ET.Client
 				//self.Animator.SetFloat("MotionSpeed", self.MontionSpeed);
 				//Log.Console("____"+self.MotionType);
 				//self.Animator.SetTrigger(self.MotionType.ToString());
-				self.Animator.CrossFade(self.ResolvePlayableStateName(self.MotionType), 0.1f);
-				self.Animator.speed = self.MontionSpeed;
-				if (self.MotionType==MotionType.Run)
+				string stateName = self.ResolvePlayableStateName(self.MotionType);
+				if (IsRushMotion(self.MotionType))
 				{
-					self.Animator.SetBool("isMoveing",true);
+					self.Animator.Play(stateName, 0, 0f);
+					self.Animator.speed = RushBuiltinPlaybackSpeed;
 				}
-				else if(self.MotionType==MotionType.Idle)
+				else
 				{
-					self.Animator.SetBool("isMoveing",false);
+					self.Animator.CrossFade(stateName, 0.1f);
+					self.Animator.speed = self.MontionSpeed;
+				}
+				if (self.MotionType == MotionType.Run)
+				{
+					self.SetBoolValue("isMoveing", true);
+				}
+				else if (self.MotionType == MotionType.Idle)
+				{
+					self.SetBoolValue("isMoveing", false);
 				}
 				
 				self.MontionSpeed = 1;
@@ -325,6 +341,8 @@ namespace ET.Client
 			{
 				case MotionType.Run:
 					return "Run";
+				case MotionType.Rush:
+					return "Rush";
 				case MotionType.Death01:
 					return "Death01";
 				default:
