@@ -270,6 +270,33 @@ namespace ET.Client
             return self?.Root()?.GetComponent<ResourcesLoaderComponent>();
         }
 
+        private static string ResolveSingleSpriteLocation(ResourcePackage package, string spriteName)
+        {
+            if (package == null || string.IsNullOrEmpty(spriteName))
+            {
+                return null;
+            }
+
+            string[] candidates =
+            {
+                $"{IconAtlasComponent.SingleSpriteFolder}/{spriteName}.png",
+                $"{IconAtlasComponent.SingleSpriteFolder}/{spriteName}.PNG",
+                spriteName,
+                $"{spriteName}.png",
+                $"{spriteName}.PNG",
+            };
+
+            foreach (string location in candidates)
+            {
+                if (package.CheckLocationValid(location))
+                {
+                    return location;
+                }
+            }
+
+            return null;
+        }
+
         private static string ResolveAtlasLocation(ResourcePackage package, string atlasLocation, string shortAtlasLocation)
         {
             if (package == null || string.IsNullOrEmpty(atlasLocation))
@@ -300,10 +327,10 @@ namespace ET.Client
                 return null;
             }
 
-            string location = $"{IconAtlasComponent.SingleSpriteFolder}/{spriteName}.png";
-            if (!loader.package.CheckLocationValid(location))
+            string location = ResolveSingleSpriteLocation(loader.package, spriteName);
+            if (string.IsNullOrEmpty(location))
             {
-                Log.Warning($"[{IconAtlasComponent.LogTag}] 单张 Sprite 不在包内 location={location}");
+                Log.Warning($"[{IconAtlasComponent.LogTag}] 单张 Sprite 不在包内 name={spriteName}");
                 return null;
             }
 

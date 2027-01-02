@@ -133,12 +133,52 @@ namespace ET.Client
                 return false;
             }
 
+            if (!SkillConfigLookup.ConfigHasCoolDown(skillConfigId))
+            {
+                return false;
+            }
+
             if (!self.CoolDownEndTimes.TryGetValue(skillConfigId, out long coolDownEndTime))
             {
                 return false;
             }
 
             return TimeInfo.Instance.ServerFrameTime() <= coolDownEndTime;
+        }
+
+        /// <summary>战斗栏 CD 遮罩填充比（0=无遮罩）；无配表 CD 的技能恒为 false。</summary>
+        public static bool TryGetCoolDownMaskFill(this ClientSkillStatusComponent self, int skillConfigId, out float fill)
+        {
+            fill = 0f;
+            if (self == null || self.IsDisposed || !SkillConfigLookup.ConfigHasCoolDown(skillConfigId))
+            {
+                return false;
+            }
+
+            if (!self.CoolDownEndTimes.TryGetValue(skillConfigId, out long endTime))
+            {
+                return false;
+            }
+
+            long now = TimeInfo.Instance.ServerFrameTime();
+            if (endTime <= now)
+            {
+                return false;
+            }
+
+            self.CoolDownStartTimes.TryGetValue(skillConfigId, out long startTime);
+            long total = endTime - startTime;
+            fill = total > 0 ? (float)(endTime - now) / total : 1f;
+            if (fill < 0f)
+            {
+                fill = 0f;
+            }
+            else if (fill > 1f)
+            {
+                fill = 1f;
+            }
+
+            return fill > 0.0001f;
         }
 
         public static int GetEquippedSkill(this ClientSkillStatusComponent self, int slotIndex)

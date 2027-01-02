@@ -29,5 +29,7 @@ namespace ET.Client
 
         /// <summary>战斗栏 UI 0~3 与装配槽 0~3 对应（0 普攻）。0 表示该 UI 槽无技能。</summary>
         public readonly int[] SlotSkillConfigIds = new int[4];
+
+        public ETCancellationToken CooldownMaskTickCancel;
     }
 }

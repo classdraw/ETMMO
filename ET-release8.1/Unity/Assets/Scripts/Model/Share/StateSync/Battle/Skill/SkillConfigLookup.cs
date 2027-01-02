@@ -125,5 +125,16 @@ namespace ET
 
             return false;
         }
+
+        /// <summary>配表 <see cref="SkillConfig.CoolDown"/> &gt; 0 时客户端才做 CD 遮罩/本地拦截（普攻等为 0 不限制）。</summary>
+        public static bool ConfigHasCoolDown(int skillConfigId)
+        {
+            if (skillConfigId <= 0 || !SkillConfigCategory.Instance.Contain(skillConfigId))
+            {
+                return false;
+            }
+
+            return SkillConfigCategory.Instance.Get(skillConfigId).CoolDown > 0;
+        }
     }
 }

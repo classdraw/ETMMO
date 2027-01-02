@@ -44,6 +44,7 @@ namespace ET.Client
         [EntitySystem]
         private static void Destroy(this UISkillOperationComponent self)
         {
+            UISkillOperationCooldownHelper.StopMaskTick(self);
             SkillJoystickIndicatorHelper.Cancel(self.Root().CurrentScene());
             self.UnregisterSkillJoystick(self.m_joystick1);
             self.UnregisterSkillJoystick(self.m_joystick2);
